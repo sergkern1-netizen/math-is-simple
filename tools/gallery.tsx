@@ -12,12 +12,13 @@ import '../design/fonts/fonts.css'
 import '../design/tokens.css'
 import '../ui/app.css'
 import { Deep } from '../ui/deep'
+import { drawings } from '../ui/drawings'
 import { LessonView } from '../ui/lesson'
 import { Pad } from '../ui/pad'
 import type { SolveView } from '../ui/session'
 import { Solve } from '../ui/solve'
 import { StoryView } from '../ui/story'
-import { storyOf, type Piece } from '../engine/story'
+import { piecesOf } from '../engine/story'
 
 /** Где стоит камера: hop() переносит её к следующей точке, как после верного ответа. */
 let point = 7
@@ -35,17 +36,13 @@ function lesson(id: string, scene = 0) {
   frame(<LessonView lesson={{ ...full, scenes: full.scenes.slice(scene) }} again={false} onDone={nothing} />)
 }
 
-/** Страница рассказа: номер страницы истории или имя факта. */
+/** Страница рассказа: номер страницы истории или имя приёма или факта. */
 function story(id: string, which = '0') {
-  const topic = find(id)
-  const fact = topic.story.facts.find((f) => f.id === which)
-  const from = Number(which)
-  const whole = storyOf(topic)
-  // Страница показывается отдельно, поэтому заголовок остаётся только у первой.
-  const piece: Piece = fact ? { topic: id, id: fact.id, story: null, fact } : whole
+  const pieces = piecesOf(find(id))
+  const [name, page = '0'] = /^\d+$/.test(which) ? ['story', which] : which.split('.') as [string, string?]
   render(null, root)
-  frame(<StoryView piece={piece} onDone={nothing} />)
-  if (!fact) for (let i = 0; i < from; i++) setTimeout(() => document.querySelector<HTMLElement>('.story .button')!.click(), 10 * (i + 1))
+  frame(<StoryView piece={pieces.find((p) => p.id === name)!} onDone={nothing} />)
+  for (let i = 0; i < Number(page); i++) setTimeout(() => document.querySelector<HTMLElement>('.story .button')!.click(), 10 * (i + 1))
 }
 
 function task(id: string, formId: string, wrong = false, vars?: Vars, note?: string) {
@@ -168,15 +165,24 @@ async function checkStories(least = 10) {
     }
   }
   for (const topic of topics) {
-    story(topic.id)
-    for (let n = 0; n < topic.story.pages.length; n++) {
-      if (n) document.querySelector<HTMLElement>('.story .button')!.click()
-      await rest()
-      look(`${topic.id} страница ${n + 1}`)
+    for (const piece of piecesOf(topic)) {
+      story(topic.id, piece.id)
+      for (let n = 0; n < piece.pages.length; n++) {
+        if (n) document.querySelector<HTMLElement>('.story .button')!.click()
+        await rest()
+        look(`${topic.id} ${piece.id} ${n + 1}`)
+      }
     }
-    for (const fact of topic.story.facts) { story(topic.id, fact.id); await rest(); look(`${topic.id} факт ${fact.id}`) }
   }
   return { seen, problems }
+}
+
+/** Все рисунки к приёмам сразу: #drawings */
+function board() {
+  document.documentElement.style.cssText = document.body.style.cssText = 'overflow:auto;background:#1a0a0e'
+  render(<div style="display:flex;flex-wrap:wrap;gap:14px;padding:14px">{Object.entries(drawings).map(([name, Shape]) => (
+    <figure key={name} style="margin:0;width:300px"><svg class="model still-life" viewBox="0 0 335 236" style="margin:0"><Shape /></svg><figcaption style="font-size:13px">{name}</figcaption></figure>
+  ))}</div>, root)
 }
 
 const hop = (id: string, form: string, by = 1) => { point += by; task(id, form) }
@@ -184,6 +190,7 @@ const hop = (id: string, form: string, by = 1) => { point += by; task(id, form) 
 Object.assign(window, { hop, lesson, task, story, check, checkLessons, checkStories, topics })
 const [kind, id, extra] = location.hash.slice(1).split('/')
 if (kind === 'sheet') sheet(id!, extra!)
+else if (kind === 'drawings') board()
 else if (kind === 'story') story(id!, extra)
 else if (kind === 'task' || kind === 'wrong') task(id!, extra!, kind === 'wrong')
 else {

@@ -29,7 +29,15 @@ export interface Story {
   /** Заголовок с неожиданностью, ради которой хочется читать. */
   title: string
   pages: Page[]
+  ways: Way[]
   facts: Fact[]
+}
+
+/** Не из учебника: чужой или забытый приём, как это делает компьютер, куда мысль ведёт дальше. */
+export interface Way {
+  id: string
+  title: string
+  pages: Page[]
 }
 
 /** Одна страница рассказа: то, на что смотрят, и две-три фразы. */
@@ -39,6 +47,8 @@ export interface Page {
   show?: string
   /** Неподвижная картинка из тех же, что в знакомстве. */
   picture?: { kind: Scene['kind']; with: Record<string, number>; names?: Record<string, string> }
+  /** Неподвижный рисунок к приёму, имя из ui/drawings.tsx. */
+  drawing?: string
 }
 
 /** Факт на одну-две фразы. */

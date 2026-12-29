@@ -175,7 +175,7 @@ sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;
 .story .read{font-family:var(--font-read);font-size:var(--fs-read);line-height:var(--lh-read);color:var(--text-body);text-wrap:pretty}
 .story i{font-family:var(--font-read);font-style:italic}
 .story .aside{font-size:var(--fs-note);line-height:var(--lh-note);color:var(--text-2)}
-.story .aside ~ .read{font-size:var(--fs-title2);line-height:1.4;color:var(--text)}
+.story.fact .read{font-size:var(--fs-title2);line-height:1.4;color:var(--text)}
 .story .show{padding:6px 0;font-family:var(--font-read);font-size:var(--fs-title1);line-height:1.4;color:var(--text);font-variant-numeric:lining-nums tabular-nums}
 .story .show>span{display:block;white-space:pre-wrap;text-wrap:balance}
 .story .show>span:has(.frac)+span,.story .show>span+span:has(.frac){margin-top:.35em}

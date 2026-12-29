@@ -1,23 +1,23 @@
-import type { Fact, Story, Topic } from '../content/types'
+import type { Page, Topic } from '../content/types'
 import { isKnown } from './replay'
 import type { Progress } from './types'
 
-/** Что рассказать: история целиком или один факт. */
-export interface Piece { topic: string; id: string; story: Story | null; fact: Fact | null }
-
-/** Под таким именем в журнале записана сама история, факты записаны под своими. */
-const STORY = 'story'
+/** Что рассказать: история целиком, приём не из учебника или один факт. */
+export interface Piece { topic: string; id: string; kind: 'story' | 'way' | 'fact'; title: string | null; pages: Page[] }
 
 export const pieceKey = (topic: string, id: string): string => `${topic}/${id}`
 
-export const storyOf = (topic: Topic): Piece => ({ topic: topic.id, id: STORY, story: topic.story, fact: null })
+/** Сама история записана в журнале как story, приёмы и факты под своими именами. */
+export const storyOf = ({ id: topic, story }: Topic): Piece => ({ topic, id: 'story', kind: 'story', title: story.title, pages: story.pages })
 
-/** Следующее ещё не рассказанное по теме: сначала история, потом факты. */
-function untold(topic: Topic, progress: Progress): Piece | null {
-  const isNew = (id: string) => !progress.told.includes(pieceKey(topic.id, id))
-  if (isNew(STORY)) return storyOf(topic)
-  const fact = topic.story.facts.find((f) => isNew(f.id))
-  return fact ? { topic: topic.id, id: fact.id, story: null, fact } : null
+/** Всё, что есть о теме, по порядку: история, потом приёмы вперемешку с фактами. */
+export function piecesOf(topic: Topic): Piece[] {
+  const { ways, facts } = topic.story
+  const mixed = Array.from({ length: Math.max(ways.length, facts.length) }, (_, i): Piece[] => [
+    ...ways.slice(i, i + 1).map(({ id, title, pages }): Piece => ({ topic: topic.id, id, kind: 'way', title, pages })),
+    ...facts.slice(i, i + 1).map(({ id, ...page }): Piece => ({ topic: topic.id, id, kind: 'fact', title: null, pages: [page] })),
+  ])
+  return [storyOf(topic), ...mixed.flat()]
 }
 
 /**
@@ -28,7 +28,7 @@ export function nextPiece(topics: Topic[], progress: Progress, practised: readon
   const familiar = topics.filter((t) => progress.met.includes(t.id) || isKnown(progress.topics[t.id]))
   const here = practised.flatMap((id) => familiar.filter((t) => t.id === id))
   for (const topic of [...here, ...familiar]) {
-    const piece = untold(topic, progress)
+    const piece = piecesOf(topic).find(({ id }) => !progress.told.includes(pieceKey(topic.id, id)))
     if (piece) return piece
   }
   return null

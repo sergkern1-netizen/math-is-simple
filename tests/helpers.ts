@@ -4,7 +4,7 @@ import type { AnswerEvent, LogEvent } from '../engine/types'
 /** Знакомство, которое проходится одним движением. */
 const lesson: Lesson = { hook: 'Вопрос?', rule: 'Правило', scenes: [{ say: 'Подвинь', kind: 'line', drag: { x: { on: 'x', from: 0, to: 5, start: 0 } }, with: { x: 'x' }, live: '{x}', goal: 'x == 3', seen: 'Видно' }] }
 
-const story: Story = { title: 'Заголовок', pages: [{ text: 'Раз' }, { text: 'Два' }], facts: [{ id: 'one', text: 'Факт' }, { id: 'two', text: 'Ещё' }] }
+const story: Story = { title: 'Заголовок', pages: [{ text: 'Раз' }, { text: 'Два' }], ways: [{ id: 'other', title: 'Иначе', pages: [{ text: 'Так' }, { text: 'И так' }] }], facts: [{ id: 'one', text: 'Факт' }, { id: 'two', text: 'Ещё' }] }
 
 /** Три крошечные темы: таблица из шести фактов, приём, который на ней стоит, и ещё один дальше. */
 export const mini: Topic[] = [

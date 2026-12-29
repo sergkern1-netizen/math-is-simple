@@ -56,8 +56,10 @@ export interface SolveView {
 const SHORT_TASK = 8
 const LESSON_WEIGHT = 5
 const STORY_WEIGHT = 3
-/** Примерно посреди подхода решение прерывается одним рассказом. */
-const PAUSE_AT = 8
+/** Приём или факт короче истории. */
+const PIECE_WEIGHT = 2
+/** Через столько шагов подхода решение прерывается рассказом: за подход их выходит два. */
+const PAUSE_EVERY = 6
 
 /** Занятие: выдаёт примеры, принимает ответы, пишет журнал. */
 export function createSession({ topics, events, save, now, today, rng, activity = 'count', onChange }: SessionDeps) {
@@ -73,8 +75,8 @@ export function createSession({ topics, events, save, now, today, rng, activity 
   let done = 0
   let topic: Topic
   let piece: Piece | null = null
-  /** В этом подходе уже что-то рассказано. */
-  let told = false
+  /** Где в подходе закончился последний рассказ. */
+  let rested = 0
   /** Рассказ идёт между примерами, а не в знакомстве. */
   let resting = false
   /** Темы, которые решались в этом подходе, последняя первой. */
@@ -123,6 +125,7 @@ export function createSession({ topics, events, save, now, today, rng, activity 
       if (given === null) {
         record({ type: 'lesson', at: Date.now(), day: today(), topic: topic.id })
         done += LESSON_WEIGHT
+        rested = done
       }
       if (withStory) {
         phase = 'story'
@@ -131,14 +134,14 @@ export function createSession({ topics, events, save, now, today, rng, activity 
       changed()
     },
 
-    /** Рассказ окончен. Прерванная история знакомства останется для паузы между примерами, а пауза второй раз не повторяется. */
+    /** Рассказ окончен. Прерванная история знакомства останется для паузы между примерами, а рассказанное в паузе второй раз не приходит. */
     heard(finished: boolean) {
       if (phase !== 'story' || !piece) return
       const between = resting
       if (finished || between) {
         if (!progress.told.includes(pieceKey(piece.topic, piece.id))) record({ type: 'told', at: Date.now(), day: today(), topic: piece.topic, piece: piece.id })
-        told = true
-        done += STORY_WEIGHT
+        done += piece.kind === 'story' ? STORY_WEIGHT : PIECE_WEIGHT
+        rested = done
       }
       piece = null
       resting = false
@@ -201,7 +204,7 @@ export function createSession({ topics, events, save, now, today, rng, activity 
     /** Следующий пример. После ошибки не работает: сначала нужно набрать верный ответ. */
     next() {
       if (phase !== 'right') return
-      piece = !told && done >= PAUSE_AT ? nextPiece(topics, progress, practised) : null
+      piece = done - rested >= PAUSE_EVERY ? nextPiece(topics, progress, practised) : null
       if (piece) {
         phase = 'story'
         resting = true

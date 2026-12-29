@@ -9,6 +9,21 @@
    "https://mathshistory.st-andrews.ac.uk/DSB/Widman.pdf",
    "https://openjournals.libs.uga.edu/tme/article/download/1794/1702"
   ],
+  "ways": {
+   "sdvig": [
+    "https://archive.org/details/historyofmathema02smit",
+    "https://openjournals.libs.uga.edu/tme/article/download/1794/1702"
+   ],
+   "dopolnenie": [
+    "https://en.wikipedia.org/wiki/Pascaline",
+    "https://en.wikipedia.org/wiki/Method_of_complements",
+    "https://archive.org/details/historyofmathema02smit"
+   ],
+   "gauss": [
+    "https://eclass-b.uoa.gr/modules/document/file.php/MATH417/Bibliografia/HayesGaussDayofReckoning.pdf",
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Alcuin_book/"
+   ]
+  },
   "facts": {
    "nogi": [
     "https://archive.org/stream/historyofmathema031756mbp/historyofmathema031756mbp_djvu.txt"
@@ -34,6 +49,21 @@
    "https://www.guinnessworldrecords.com/world-records/452049-oldest-decimal-multiplication-table",
    "https://mathcs.clarku.edu/~djoyce/elements/bookVII/propVII16.html"
   ],
+  "ways": {
+   "sosedi": [
+    "https://nrich.maths.org/11011",
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_mathematics/"
+   ],
+   "linii": [
+    "https://arxiv.org/abs/1802.02630v1",
+    "https://safeguard.sh/resources/blog/line-multiplication-explained-the-stick-method-that-counts-crossing-points-japanese-chinese-or-neither"
+   ],
+   "schety": [
+    "https://www.guinnessworldrecords.com/world-records/fastest-flash-mental-arithmetic",
+    "https://www.theguardian.com/science/alexs-adventures-in-numberland/2012/oct/29/mathematics",
+    "https://www.nzherald.co.nz/world/the-right-answer-8186699633530061-an-abacus-makes-it-look-almost-easy/LIKD2OCD7OICCRCSS4DF3VST4I/"
+   ]
+  },
   "facts": {
    "pips": [
     "https://pepysdiary.com/diary/1662/07/04",
@@ -64,6 +94,23 @@
    "https://scientificamerican.com/article/mathematicians-still-dont-know-the-fastest-way-to-multiply-numbers",
    "https://en.wikipedia.org/wiki/Karatsuba_algorithm"
   ],
+  "ways": {
+   "krestyane": [
+    "https://archive.org/details/historyofgreekm01heat",
+    "https://archive.org/details/historyofmathema02smit",
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Egyptian_papyri/"
+   ],
+   "reshetka": [
+    "https://en.wikipedia.org/wiki/Lattice_multiplication",
+    "https://archive.org/details/historyofmathema02smit",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Napier/"
+   ],
+   "sotnya": [
+    "https://arxiv.org/pdf/math/0611347",
+    "https://en.wikipedia.org/wiki/Vedic_Mathematics_(book)",
+    "https://archive.org/details/historyofmathema02smit"
+   ]
+  },
   "facts": {
    "ministr": [
     "https://www.tes.com/news/byers-gets-his-sums-wrong-live-radio",
@@ -91,6 +138,23 @@
    "https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_mathematics/",
    "https://www.math.stonybrook.edu/~tony/scgp/catalogue/bab-mult.html"
   ],
+  "ways": {
+   "devyatki": [
+    "https://archive.org/details/historyofmathema02smit",
+    "https://en.wikipedia.org/wiki/Casting_out_nines"
+   ],
+   "bezdeleniya": [
+    "https://en.wikipedia.org/wiki/Division_algorithm",
+    "https://www.csc2.ncsu.edu/faculty/efg/wcae/ISCA2004/submissions/cornea.pdf",
+    "https://www.cecs.uci.edu/~papers/mpr/MPR/19980601/120707.pdf",
+    "https://en.wikipedia.org/wiki/Cray-1"
+   ],
+   "ostatki": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Sun_Zi/",
+    "https://www.ms.uky.edu/~sohum/ma330/files/CRT_history_Kangsheng.pdf",
+    "https://eng.libretexts.org/Under_Construction/Book%3A_The_Joy_of_Cryptography_(Rosulek)/14%3A_RSA_and_Digital_Signatures/14.04%3A_Chinese_Remainder_Theorem"
+   ]
+  },
   "facts": {
    "obelus": [
     "https://archive.org/stream/historyofmathema031756mbp/historyofmathema031756mbp_djvu.txt",
@@ -113,6 +177,23 @@
    "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/grouping/",
    "https://plato.stanford.edu/entries/lukasiewicz/polish-notation.html"
   ],
+  "ways": {
+   "stek": [
+    "https://www.whipplemuseum.cam.ac.uk/explore-whipple-collections/calculating-devices/handheld-electronic-calculators/pocket-programming",
+    "https://en.wikipedia.org/wiki/Reverse_Polish_notation",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Lukasiewicz/",
+    "https://archived.hpcalc.org/laporte/HP35%20bug.htm"
+   ],
+   "apl": [
+    "https://www.jsoftware.com/papers/EvalOrder.htm",
+    "https://computerhistory.org/blog/the-apl-programming-language-source-code/",
+    "https://en.wikipedia.org/wiki/Kenneth_E._Iverson"
+   ],
+   "derevo": [
+    "https://ir.cwi.nl/pub/9251/9251D.pdf",
+    "https://en.wikipedia.org/wiki/Shunting_yard_algorithm"
+   ]
+  },
   "facts": {
    "spor": [
     "https://nos.nl/l/2296080",
@@ -141,6 +222,22 @@
    "https://arxiv.org/pdf/2408.08547",
    "http://jordanbell.info/euler/euler-algebra-I-I-03.html"
   ],
+  "ways": {
+   "schetchik": [
+    "https://en.wikipedia.org/wiki/Two%27s_complement",
+    "https://archive.org/details/firstdraftofrepo00vonn",
+    "https://en.wikipedia.org/wiki/ENIAC"
+   ],
+   "setun": [
+    "https://en.wikipedia.org/wiki/Setun",
+    "https://mason.gmu.edu/~drine/History-of-Ternary-Computers.htm",
+    "http://www.mortati.com/glusker/fowler/index.htm"
+   ],
+   "povorot": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Wessel/",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Argand/"
+   ]
+  },
   "facts": {
    "stendal": [
     "https://www.gutenberg.org/cache/epub/53779/pg53779.txt"
@@ -165,6 +262,23 @@
    "https://www.nri.cam.ac.uk/wp-content/uploads/2026/01/SuanshushuC.Cullen2004.pdf",
    "https://mathshistory.st-andrews.ac.uk/HistTopics/Nine_chapters/"
   ],
+  "ways": {
+   "hleb": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Egyptian_mathematics/",
+    "https://en.wikipedia.org/wiki/Rhind_Mathematical_Papyrus",
+    "https://en.wikipedia.org/wiki/Egyptian_fraction"
+   ],
+   "brokot": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Stern/",
+    "https://www.cut-the-knot.org/blue/Stern.shtml",
+    "http://locomat.loria.fr/merritt1947/merritt1947doc2.pdf"
+   ],
+   "kalendar": [
+    "https://islamsci.mcgill.ca/RASI/BEA/Khayyam_BEA.htm",
+    "https://arxiv.org/pdf/astro-ph/0409620",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Khayyam/"
+   ]
+  },
   "facts": {
    "lomanoe": [
     "https://mathshistory.st-andrews.ac.uk/Miller/mathword/f/",
@@ -187,6 +301,21 @@
    "https://archive.org/stream/algebrawitharith00brahuoft/algebrawitharith00brahuoft_djvu.txt",
    "https://archive.org/stream/historyofmathema02smit/historyofmathema02smit_djvu.txt"
   ],
+  "ways": {
+   "chasy": [
+    "https://www.scientificamerican.com/article/experts-time-division-days-hours-minutes/"
+   ],
+   "leibnic": [
+    "https://bibnum.publimath.fr/ACF/ACF08031.pdf",
+    "https://ximera.osu.edu/history/historyOfMathematicsActivities/11BernoulliAndSeries/leibnizAndSeries",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Leibniz/"
+   ],
+   "orem": [
+    "https://ems.press/content/serial-article-files/45120",
+    "https://mathshistory.st-andrews.ac.uk/Strick/oresme.pdf",
+    "https://mathworld.wolfram.com/HarmonicSeries.html"
+   ]
+  },
   "facts": {
    "shyuke": [
     "https://www.encyclopedia.com/people/science-and-technology/mathematics-biographies/nicolas-chuquet"
@@ -208,6 +337,21 @@
    "https://archive.org/stream/historyofmathema02smit/historyofmathema02smit_djvu.txt",
    "https://archive.org/stream/algebrawitharith00brahuoft/algebrawitharith00brahuoft_djvu.txt"
   ],
+  "ways": {
+   "arhimed": [
+    "https://math.stonybrook.edu/~tdrivas/Courses/MAT307/worksofarchimedes.pdf",
+    "https://web.calstatela.edu/faculty/hmendel/Ancient%20Mathematics/Archimedes/QuadraturaParabolae/QP.contents.html"
+   ],
+   "muzyka": [
+    "https://math.ucr.edu/home/baez/tuning_book/",
+    "https://oeis.org/DUNNE/TEMPERAMENT.HTML",
+    "https://en.wikipedia.org/wiki/Equal_temperament"
+   ],
+   "kosti": [
+    "https://www.york.ac.uk/depts/maths/histstat/pascal.pdf",
+    "https://www.columbia.edu/%7Epg2113/index_files/Gorroochurn-Errors%20of%20Probability.pdf"
+   ]
+  },
   "facts": {
    "troe": [
     "https://zh.wikisource.org/wiki/九章算術"
@@ -234,6 +378,22 @@
    "https://mathshistory.st-andrews.ac.uk/Biographies/Stevin/",
    "https://dbnl.org/tekst/stev001thie01_01/stev001thie01_01_0003.php"
   ],
+  "ways": {
+   "komputer": [
+    "https://cs.nyu.edu/exact/resource/mirror/patriot.htm",
+    "https://www-users.cse.umn.edu/~arnold/disasters/Patriot-dharan-skeel-siam.pdf",
+    "https://docs.python.org/3/tutorial/floatingpoint.html"
+   ],
+   "krug": [
+    "https://mathworld.wolfram.com/FullReptendPrime.html",
+    "https://en.wikipedia.org/wiki/Cyclic_number"
+   ],
+   "devyatki": [
+    "https://web.archive.org/web/20151101105738/http://homepages.warwick.ac.uk/staff/David.Tall/pdfs/dot1978c-with-rolph.pdf",
+    "https://arxiv.org/pdf/2210.07951",
+    "https://en.wikipedia.org/wiki/0.999..."
+   ]
+  },
   "facts": {
    "clad": [
     "https://archive.org/stream/sourcebookmathem01smit/sourcebookmathem01smit_djvu.txt",
@@ -257,6 +417,19 @@
    "https://archive.org/stream/raraarithmeticac00smituoft/raraarithmeticac00smituoft_djvu.txt",
    "https://en.wikipedia.org/wiki/Percent_sign"
   ],
+  "ways": {
+   "naoborot": [
+    "https://www.jeremykun.com/2023/09/05/computing-percentages-easier/"
+   ],
+   "sem2": [
+    "https://mathshistory.st-andrews.ac.uk/Extras/Pacioli_logarithm/",
+    "https://en.wikipedia.org/wiki/Rule_of_72"
+   ],
+   "bernulli": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/e/",
+    "https://arxiv.org/pdf/2504.10664v1"
+   ]
+  },
   "facts": {
    "brut": [
     "https://pages.pomona.edu/~cmc24747/sources/cic_web/cic_att_5.htm",
@@ -284,6 +457,20 @@
    "https://plato.stanford.edu/entries/descartes-mathematics/",
    "https://archive.org/stream/historyofmathema031897mbp/historyofmathema031897mbp_djvu.txt"
   ],
+  "ways": {
+   "bystro": [
+    "https://arxiv.org/pdf/2606.00958",
+    "https://arxiv.org/pdf/math/0703658",
+    "https://zoo.cs.yale.edu/classes/cs467/2008f/attach/ln09.html"
+   ],
+   "hanoi": [
+    "https://www.cs.wm.edu/~pkstoc/page_1.html",
+    "https://mathshistory.st-andrews.ac.uk/Extras/Hanoi/"
+   ],
+   "nechet": [
+    "https://www.cambridge.org/core/product/CA8F6844385AC41148A53BCD47F38F37/core-reader"
+   ]
+  },
   "facts": {
    "bumaga": [
     "https://www.guinnessworldrecords.com/news/2025/10/how-many-times-can-you-actually-fold-a-piece-of-paper-student-busts-myth",
@@ -309,6 +496,23 @@
    "https://mathshistory.st-andrews.ac.uk/Biographies/Heron/",
    "https://zh.wikisource.org/wiki/九章算術"
   ],
+  "ways": {
+   "vychitanie": [
+    "https://www.arithmeum.uni-bonn.de/en/calculating-machine-videos/archive/44-the-square-root-unit-of-the-friden-srw-automatic-square-root-mechanism.html",
+    "https://mortati.com/glusker/elecmech/rotary/FridenSRW.htm",
+    "https://www.curta.org/phpBB2/viewtopic.php?p=2462"
+   ],
+   "polukrug": [
+    "https://www.gutenberg.org/files/26400/26400-pdf.pdf",
+    "https://mathcs.clarku.edu/~djoyce/elements/bookII/propII14.html",
+    "https://plato.stanford.edu/entries/descartes-mathematics/"
+   ],
+   "quake": [
+    "https://www.scientificamerican.com/article/the-mathematical-mystery-inside-the-legendary-90s-shooter-quake-3/",
+    "http://www.lomont.org/papers/2003/InvSqrt.pdf",
+    "https://en.wikipedia.org/wiki/Fast_inverse_square_root"
+   ]
+  },
   "facts": {
    "redka": [
     "https://archive.org/stream/historyofmathema02smit/historyofmathema02smit_djvu.txt",
@@ -335,6 +539,22 @@
    "https://mathshistory.st-andrews.ac.uk/Biographies/Napier/",
    "https://mathshistory.st-andrews.ac.uk/Biographies/Hankel/"
   ],
+  "ways": {
+   "lineyka": [
+    "https://www.gutenberg.org/files/42216/42216-h/42216-h.htm",
+    "https://airandspace.si.edu/collection-objects/slide-rule-5-inch-pickett-n600-es-apollo-13/nasm_A19840160000",
+    "https://intelligentcollector.com/by-the-numbers-apollo-11/"
+   ],
+   "drobnye": [
+    "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/operation/",
+    "https://mathshistory.st-andrews.ac.uk/DSB/Oresme.pdf"
+   ],
+   "fermi": [
+    "https://www.atomicarchive.com/resources/documents/trinity/fermi.html",
+    "https://arxiv.org/pdf/2103.05784",
+    "https://www.lanl.gov/media/publications/1663/0922-revising-trinity"
+   ]
+  },
   "facts": {
    "konec": [
     "https://mathshistory.st-andrews.ac.uk/Biographies/Stifel/",
@@ -361,6 +581,22 @@
    "https://archive.org/details/HinduMathematics",
    "https://archive.org/details/in.ernet.dli.2015.101324"
   ],
+  "ways": {
+   "fokus": [
+    "https://www.puzzlemuseum.com/singma/singma6/SOURCES/singma-sources-edn8-2004-03-19.htm",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Bachet/"
+   ],
+   "doska": [
+    "https://www.ams.org/notices/201106/rtx110600782p.pdf",
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Nine_chapters/",
+    "https://en.wikipedia.org/wiki/Fangcheng_(mathematics)"
+   ],
+   "veltman": [
+    "https://www.nobelprize.org/uploads/2018/06/veltman-lecture.pdf",
+    "https://www.nobelprize.org/prizes/physics/1999/press-release/",
+    "https://writings.stephenwolfram.com/2021/01/tini-veltman-1931-2021-from-assembly-language-to-a-nobel-prize/"
+   ]
+  },
   "facts": {
    "iks": [
     "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/variables/",
@@ -384,6 +620,22 @@
    "http://aleph0.clarku.edu/~djoyce/java/elements/bookII/propII1.html",
    "https://archive.org/details/algebraofmohamme00khuwuoft"
   ],
+  "ways": {
+   "desyat": [
+    "https://webpages.charlotte.edu/%7Ehbreiter/Exotic/AreaModel.pdf",
+    "https://cdn.shopify.com/s/files/1/0674/8874/3619/files/algebra_1_sample_lesson.pdf"
+   ],
+   "tri": [
+    "https://institucional.us.es/blogimus/?p=12491",
+    "https://en.wikipedia.org/wiki/Karatsuba_algorithm",
+    "https://arxiv.org/pdf/1608.07596"
+   ],
+   "kosti": [
+    "https://cambridge.org/core/journals/mathematical-gazette/article/an-alternative-approach-to-a-problem-by-a-de-moivre/79D1E0D8848E0E171B84AD22BAEF2582",
+    "https://mathshistory.st-andrews.ac.uk/DSB/Laplace.pdf",
+    "https://en.wikipedia.org/wiki/Sicherman_dice"
+   ]
+  },
   "facts": {
    "servua": [
     "https://mathshistory.st-andrews.ac.uk/Biographies/Servois/",
@@ -407,6 +659,22 @@
    "https://mathshistory.st-andrews.ac.uk/Miller/mathword/a/",
    "https://archive.org/details/jacob-klein-greek-mathematical-thought-and-the-origin-of-algebra"
   ],
+  "ways": {
+   "nazad": [
+    "https://archive.org/stream/The_Aryabhatiya_of_Aryabhata_Clark_1930/The_Aryabhatiya_of_Aryabhata_Clark_1930_djvu.txt",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Aryabhata_I/",
+    "https://gauravtiwari.org/a-problem-solution-from-bhaskaracharyas-lilavati/"
+   ],
+   "dve": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Nine_chapters/",
+    "https://en.wikipedia.org/wiki/Regula_falsi"
+   ],
+   "pryamaya": [
+    "https://mathshistory.st-andrews.ac.uk/DSB/Fermat.pdf",
+    "https://plus.maths.org/content/maths-minute-cartesian-coordinates",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Descartes/"
+   ]
+  },
   "facts": {
    "kostoprav": [
     "https://www.gutenberg.org/ebooks/2000",
@@ -432,6 +700,19 @@
    "https://archive.org/stream/historyofmathema031756mbp/historyofmathema031756mbp_djvu.txt",
    "https://brunelleschi.imss.fi.it/michaelofrhodes/math_toolkit_three.html"
   ],
+  "ways": {
+   "ten": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Thales/"
+   ],
+   "list": [
+    "https://www.cl.cam.ac.uk/~mgk25/lichtenberg-letter.html",
+    "https://www.cl.cam.ac.uk/~mgk25/iso-paper.html"
+   ],
+   "zoloto": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Golden_ratio/",
+    "https://plus.maths.org/content/myths-maths-golden-ratio"
+   ]
+  },
   "facts": {
    "linkoln": [
     "https://www.nps.gov/liho/learn/historyculture/1859autobio.htm",
@@ -452,6 +733,22 @@
    "https://archive.org/details/algebrawitharith00brahuoft",
    "http://aleph0.clarku.edu/~djoyce/java/elements/bookII/propII5.html"
   ],
+  "ways": {
+   "pyat": [
+    "https://www.cut-the-knot.org/arithmetic/rapid/Specifics/SquareEndIn5.shtml",
+    "https://math.hmc.edu/funfacts/squares-ending-in-5/"
+   ],
+   "ferma": [
+    "https://ir.cwi.nl/pub/2199/2199D.pdf",
+    "https://t5k.org/curios/page.php/2027651281.html",
+    "https://www.bnf.fr/sites/default/files/2019-06/fermat.pdf"
+   ],
+   "nyuton": [
+    "https://mathshistory.st-andrews.ac.uk/DSB/Newton.pdf",
+    "https://www.uni-due.de/imperia/md/content/didmath/ag_jahnke/newton01.pdf",
+    "https://arxiv.org/pdf/1105.3513"
+   ]
+  },
   "facts": {
    "binomi": [
     "https://de.wikipedia.org/wiki/Binomische_Formeln"
@@ -476,6 +773,20 @@
    "https://ent2d.ac-bordeaux.fr/disciplines/mathematiques/wp-content/uploads/sites/3/2026/06/3-Programme-denseignement-de-specialite-de-mathematiques-de-la-classe-de-premiere-de-la-voie-generale.pdf",
    "https://www.snes.edu/IMG/pdf/maths_spe_annexe_1eg_bo.pdf"
   ],
+  "ways": {
+   "edinica": [
+    "https://tutorial.math.lamar.edu/classes/alg/ZeroesOfPolynomials.aspx"
+   ],
+   "razrez": [
+    "https://www.mathsisfun.com/algebra/factoring-quadratics.html"
+   ],
+   "rsa": [
+    "https://en.wikipedia.org/wiki/The_Magic_Words_are_Squeamish_Ossifrage",
+    "https://www.schneier.com/essays/archives/1998/04/the_secret_story_of.html",
+    "https://en.wikipedia.org/wiki/RSA_cryptosystem",
+    "https://mathworld.wolfram.com/RSANumber.html"
+   ]
+  },
   "facts": {
    "korol": [
     "https://mathshistory.st-andrews.ac.uk/Biographies/Viete/"
@@ -500,6 +811,22 @@
    "https://mathshistory.st-andrews.ac.uk/HistTopics/Quadratic_etc_equations/",
    "https://ent2d.ac-bordeaux.fr/disciplines/mathematiques/wp-content/uploads/sites/3/2026/06/3-Programme-denseignement-de-specialite-de-mathematiques-de-la-classe-de-premiere-de-la-voie-generale.pdf"
   ],
+  "ways": {
+   "sdvig": [
+    "https://mathematics.edwardworthlibrary.ie/notation/viete/",
+    "https://mathshistory.st-andrews.ac.uk/Strick/viete.pdf",
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Quadratic_etc_equations/"
+   ],
+   "kub": [
+    "https://flashman.neocities.org/Cardanold",
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Quadratic_etc_equations/",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/"
+   ],
+   "vershina": [
+    "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/9D6444B26F343C00F32FA782AD279CE5/S0269889701000448a.pdf/discovery_of_the_parabolic_shape_of_the_projectile_trajectory.pdf",
+    "https://galileo.ou.edu/node/1835.html"
+   ]
+  },
   "facts": {
    "desyat": [
     "https://www.mprl-series.mpg.de/textbooks/2/9/index.html"
@@ -529,6 +856,32 @@
    "http://jordanbell.info/EulerAlgebra/de/II-I-6.pdf",
    "https://de.wikibooks.org/wiki/Mathematikunterricht/_Quadratische_Gleichungen"
   ],
+  "ways": {
+   "lo": [
+    "https://www.poshenloh.com/quadraticdetail/",
+    "https://arxiv.org/html/1910.06709v2"
+   ],
+   "krug": [
+    "https://en.wikipedia.org/wiki/Carlyle_circle",
+    "https://en.wikipedia.org/wiki/Thomas_Carlyle"
+   ],
+   "mnimye": [
+    "https://math.mit.edu/~dunkel/Teach/18.04_2019S/historic/Merino_2006.pdf",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/",
+    "https://en.wikipedia.org/wiki/Charles_Proteus_Steinmetz",
+    "https://www.quantamagazine.org/physicists-take-the-imaginary-numbers-out-of-quantum-mechanics-20251107/"
+   ],
+   "perevorot": [
+    "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html",
+    "https://en.wikipedia.org/wiki/Muller%27s_method",
+    "https://en.wikipedia.org/wiki/Quadratic_formula"
+   ],
+   "pyataya": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Ruffini/",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Abel/",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Galois/"
+   ]
+  },
   "facts": {
    "polnoch": [
     "https://de.wikipedia.org/wiki/Mitternachtsformel",
@@ -562,6 +915,20 @@
    "https://mathshistory.st-andrews.ac.uk/Biographies/Heron/",
    "https://en.wikipedia.org/wiki/Heron%27s_formula"
   ],
+  "ways": {
+   "shnurki": [
+    "https://theoremoftheday.org/GeometryAndTrigonometry/Shoelace/WhoInvented/ShoelaceM500.pdf",
+    "https://en.wikipedia.org/wiki/Shoelace_formula"
+   ],
+   "uzly": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Pick/"
+   ],
+   "zerna": [
+    "https://faculty.washington.edu/seattle/MC-2008/ulam-1.pdf",
+    "https://mathshistory.st-andrews.ac.uk/Strick/ulam.pdf",
+    "https://en.wikipedia.org/wiki/Monte_Carlo_method"
+   ]
+  },
   "facts": {
    "akr": [
     "https://en.wikipedia.org/wiki/Acre"
@@ -584,6 +951,22 @@
    "https://archive.org/details/historyofgreekma01heat",
    "https://archive.org/details/ERIC_ED037335"
   ],
+  "ways": {
+   "troyki": [
+    "https://www.math.mcgill.ca/alapierre/math228/books/%5BHeaI56%5D.pdf",
+    "https://en.wikipedia.org/wiki/Plimpton_322"
+   ],
+   "ugol": [
+    "https://mathcs.clarku.edu/~djoyce/java/elements/bookII/propII12.html",
+    "https://en.wikipedia.org/wiki/Law_of_cosines",
+    "https://fr.wikipedia.org/wiki/Loi_des_cosinus"
+   ],
+   "ferma": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat%27s_last_theorem/",
+    "https://www.lindahall.org/about/news/scientist-of-the-day/pierre-de-fermat/",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Wiles/"
+   ]
+  },
   "facts": {
    "garfild": [
     "https://www.scientificamerican.com/blog/observations/presidential-pythagorean-proof/",

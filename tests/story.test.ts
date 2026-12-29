@@ -7,6 +7,7 @@ import { createRng } from '../engine/rng'
 import { nextPiece } from '../engine/story'
 import type { LogEvent } from '../engine/types'
 import { makeBackup, readBackup } from '../storage/backup'
+import { drawings } from '../ui/drawings'
 import { createSession } from '../ui/session'
 import { baselineEvents, DAY0, mini } from './helpers'
 
@@ -18,11 +19,23 @@ const next = (log: LogEvent[], practised: string[]) => {
 }
 
 describe('что рассказать между примерами', () => {
-  it('сначала историю темы, которую только что решали, потом её факты', () => {
+  it('сначала историю темы, которую только что решали, потом приёмы не из учебника вперемешку с фактами', () => {
     const log = [met('table'), met('method')]
-    expect(next(log, ['method', 'table'])).toBe('method/story')
-    expect(next([...log, told('method', 'story')], ['method', 'table'])).toBe('method/one')
-    expect(next([...log, told('method', 'story'), told('method', 'one'), told('method', 'two')], ['method', 'table'])).toBe('table/story')
+    const heard: LogEvent[] = []
+    const order = Array.from({ length: 5 }, () => {
+      const one = next([...log, ...heard], ['method', 'table'])!
+      heard.push(told(...one.split('/') as [string, string]))
+      return one
+    })
+    expect(order).toEqual(['method/story', 'method/other', 'method/one', 'method/two', 'table/story'])
+  })
+
+  it('у истории и приёма есть заголовок, у факта нет', () => {
+    const log = [met('table')]
+    const show = (...pieces: string[]) => nextPiece(mini, replay(mini, [...log, ...pieces.map((piece) => told('table', piece))]), ['table'])
+    expect(show()).toMatchObject({ kind: 'story', title: 'Заголовок', pages: [{ text: 'Раз' }, { text: 'Два' }] })
+    expect(show('story')).toMatchObject({ kind: 'way', title: 'Иначе', pages: [{ text: 'Так' }, { text: 'И так' }] })
+    expect(show('story', 'other')).toMatchObject({ kind: 'fact', title: null, pages: [{ text: 'Факт' }] })
   })
 
   it('о незнакомой теме молчит, а подтверждённую тестом считает знакомой', () => {
@@ -32,7 +45,7 @@ describe('что рассказать между примерами', () => {
   })
 
   it('когда рассказано всё, пауз больше нет', () => {
-    expect(next([met('table'), ...['story', 'one', 'two'].map((piece) => told('table', piece))], ['table'])).toBeNull()
+    expect(next([met('table'), ...['story', 'other', 'one', 'two'].map((piece) => told('table', piece))], ['table'])).toBeNull()
   })
 
   it('рассказанное попадает в копию прогресса', () => {
@@ -71,34 +84,41 @@ describe('рассказ в занятии', () => {
     expect(events.find((e) => e.type === 'answer')).toMatchObject({ totalMs: 1500 })
   })
 
-  it('кто ушёл сразу к примерам, услышит историю в паузе посреди подхода, один раз', () => {
+  it('кто ушёл сразу к примерам, услышит историю в паузе, а потом приём', () => {
     const { session, heard, solve } = setup([])
     session.met(true); session.heard(false)
     expect(heard()).toEqual([])
-    const phases: string[] = []
-    for (let i = 0; i < 25; i++) {
+    for (let i = 0; i < 25 && heard().length < 2; i++) {
       solve()
-      if (session.view().phase === 'story') { phases.push(`${i}:${session.view().piece!.id}`); session.heard(false) }
+      if (session.view().phase === 'story') session.heard(false)
     }
-    expect(phases).toHaveLength(1)
-    expect(phases[0]).toMatch(/:story$/)
-    expect(heard()).toEqual(['story'])
+    expect(heard()).toEqual(['story', 'other'])
     expect(session.view().phase).toBe('input')
   })
 
-  it('кто дочитал историю в знакомстве, второй раз в этом подходе не прерывается', () => {
-    const { session, heard, solve } = setup([])
-    session.met(true); session.heard(true)
-    for (let i = 0; i < 25; i++) { solve(); expect(session.view().phase).toBe('input') }
-    expect(heard()).toEqual(['story'])
+  it('между рассказами всегда не меньше пяти примеров, а за подход их приходит два', () => {
+    const { session, solve } = setup([met('table')])
+    const gaps = [0]
+    while (session.view().done < 20) {
+      solve()
+      gaps[gaps.length - 1]!++
+      if (session.view().phase === 'story') { session.heard(true); gaps.push(0) }
+    }
+    expect(gaps).toHaveLength(3)
+    for (const gap of gaps.slice(0, 2)) expect(gap).toBeGreaterThanOrEqual(5)
   })
 })
 
 const BANNED = /уров(ень|н)|класс|раздел(?!и|ё|е|я)|начальн|базов|школьн|прост(о|ой|ая|ое|ые)(?![а-яё])|осталось пройти/i
 const texts = (page: Page) => [page.text, page.show ?? '']
 
+it('каждый рисунок к приёмам есть и нужен', () => {
+  const used = topics.flatMap((t) => t.story.ways.flatMap((w) => w.pages.flatMap((p) => p.drawing ?? [])))
+  expect([...new Set(used)].sort()).toEqual(Object.keys(drawings).sort())
+})
+
 describe.each(topics.map((topic) => ({ name: topic.id, story: topic.story })))('история: $name', ({ name, story }) => {
-  const origin = (sources as Record<string, { story: unknown[]; facts: Record<string, unknown[]> }>)[name]
+  const origin = (sources as unknown as Record<string, { story: unknown[]; ways: Record<string, unknown[]>; facts: Record<string, unknown[]> }>)[name]
 
   it('есть заголовок, несколько страниц и факты, всё короткое', () => {
     expect(story.title.length).toBeLessThanOrEqual(60)
@@ -109,10 +129,28 @@ describe.each(topics.map((topic) => ({ name: topic.id, story: topic.story })))('
     for (const text of [story.title, ...[...story.pages, ...story.facts].flatMap(texts)]) expect(text).not.toMatch(BANNED)
   })
 
-  it('у истории и у каждого факта записан источник', () => {
+  it('есть приёмы не из учебника, у каждого заголовок и одна-три короткие страницы', () => {
+    expect(story.ways.length).toBeGreaterThanOrEqual(3)
+    for (const { title, pages } of story.ways) {
+      expect(title.length, title).toBeLessThanOrEqual(50)
+      expect(pages.length, title).toBeGreaterThanOrEqual(1)
+      expect(pages.length, title).toBeLessThanOrEqual(3)
+      for (const page of pages) expect(page.text.length, page.text).toBeLessThanOrEqual(270)
+      for (const text of [title, ...pages.flatMap(texts)]) expect(text).not.toMatch(BANNED)
+    }
+  })
+
+  it('имена приёмов и фактов не повторяются: по ним журнал помнит, что рассказано', () => {
+    const ids = ['story', ...story.ways.map((w) => w.id), ...story.facts.map((f) => f.id)]
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('у истории, у каждого приёма и факта записан источник', () => {
     expect(origin?.story.length).toBeGreaterThan(0)
     expect(Object.keys(origin!.facts).sort()).toEqual(story.facts.map((f) => f.id).sort())
-    for (const link of [origin!.story, ...Object.values(origin!.facts)].flat()) expect(link).toMatch(/^https?:\/\/\S+$/)
-    for (const list of Object.values(origin!.facts)) expect(list.length).toBeGreaterThan(0)
+    expect(Object.keys(origin!.ways).sort()).toEqual(story.ways.map((w) => w.id).sort())
+    const lists = [origin!.story, ...Object.values(origin!.facts), ...Object.values(origin!.ways)]
+    for (const list of lists) expect(list.length).toBeGreaterThan(0)
+    for (const link of lists.flat()) expect(link).toMatch(/^https?:\/\/\S+$/)
   })
 })
