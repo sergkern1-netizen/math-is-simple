@@ -1,0 +1,469 @@
+[
+  {
+    "id": "add-sub",
+    "internalName": "Сложение и вычитание до 100",
+    "activity": "count",
+    "kind": "method",
+    "requires": [],
+    "selfPhrase": "Складываешь и вычитаешь",
+    "forms": [
+      {
+        "id": "add-over-ten",
+        "tier": 1,
+        "vars": { "a": [3, 9], "b": [3, 9] },
+        "where": ["a + b > 10"],
+        "prompt": "{a} + {b}",
+        "answer": "a + b",
+        "extraSeconds": 1.5,
+        "steps": ["{b} — это {10 - a} и {b - (10 - a)}. Сначала {a} + {10 - a} = 10", "Потом 10 + {b - (10 - a)} = {a + b}"],
+        "mistakes": [
+          { "answer": "a + b - 10", "note": "Потерялся десяток." },
+          { "answer": "a + b - 1", "note": "На единицу меньше." },
+          { "answer": "a + b + 1", "note": "На единицу больше." }
+        ]
+      },
+      {
+        "id": "sub-over-ten",
+        "tier": 1,
+        "vars": { "a": [11, 18], "b": [3, 9] },
+        "where": ["a - b < 10", "a - b >= 2", "a % 10 < b"],
+        "prompt": "{a} − {b}",
+        "answer": "a - b",
+        "extraSeconds": 1.8,
+        "steps": ["{b} — это {a - 10} и {b - (a - 10)}. Сначала {a} − {a - 10} = 10", "Потом 10 − {b - (a - 10)} = {a - b}"],
+        "mistakes": [
+          { "answer": "a - b + 1", "note": "На единицу больше." },
+          { "answer": "a - b - 1", "note": "На единицу меньше." },
+          { "answer": "a - b + 10", "note": "Остался лишний десяток." }
+        ]
+      },
+      {
+        "id": "add-two-one",
+        "tier": 2,
+        "vars": { "a": [14, 89], "b": [3, 9] },
+        "where": ["a % 10 + b > 10", "a % 10 > 0", "a + b < 100"],
+        "prompt": "{a} + {b}",
+        "answer": "a + b",
+        "extraSeconds": 3,
+        "steps": [
+          "{b} — это {10 - a % 10} и {b - (10 - a % 10)}. Сначала {a} + {10 - a % 10} = {a + 10 - a % 10}",
+          "Потом {a + 10 - a % 10} + {b - (10 - a % 10)} = {a + b}"
+        ],
+        "mistakes": [{"answer": "a + b - 10", "note": "Новый десяток не добавился."}, {"answer": "a + b + 10", "note": "Лишний десяток."}]
+      },
+      {
+        "id": "sub-two-one",
+        "tier": 2,
+        "vars": { "a": [21, 98], "b": [3, 9] },
+        "where": ["a % 10 < b", "a % 10 > 0"],
+        "prompt": "{a} − {b}",
+        "answer": "a - b",
+        "extraSeconds": 3,
+        "steps": ["{b} — это {a % 10} и {b - a % 10}. Сначала {a} − {a % 10} = {a - a % 10}", "Потом {a - a % 10} − {b - a % 10} = {a - b}"],
+        "mistakes": [
+          { "answer": "a - b + 10", "note": "Остался лишний десяток." },
+          { "answer": "a - a % 10 + b - a % 10", "note": "В последних цифрах из большей вычтена меньшая." }
+        ]
+      },
+      {
+        "id": "add-two-two",
+        "tier": 3,
+        "vars": { "a": [14, 79], "b": [14, 79] },
+        "where": ["a % 10 + b % 10 > 10", "a + b < 100"],
+        "prompt": "{a} + {b}",
+        "answer": "a + b",
+        "extraSeconds": 5,
+        "steps": ["{a} + {b - b % 10} = {a + b - b % 10}", "{a + b - b % 10} + {b % 10} = {a + b}"],
+        "mistakes": [{"answer": "a + b - 10", "note": "Новый десяток не добавился."}]
+      },
+      {
+        "id": "sub-two-two",
+        "tier": 3,
+        "vars": { "a": [31, 98], "b": [13, 79] },
+        "where": ["a - b >= 5", "a % 10 < b % 10"],
+        "prompt": "{a} − {b}",
+        "answer": "a - b",
+        "extraSeconds": 5,
+        "steps": ["{a} − {b - b % 10} = {a - b + b % 10}", "{a - b + b % 10} − {b % 10} = {a - b}"],
+        "mistakes": [
+          { "answer": "a - b + 10", "note": "Остался лишний десяток." },
+          { "answer": "a - a % 10 - (b - b % 10) + b % 10 - a % 10", "note": "В последних цифрах из большей вычтена меньшая." }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mult-easy",
+    "internalName": "Умножение на 2–5",
+    "activity": "count",
+    "kind": "fact",
+    "requires": ["add-sub"],
+    "selfPhrase": "Умножаешь",
+    "quiet": true,
+    "forms": [
+      {
+        "id": "small-first",
+        "tier": 1,
+        "vars": { "a": [2, 5], "b": [2, 9] },
+        "prompt": "{a} × {b}",
+        "answer": "a * b",
+        "fact": "{min(a, b)}×{max(a, b)}",
+        "extraSeconds": 1.5,
+        "steps": ["{a} × {b - 1} = {a * (b - 1)}", "Ещё раз {a}, всего {a * (b - 1)} + {a} = {a * b}"],
+        "mistakes": [
+          { "answer": "a * b + a", "note": "Один раз лишний." },
+          { "answer": "a * b - a", "note": "Одного раза не хватило." },
+          { "answer": "a * b + b", "note": "Один раз лишний." },
+          { "answer": "a * b - b", "note": "Одного раза не хватило." },
+          { "answer": "a + b", "note": "Числа сложены, а нужно умножить." }
+        ]
+      },
+      {
+        "id": "small-second",
+        "tier": 1,
+        "vars": { "a": [2, 5], "b": [2, 9] },
+        "prompt": "{b} × {a}",
+        "answer": "a * b",
+        "fact": "{min(a, b)}×{max(a, b)}",
+        "extraSeconds": 1.5,
+        "steps": ["{b} × {a} — то же, что {a} × {b}", "{a} × {b - 1} = {a * (b - 1)}", "Ещё раз {a}, всего {a * (b - 1)} + {a} = {a * b}"],
+        "mistakes": [
+          { "answer": "a * b + a", "note": "Один раз лишний." },
+          { "answer": "a * b - a", "note": "Одного раза не хватило." },
+          { "answer": "a * b + b", "note": "Один раз лишний." },
+          { "answer": "a * b - b", "note": "Одного раза не хватило." },
+          { "answer": "a + b", "note": "Числа сложены, а нужно умножить." }
+        ],
+        "where": ["a != b"]
+      }
+    ]
+  },
+  {
+    "id": "mult-hard",
+    "internalName": "Умножение на 6–9",
+    "activity": "count",
+    "kind": "fact",
+    "requires": ["mult-easy"],
+    "selfPhrase": "Умножаешь",
+    "forms": [
+      {
+        "id": "by-five",
+        "tier": 1,
+        "vars": { "a": [6, 9], "b": [6, 9] },
+        "prompt": "{a} × {b}",
+        "answer": "a * b",
+        "fact": "{min(a, b)}×{max(a, b)}",
+        "extraSeconds": 1.5,
+        "steps": ["{a} — это 5 и {a - 5}. Сначала 5 × {b} = {5 * b}", "Потом {a - 5} × {b} = {(a - 5) * b}", "Вместе {5 * b} + {(a - 5) * b} = {a * b}"],
+        "mistakes": [
+          { "answer": "a * b + a", "note": "Один раз лишний." },
+          { "answer": "a * b - a", "note": "Одного раза не хватило." },
+          { "answer": "a * b + b", "note": "Один раз лишний." },
+          { "answer": "a * b - b", "note": "Одного раза не хватило." },
+          { "answer": "a * b + 10", "note": "Лишний десяток.", "weak": "add-sub" },
+          { "answer": "a * b - 10", "note": "Потерялся десяток.", "weak": "add-sub" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "division",
+    "internalName": "Деление по таблице",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["mult-hard"],
+    "selfPhrase": "Делишь",
+    "forms": [
+      {
+        "id": "small",
+        "tier": 1,
+        "vars": { "a": [2, 5], "b": [2, 9] },
+        "prompt": "{a * b} : {b}",
+        "answer": "a",
+        "extraSeconds": 1.8,
+        "steps": ["Сколько раз {b} помещается в {a * b}?", "{b} × {a} = {a * b}, значит {a}"],
+        "mistakes": [
+          { "answer": "a + 1", "note": "На единицу больше.", "weak": "mult-easy" },
+          { "answer": "a - 1", "note": "На единицу меньше.", "weak": "mult-easy" }
+        ]
+      },
+      {
+        "id": "by-small",
+        "tier": 2,
+        "vars": { "a": [6, 9], "b": [2, 5] },
+        "prompt": "{a * b} : {b}",
+        "answer": "a",
+        "extraSeconds": 2,
+        "steps": [
+          "5 раз по {b} — это {b * 5}, до {a * b} осталось {a * b - b * 5}",
+          "{a * b - b * 5} : {b} = {a - 5}, ещё столько раз",
+          "Всего раз: 5 + {a - 5} = {a}"
+        ],
+        "mistakes": [
+          { "answer": "a + 1", "note": "На единицу больше.", "weak": "mult-easy" },
+          { "answer": "a - 1", "note": "На единицу меньше.", "weak": "mult-easy" }
+        ]
+      },
+      {
+        "id": "by-large",
+        "tier": 3,
+        "vars": { "a": [6, 9], "b": [6, 9] },
+        "prompt": "{a * b} : {b}",
+        "answer": "a",
+        "extraSeconds": 2,
+        "steps": [
+          "5 раз по {b} — это {b * 5}, до {a * b} осталось {a * b - b * 5}",
+          "{a * b - b * 5} : {b} = {a - 5}, ещё столько раз",
+          "Всего раз: 5 + {a - 5} = {a}"
+        ],
+        "mistakes": [
+          { "answer": "a + 1", "note": "На единицу больше.", "weak": "mult-hard" },
+          { "answer": "a - 1", "note": "На единицу меньше.", "weak": "mult-hard" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "order",
+    "internalName": "Порядок действий",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["division", "add-sub"],
+    "selfPhrase": "Считаешь длинные примеры",
+    "forms": [
+      {
+        "id": "plus-times",
+        "tier": 1,
+        "vars": { "a": [2, 20], "b": [2, 9], "c": [2, 9] },
+        "prompt": "{a} + {b} × {c}",
+        "answer": "a + b * c",
+        "extraSeconds": 5,
+        "steps": ["Сначала умножение: {b} × {c} = {b * c}", "{a} + {b * c} = {a + b * c}"],
+        "mistakes": [
+          { "answer": "(a + b) * c", "note": "Сложение выполнено раньше умножения." },
+          { "answer": "a + b * c + 10", "note": "Порядок верный, ошибка на десяток.", "weak": "add-sub" },
+          { "answer": "a + b * c - 10", "note": "Порядок верный, ошибка на десяток.", "weak": "add-sub" },
+          { "answer": "a + b * c + c", "when": "min(b, c) >= 6", "note": "Порядок верный, ошибка в умножении.", "weak": "mult-hard" },
+          { "answer": "a + b * c + c", "when": "min(b, c) < 6", "note": "Порядок верный, ошибка в умножении.", "weak": "mult-easy" },
+          { "answer": "a + b * c - c", "when": "min(b, c) >= 6", "note": "Порядок верный, ошибка в умножении.", "weak": "mult-hard" },
+          { "answer": "a + b * c - c", "when": "min(b, c) < 6", "note": "Порядок верный, ошибка в умножении.", "weak": "mult-easy" }
+        ]
+      },
+      {
+        "id": "minus-times",
+        "tier": 1,
+        "vars": { "a": [20, 99], "b": [2, 9], "c": [2, 9] },
+        "where": ["a - b * c >= 1"],
+        "prompt": "{a} − {b} × {c}",
+        "answer": "a - b * c",
+        "extraSeconds": 6,
+        "steps": ["Сначала умножение: {b} × {c} = {b * c}", "{a} − {b * c} = {a - b * c}"],
+        "mistakes": [
+          { "answer": "(a - b) * c", "note": "Вычитание выполнено раньше умножения." },
+          { "answer": "a - b * c + 10", "note": "Порядок верный, ошибка на десяток.", "weak": "add-sub" },
+          { "answer": "a - b * c - 10", "note": "Порядок верный, ошибка на десяток.", "weak": "add-sub" },
+          { "answer": "a - b * c + c", "when": "min(b, c) >= 6", "note": "Порядок верный, ошибка в умножении.", "weak": "mult-hard" },
+          { "answer": "a - b * c + c", "when": "min(b, c) < 6", "note": "Порядок верный, ошибка в умножении.", "weak": "mult-easy" },
+          { "answer": "a - b * c - c", "when": "min(b, c) >= 6", "note": "Порядок верный, ошибка в умножении.", "weak": "mult-hard" },
+          { "answer": "a - b * c - c", "when": "min(b, c) < 6", "note": "Порядок верный, ошибка в умножении.", "weak": "mult-easy" }
+        ]
+      },
+      {
+        "id": "brackets-plus",
+        "tier": 2,
+        "vars": { "a": [2, 7], "b": [2, 7], "c": [3, 9] },
+        "where": ["a + b <= 9"],
+        "prompt": "({a} + {b}) × {c}",
+        "answer": "(a + b) * c",
+        "extraSeconds": 4,
+        "steps": ["Сначала скобки: {a} + {b} = {a + b}", "{a + b} × {c} = {(a + b) * c}"],
+        "mistakes": [
+          { "answer": "a + b * c", "note": "Скобки пропущены." },
+          { "answer": "(a + b) * c + c", "when": "min(a + b, c) >= 6", "note": "Порядок верный, ошибка в умножении.", "weak": "mult-hard" },
+          { "answer": "(a + b) * c + c", "when": "min(a + b, c) < 6", "note": "Порядок верный, ошибка в умножении.", "weak": "mult-easy" },
+          { "answer": "(a + b) * c - c", "when": "min(a + b, c) >= 6", "note": "Порядок верный, ошибка в умножении.", "weak": "mult-hard" },
+          { "answer": "(a + b) * c - c", "when": "min(a + b, c) < 6", "note": "Порядок верный, ошибка в умножении.", "weak": "mult-easy" }
+        ]
+      },
+      {
+        "id": "two-products",
+        "tier": 2,
+        "vars": { "a": [2, 9], "b": [2, 9], "c": [2, 9], "d": [2, 9] },
+        "where": ["a * b + c * d < 100"],
+        "prompt": "{a} × {b} + {c} × {d}",
+        "answer": "a * b + c * d",
+        "extraSeconds": 8,
+        "steps": ["Сначала умножения: {a} × {b} = {a * b}", "{c} × {d} = {c * d}", "Потом сложение: {a * b} + {c * d} = {a * b + c * d}"],
+        "mistakes": [
+          { "answer": "(a * b + c) * d", "note": "Действия выполнены подряд слева направо." },
+          { "answer": "a * b + c * d - 10", "note": "Порядок верный, ошибка на десяток.", "weak": "add-sub" },
+          { "answer": "a * b + c * d + 10", "note": "Порядок верный, ошибка на десяток.", "weak": "add-sub" }
+        ]
+      },
+      {
+        "id": "minus-divide",
+        "tier": 3,
+        "vars": { "a": [12, 80], "b": [2, 9], "c": [2, 9] },
+        "where": ["a > b * c", "a % b == 0"],
+        "prompt": "{a} − {b * c} : {b}",
+        "answer": "a - c",
+        "extraSeconds": 6,
+        "steps": ["Сначала деление: {b * c} : {b} = {c}", "{a} − {c} = {a - c}"],
+        "mistakes": [
+          { "answer": "(a - b * c) / b", "note": "Вычитание выполнено раньше деления." },
+          { "answer": "a - c + 1", "note": "Порядок верный, ответ отличается на единицу.", "weak": "division" },
+          { "answer": "a - c - 1", "note": "Порядок верный, ответ отличается на единицу.", "weak": "division" }
+        ]
+      },
+      {
+        "id": "brackets-minus",
+        "tier": 3,
+        "vars": { "a": [2, 9], "b": [6, 17], "c": [2, 9] },
+        "where": ["b - c >= 2", "b - c <= 9"],
+        "prompt": "{a} × ({b} − {c})",
+        "answer": "a * (b - c)",
+        "extraSeconds": 5,
+        "steps": ["Сначала скобки: {b} − {c} = {b - c}", "{a} × {b - c} = {a * (b - c)}"],
+        "mistakes": [
+          { "answer": "a * b - c", "note": "Скобки пропущены." },
+          { "answer": "a * (b - c) + a", "when": "min(a, b - c) >= 6", "note": "Порядок верный, ошибка в счёте.", "weak": "mult-hard" },
+          { "answer": "a * (b - c) + a", "when": "min(a, b - c) < 6", "note": "Порядок верный, ошибка в счёте.", "weak": "mult-easy" },
+          { "answer": "a * (b - c) - a", "when": "min(a, b - c) >= 6", "note": "Порядок верный, ошибка в счёте.", "weak": "mult-hard" },
+          { "answer": "a * (b - c) - a", "when": "min(a, b - c) < 6", "note": "Порядок верный, ошибка в счёте.", "weak": "mult-easy" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "negatives",
+    "internalName": "Отрицательные числа",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["add-sub", "division"],
+    "selfPhrase": "Считаешь с минусами",
+    "forms": [
+      {
+        "id": "below-zero",
+        "tier": 1,
+        "vars": { "a": [2, 12], "b": [5, 19] },
+        "where": ["a < b"],
+        "prompt": "{a} − {b}",
+        "answer": "a - b",
+        "extraSeconds": 3,
+        "steps": ["{a} − {a} = 0", "Осталось вычесть ещё {b - a}: ниже нуля на {b - a}, это {a - b}"],
+        "mistakes": [
+          { "answer": "b - a", "note": "Число верное, потерялся минус." },
+          { "answer": "a - b + 1", "when": "b - a > 1", "note": "Знак верный, ошибка на единицу.", "weak": "add-sub" },
+          { "answer": "a - b - 1", "note": "Знак верный, ошибка на единицу.", "weak": "add-sub" }
+        ]
+      },
+      {
+        "id": "minus-plus-over",
+        "tier": 1,
+        "vars": { "a": [2, 12], "b": [2, 15] },
+        "where": ["b > a"],
+        "prompt": "{-a} + {b}",
+        "answer": "b - a",
+        "extraSeconds": 3,
+        "steps": ["{-a} + {a} = 0", "Осталось прибавить ещё {b - a}, получается {b - a}"],
+        "mistakes": [
+          { "answer": "a - b", "note": "Перепутан знак." },
+          { "answer": "-a - b", "note": "Второе число вычтено, а нужно прибавить." },
+          { "answer": "a + b", "note": "Потерялся минус у первого числа." }
+        ]
+      },
+      {
+        "id": "minus-plus-under",
+        "tier": 1,
+        "vars": { "a": [2, 12], "b": [2, 15] },
+        "where": ["b < a"],
+        "prompt": "{-a} + {b}",
+        "answer": "b - a",
+        "extraSeconds": 3,
+        "steps": ["До нуля от {-a} нужно {a}, а есть только {b}", "Не хватает {a} − {b} = {a - b}, остаёмся ниже нуля: {b - a}"],
+        "mistakes": [
+          { "answer": "a - b", "note": "Перепутан знак." },
+          { "answer": "-a - b", "note": "Второе число вычтено, а нужно прибавить." },
+          { "answer": "a + b", "note": "Потерялся минус у первого числа." }
+        ]
+      },
+      {
+        "id": "minus-minus",
+        "tier": 2,
+        "vars": { "a": [2, 15], "b": [2, 15] },
+        "prompt": "{-a} − {b}",
+        "answer": "-a - b",
+        "extraSeconds": 3,
+        "steps": ["{-a} — это долг в {a}, и к нему добавился долг в {b}", "Вместе {a} + {b} = {a + b}, это тоже долг: {-a - b}"],
+        "mistakes": [
+          { "answer": "a + b", "note": "Число верное, потерялся минус." },
+          { "answer": "b - a", "note": "Второе число прибавлено, а нужно вычесть." },
+          { "answer": "-a - b + 1", "note": "Знак верный, ошибка на единицу.", "weak": "add-sub" },
+          { "answer": "-a - b - 1", "note": "Знак верный, ошибка на единицу.", "weak": "add-sub" },
+          { "answer": "-a - b + 10", "when": "a + b > 10", "note": "Знак верный, ошибка на десяток.", "weak": "add-sub" }
+        ]
+      },
+      {
+        "id": "subtract-negative",
+        "tier": 2,
+        "vars": { "a": [2, 15], "b": [2, 15] },
+        "prompt": "{a} − {(-b)}",
+        "answer": "a + b",
+        "extraSeconds": 3.5,
+        "steps": ["{-b} — это долг в {b}. Убрать его — то же, что получить {b}", "{a} + {b} = {a + b}"],
+        "mistakes": [
+          { "answer": "a - b", "note": "Потерялся минус у второго числа." },
+          { "answer": "a + b - 10", "when": "a + b > 10", "note": "Знак верный, ошибка на десяток.", "weak": "add-sub" },
+          { "answer": "a + b + 1", "note": "Знак верный, ошибка на единицу.", "weak": "add-sub" },
+          { "answer": "a + b - 1", "note": "Знак верный, ошибка на единицу.", "weak": "add-sub" }
+        ]
+      },
+      {
+        "id": "minus-times",
+        "tier": 3,
+        "vars": { "a": [2, 9], "b": [2, 9] },
+        "prompt": "{-a} × {b}",
+        "answer": "-a * b",
+        "extraSeconds": 3,
+        "steps": ["{-a} — это долг в {a}. Умножь его на {b}, и он останется долгом", "{a} × {b} = {a * b}, значит ответ {-a * b}"],
+        "mistakes": [
+          { "answer": "a * b", "note": "Число верное, потерялся минус." },
+          { "answer": "-a * b + a", "when": "min(a, b) >= 6", "note": "Знак верный, ошибка в умножении.", "weak": "mult-hard" },
+          { "answer": "-a * b + a", "when": "min(a, b) < 6", "note": "Знак верный, ошибка в умножении.", "weak": "mult-easy" },
+          { "answer": "-a * b - a", "when": "min(a, b) >= 6", "note": "Знак верный, ошибка в умножении.", "weak": "mult-hard" },
+          { "answer": "-a * b - a", "when": "min(a, b) < 6", "note": "Знак верный, ошибка в умножении.", "weak": "mult-easy" }
+        ]
+      },
+      {
+        "id": "minus-times-minus",
+        "tier": 3,
+        "vars": { "a": [2, 9], "b": [2, 9] },
+        "prompt": "{-a} × {(-b)}",
+        "answer": "a * b",
+        "extraSeconds": 3,
+        "steps": ["{-a} — это долг в {a}, а минус у второго числа его списывает", "Списаний {b}, каждое на {a}, всего {a} × {b} = {a * b}"],
+        "mistakes": [
+          { "answer": "-a * b", "note": "Число верное, минус лишний." },
+          { "answer": "a * b + a", "when": "min(a, b) >= 6", "note": "Знак верный, ошибка в умножении.", "weak": "mult-hard" },
+          { "answer": "a * b + a", "when": "min(a, b) < 6", "note": "Знак верный, ошибка в умножении.", "weak": "mult-easy" },
+          { "answer": "a * b - a", "when": "min(a, b) >= 6", "note": "Знак верный, ошибка в умножении.", "weak": "mult-hard" },
+          { "answer": "a * b - a", "when": "min(a, b) < 6", "note": "Знак верный, ошибка в умножении.", "weak": "mult-easy" }
+        ]
+      },
+      {
+        "id": "minus-divide",
+        "tier": 3,
+        "vars": { "a": [2, 9], "b": [2, 9] },
+        "prompt": "{-a * b} : {b}",
+        "answer": "-a",
+        "extraSeconds": 3,
+        "steps": ["{-a * b} — это долг в {a * b}. Делим его поровну, частей {b}", "{a * b} : {b} = {a}, каждая часть тоже долг: {-a}"],
+        "mistakes": [
+          { "answer": "a", "note": "Число верное, потерялся минус." },
+          { "answer": "-a + 1", "note": "Знак верный, ответ отличается на единицу.", "weak": "division" },
+          { "answer": "-a - 1", "note": "Знак верный, ответ отличается на единицу.", "weak": "division" }
+        ]
+      }
+    ]
+  }
+]

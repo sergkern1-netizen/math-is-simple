@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-page/
+*.log
+design/shots/
+__pycache__/

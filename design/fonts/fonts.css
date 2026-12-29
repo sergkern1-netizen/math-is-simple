@@ -1,0 +1,13 @@
+/* Собрано build_fonts.py. Запасные шрифты, на iPhone не загружаются. MIS Sans это Inter, MIS Serif это Source Serif 4, SIL OFL 1.1 */
+@font-face{font-family:'MIS Serif';font-style:normal;font-weight:700;font-display:block;src:url('./serif-bold-latin.woff2') format('woff2');unicode-range:U+0020-024F, U+2000-206F, U+20AC, U+2212}
+@font-face{font-family:'MIS Serif';font-style:normal;font-weight:700;font-display:block;src:url('./serif-bold-cyrillic.woff2') format('woff2');unicode-range:U+0400-052F, U+2116}
+@font-face{font-family:'MIS Serif';font-style:normal;font-weight:400;font-display:block;src:url('./serif-text-latin.woff2') format('woff2');unicode-range:U+0020-024F, U+2000-206F, U+20AC, U+2212}
+@font-face{font-family:'MIS Serif';font-style:normal;font-weight:400;font-display:block;src:url('./serif-text-cyrillic.woff2') format('woff2');unicode-range:U+0400-052F, U+2116}
+@font-face{font-family:'MIS Serif';font-style:normal;font-weight:400;font-display:block;src:url('./serif-text-extra.woff2') format('woff2');unicode-range:U+2190-2211, U+2213-22FF}
+@font-face{font-family:'MIS Serif';font-style:normal;font-weight:400;font-display:block;src:url('./serif-text-greek.woff2') format('woff2');unicode-range:U+0370-03FF}
+@font-face{font-family:'MIS Serif';font-style:italic;font-weight:400;font-display:block;src:url('./serif-italic-latin.woff2') format('woff2');unicode-range:U+0020-024F, U+2000-206F, U+20AC, U+2212}
+@font-face{font-family:'MIS Serif';font-style:italic;font-weight:400;font-display:block;src:url('./serif-italic-greek.woff2') format('woff2');unicode-range:U+0370-03FF}
+@font-face{font-family:'MIS Sans';font-style:normal;font-weight:400 700;font-display:block;src:url('./sans-latin.woff2') format('woff2');unicode-range:U+0020-024F, U+2000-206F, U+20AC, U+2212}
+@font-face{font-family:'MIS Sans';font-style:normal;font-weight:400 700;font-display:block;src:url('./sans-cyrillic.woff2') format('woff2');unicode-range:U+0400-052F, U+2116}
+@font-face{font-family:'MIS Sans';font-style:normal;font-weight:400 700;font-display:block;src:url('./sans-extra.woff2') format('woff2');unicode-range:U+2190-2211, U+2213-22FF}
+@font-face{font-family:'MIS Sans';font-style:normal;font-weight:400 700;font-display:block;src:url('./sans-greek.woff2') format('woff2');unicode-range:U+0370-03FF}
