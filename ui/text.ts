@@ -3,8 +3,8 @@ const NBSP = '\u00a0'
 
 export const seconds = (ms: number): string => `${(ms / 1000).toFixed(1).replace('.', ',')}${NBSP}с`
 
-/** Минус вместо дефиса. */
-export const withMinus = (value: number | string): string => String(value).replace('-', '−')
+/** Минус вместо дефиса, запятая вместо точки. */
+export const withMinus = (value: number | string): string => String(value).replace('-', '−').replace('.', ',')
 
 export function plural(n: number, one: string, few: string, many: string): string {
   const tens = n % 100
@@ -23,12 +23,18 @@ export function dateText(at: number, now: number): string {
   return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', ...(sameYear ? {} : { year: 'numeric' }) }).replace(/ г\.$/, '').replaceAll(' ', NBSP)
 }
 
-/** Короткие слова не остаются в конце строки. */
-export const glue = (text: string): string => text.replace(/(^|[\s\u00a0(«])([А-Яа-яЁё]{1,2}|на|это|ещё) /g, `$1$2${NBSP}`)
+/**
+ * Где строку нельзя переносить: после короткого слова, перед тире, между числом и его словом, внутри выражения.
+ * Длинное равенство может продолжиться на новой строке, но только со знака «=».
+ */
+export const glue = (text: string): string => text.replaceAll(' — ', `${NBSP}— `)
+  .replace(/ ([+−×:±]) /g, `${NBSP}$1${NBSP}`).replaceAll(' = ', ` =${NBSP}`).replace(/(\d) (?=[а-яё₽])/g, `$1${NBSP}`)
+  .replace(/(^|[\s\u00a0(«])([А-Яа-яЁё]{1,2}|на|это|ещё) /g, `$1$2${NBSP}`)
 
 /** Пример словами для озвучивания. */
 export const speak = (prompt: string): string =>
-  prompt.replaceAll('×', 'умножить на').replaceAll(':', 'разделить на').replace(/−\s?/g, 'минус ').replaceAll('+', 'плюс')
+  prompt.replaceAll('^2', ' в квадрате').replaceAll('^3', ' в кубе').replaceAll('^', ' в степени ').replaceAll('√', 'корень из ').replaceAll('□', 'сколько')
+    .replaceAll('×', 'умножить на').replaceAll(':', 'разделить на').replace(/−\s?/g, 'минус ').replaceAll('+', 'плюс')
 
 export const backupName = (at: number): string => {
   const d = new Date(at)

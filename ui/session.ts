@@ -1,10 +1,11 @@
-import type { Activity, Topic } from '../content/types'
+import type { Activity, Lesson, Topic } from '../content/types'
+import { fill } from '../engine/expr'
 import { findMistake } from '../engine/generate'
 import { nextTask } from '../engine/next'
-import { apply, goalMs, replay } from '../engine/replay'
+import { apply, goalMs, isOpen, needsLesson, replay } from '../engine/replay'
 import type { Rng } from '../engine/rng'
 import type { LogEvent, Progress, Task } from '../engine/types'
-import { interrupt, isEmpty, newAttempt, press, retypeMatches, toEvent, type Attempt, type Key } from './attempt'
+import { interrupt, isEmpty, newAttempt, nudge, press, retypeMatches, settle, toEvent, type Attempt, type Key } from './attempt'
 
 export interface SessionDeps {
   topics: Topic[]
@@ -21,23 +22,36 @@ export interface SessionDeps {
 }
 
 export interface SolveView {
-  phase: 'input' | 'right' | 'wrong'
+  phase: 'lesson' | 'input' | 'right' | 'wrong'
+  lesson: Lesson
+  /** Знакомство открыли сами после ошибки, а не впервые. */
+  again: boolean
   task: Task
   input: string
   startedAt: number
-  /** Личная цель. null: сейчас время не важно, таймер спрятан. */
+  /** Личная цель. null: сейчас время не считается, таймер спрятан. */
   goalMs: number | null
+  /** Тема, где скорость не меряется никогда. */
+  untimed: boolean
   /** Время последнего ответа, если оно засчитано. */
   tookMs: number | null
-  /** Неверный ответ на этот пример, если он был. Остаётся, пока пример на экране. */
-  given: number | null
+  /** Неверный ответ на этот пример, как он был набран. Остаётся, пока пример на экране. */
+  given: string | null
+  /** Число верное, но запись нужно поправить. */
+  hint: string | null
   /** При наборе верного ответа снова ошибся. */
   missed: boolean
   /** Что случилось, если ошибка узнана. */
   note: string | null
-  /** Сколько примеров решено с начала этого подхода. */
-  solved: number
+  /** Сколько сделано с начала этого подхода. Долгая задача весит больше короткой. */
+  done: number
+  /** Нужны ли клавиши «запятая» и «черта». */
+  wide: boolean
 }
+
+/** За столько секунд решается обычный короткий пример. Долгие задачи считаются за несколько таких. */
+const SHORT_TASK = 8
+const LESSON_WEIGHT = 5
 
 /** Занятие: выдаёт примеры, принимает ответы, пишет журнал. */
 export function createSession({ topics, events, save, now, today, rng, activity = 'count', onChange }: SessionDeps) {
@@ -46,17 +60,21 @@ export function createSession({ topics, events, save, now, today, rng, activity 
   let attempt: Attempt
   let goal: number | null
   let tookMs: number | null = null
-  let given: number | null = null
+  let given: string | null = null
+  let hint: string | null = null
   let missed = false
   let note: string | null = null
-  let solved = 0
+  let done = 0
+  let topic: Topic
 
   const start = () => {
     const task = nextTask(topics, progress, today(), rng, activity)
+    topic = topics.find((t) => t.id === task.topic)!
     attempt = newAttempt(task, now())
-    goal = progress.untimedLeft > 0 ? null : goalMs(topics, progress, task)
-    phase = 'input'
+    goal = topic.untimed || progress.untimedLeft > 0 ? null : goalMs(topics, progress, task)
+    phase = needsLesson(topic, progress) ? 'lesson' : 'input'
     given = null
+    hint = null
     missed = false
     note = null
   }
@@ -73,11 +91,37 @@ export function createSession({ topics, events, save, now, today, rng, activity 
   }
 
   return {
-    view: (): SolveView => ({ phase, task: attempt.task, input: attempt.input, startedAt: attempt.startedAt, goalMs: goal, tookMs, given, missed, note, solved }),
+    view: (): SolveView => ({
+      phase, lesson: topic.lesson, again: given !== null, task: attempt.task, input: attempt.input, startedAt: attempt.startedAt,
+      goalMs: goal, untimed: topic.untimed ?? false, tookMs, given, hint, missed, note, done,
+      // Освоенная тема приходит на повторение, даже если её предпосылка откатилась.
+      wide: topics.some((t) => t.forms.some((f) => f.over) && (isOpen(t, progress) || progress.topics[t.id] !== undefined)),
+    }),
+
+    /** Знакомство окончено: начинается пример, время идёт только с этого места. */
+    met() {
+      if (phase !== 'lesson') return
+      if (given !== null) phase = 'wrong'
+      else {
+        record({ type: 'lesson', at: Date.now(), day: today(), topic: topic.id })
+        done += LESSON_WEIGHT
+        phase = 'input'
+        attempt = newAttempt(attempt.task, now())
+      }
+      changed()
+    },
+
+    /** После ошибки можно вернуться к картинке. */
+    recall() {
+      if (phase !== 'wrong') return
+      phase = 'lesson'
+      changed()
+    },
 
     key(key: Key) {
-      if (phase === 'right') return
+      if (phase === 'right' || phase === 'lesson') return
       attempt = press(attempt, key, now())
+      hint = null
       if (phase === 'wrong' && retypeMatches(attempt)) {
         // Верный ответ светится, следующий пример приходит по команде, как и после верного с первого раза.
         phase = 'right'
@@ -87,6 +131,11 @@ export function createSession({ topics, events, save, now, today, rng, activity 
     },
 
     ok() {
+      hint = nudge(attempt.task, attempt.input)
+      if (hint) {
+        attempt = settle(attempt, now())
+        return changed()
+      }
       if (phase === 'wrong') {
         if (isEmpty(attempt.input)) return
         missed = true
@@ -99,12 +148,13 @@ export function createSession({ topics, events, save, now, today, rng, activity 
       const { task } = attempt
       tookMs = event.interrupted || goal === null ? null : event.totalMs
       record(event)
-      solved++
+      const form = topic.forms.find((f) => f.id === task.form)!
+      done += Math.max(1, form.extraSeconds / SHORT_TASK)
       if (event.given === event.expected) phase = 'right'
       else {
-        const form = topics.find((t) => t.id === task.topic)!.forms.find((f) => f.id === task.form)!
-        given = event.given
-        note = findMistake(form, task.vars, event.given)?.note ?? null
+        const mistake = findMistake(form, task.vars, event.given)
+        given = attempt.input
+        note = mistake && fill(mistake.note, task.vars)
         phase = 'wrong'
         attempt = newAttempt(task, now())
       }

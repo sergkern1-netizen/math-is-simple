@@ -1,4 +1,9 @@
+import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
+import type { Task } from '../engine/types'
+import { Figure } from './figure'
+import { Formula } from './formula'
+import { Go } from './icons'
 import type { SolveView } from './session'
 import { duration, wait } from './motion'
 import { glue, seconds, speak, withMinus } from './text'
@@ -25,21 +30,53 @@ function Ray({ ms }: { ms: number }) {
   return <i ref={ray} />
 }
 
+/** Дробь набирается сразу этажами: сначала верх, после черты низ. */
+function TypedFraction({ input }: { input: string }) {
+  const [top, bottom] = input.replace('-', '').split('/')
+  return <>{input.startsWith('-') && '−'}<span class="frac"><span>{top}</span><span>{bottom || '\u2007'}</span></span></>
+}
+
 export const Typed = ({ input, lit = false }: { input: string; lit?: boolean }) => (
-  <><span class={lit ? 'lit' : ''}>{withMinus(input)}</span>{!lit && <span class="caret" />}</>
+  <><span class={lit ? 'lit' : ''}>{input.includes('/') ? <TypedFraction input={input} /> : withMinus(input)}</span>{!lit && <span class="caret" />}</>
 )
 
-const sizeOf = (prompt: string): string => (prompt.length > 8 ? 'l' : prompt.length > 5 ? 'm' : '')
+/** Дробь занимает место одного числа, а знаки записи не видны. */
+const sizeOf = (text: string): string => {
+  const { length } = text.replace(/(\d+)\/\d+/g, '$1').replace(/[\^□]/g, '')
+  return length > 8 ? 'l' : length > 5 ? 'm' : ''
+}
+/** Всё, кроме последней строки, это условие. Без места ответа в тексте он дописывается в конец. */
+function linesOf(prompt: string): { given: string[]; line: string } {
+  const lines = prompt.split('\n')
+  const line = lines.pop()!
+  return { given: lines, line: prompt.includes('□') ? line : `${line} = □` }
+}
 
-export function Solve({ view, saveFailed, onNext }: { view: SolveView; saveFailed: boolean; onNext: () => void }) {
-  const stage = useRef<HTMLDivElement>(null)
+/** Условие, чертёж и строка с ответом. Одинаковы в занятии и в стартовом тесте. */
+export function Exam({ task, input, lit = false, children }: { task: Task; input: string; lit?: boolean; children: ComponentChildren }) {
   const line = useRef<HTMLDivElement>(null)
-  const { task, phase, goalMs, tookMs, given, missed, note, input } = view
-  const right = phase === 'right'
+  const { given, line: last } = linesOf(task.prompt)
 
   useLayoutEffect(() => { fit(line.current!) }, [task, input])
   // Запасной шрифт на компьютере может загрузиться после первого примера.
   useEffect(() => { void document.fonts?.ready.then(() => line.current && fit(line.current)) }, [])
+
+  return (
+    <div class={`exam ${task.figure ? 'drawn' : ''}`}>
+      {task.figure && <Figure {...task.figure} />}
+      {given.map((text, i) => <p key={i} class={/[а-яё]/i.test(text) ? 'tell' : 'tell math'}><Formula text={glue(text)} /></p>)}
+      <div class={`eq ${given.length || task.figure ? 's' : sizeOf(last)}`} ref={line} role="math" aria-label={speak(`${given.join('. ')} ${last}`)}>
+        <span><Formula text={glue(last)} slot={<Typed input={input} lit={lit} />} /></span>
+      </div>
+      {children}
+    </div>
+  )
+}
+
+export function Solve({ view, saveFailed, onNext, onRecall }: { view: SolveView; saveFailed: boolean; onNext: () => void; onRecall: () => void }) {
+  const stage = useRef<HTMLDivElement>(null)
+  const { task, phase, goalMs, untimed, tookMs, given, hint, missed, note, input } = view
+  const right = phase === 'right'
 
   // Верный ответ недолго светится, потом пример сам сменяется следующим.
   useEffect(() => {
@@ -59,11 +96,7 @@ export function Solve({ view, saveFailed, onNext }: { view: SolveView; saveFaile
 
   return (
     <div class="stage" ref={stage}>
-      <div class="exam">
-        <div class={`eq ${sizeOf(task.prompt)}`} ref={line}>
-          <span role="img" aria-label={`${speak(task.prompt)} равно`}>{task.prompt} =</span>
-          <span class="slot"><Typed input={input} lit={right} /></span>
-        </div>
+      <Exam task={task} input={input} lit={right}>
         <div class="beam">
           {phase === 'input' && goalMs !== null && <Ray key={task} ms={goalMs} />}
           {right && <i key="full" />}
@@ -72,18 +105,21 @@ export function Solve({ view, saveFailed, onNext }: { view: SolveView; saveFaile
           ? (
             <div class="status" role="status">
               {right ? <><b>Верно{tookMs !== null && ','}</b>{tookMs !== null && ` ${seconds(tookMs)}`}</>
-                : saveFailed ? 'Ответы не записываются. Сохрани копию в настройках'
-                  : goalMs === null ? 'сейчас время не считается' : `твоя цель ${seconds(goalMs)}`}
+                : hint ? <b>{hint}</b> : saveFailed ? 'Ответы не записываются. Сохрани копию в настройках'
+                  : untimed ? 'здесь скорость не важна' : goalMs === null ? 'сейчас время не считается' : `твоя цель ${seconds(goalMs)}`}
             </div>
           )
           : (
             <div class="fix" role="status">
-              <div class="why">{glue(`Не ${withMinus(given)}. ${(note ?? 'Вот как посчитать').replace(/\.$/, '')}`)}</div>
-              <ol>{task.steps.map((step, i) => <li key={i}>{glue(step)}</li>)}</ol>
-              <div class="cue">{missed ? 'Ещё не то. Ответ в последней строке' : 'Теперь набери верный ответ'}</div>
+              <div class="why"><Formula text={glue(`Не ${withMinus(given)}. ${(note ?? 'Вот как посчитать').replace(/\.$/, '')}`)} /></div>
+              <ol>{task.steps.map((step, i) => <li key={i}><Formula text={glue(step)} /></li>)}</ol>
+              <div class="cue">
+                <span>{hint ?? (missed ? 'Ещё не то. Ответ в последней строке' : 'Теперь набери верный ответ')}</span>
+                {!right && <button class="recall" aria-label="Посмотреть на картинке" onClick={onRecall}>Картинка<Go /></button>}
+              </div>
             </div>
           )}
-      </div>
+      </Exam>
     </div>
   )
 }

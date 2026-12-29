@@ -18,7 +18,7 @@ export function selfLine(topics: Topic[], log: readonly LogEvent[], today: numbe
 
   let bestGain = FASTER
   let phrase: string | null = null
-  for (const topic of topics) {
+  for (const topic of topics.filter((t) => !t.untimed)) {
     // Сравниваются одинаковые виды примеров, иначе переход к трудным выглядел бы замедлением.
     for (const form of topic.forms) {
       const own = correct.filter((e) => e.topic === topic.id && e.form === form.id)

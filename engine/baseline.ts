@@ -15,9 +15,9 @@ export function addSample(baseline: Baseline, shown: string, totalMs: number): v
   if (list.length > KEEP) list.shift()
 }
 
-/** Сколько этот человек тратит просто на набор такого ответа. Минус считается знаком. */
-export function baseFor(baseline: Baseline, answer: number): number {
-  const length = String(answer).length
+/** Сколько этот человек тратит просто на набор такого ответа. Минус, запятая и черта считаются знаками. */
+export function baseFor(baseline: Baseline, answer: string): number {
+  const { length } = answer
   const own = baseline.samples[length]
   if (own?.length) return median(own)
   const measured = Object.keys(baseline.samples).map(Number).filter((n) => baseline.samples[n]!.length)

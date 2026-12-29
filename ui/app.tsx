@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks'
 import { topics } from '../content'
+import type { Activity } from '../content/types'
 import { lamps, practiceDays, selfLine } from '../engine/insight'
-import { replay } from '../engine/replay'
+import { needsPlacement, openActivities, placementBegun, placementResult } from '../engine/placement'
+import { isKnown, isOpen, replay } from '../engine/replay'
 import { createRng } from '../engine/rng'
 import type { LogEvent } from '../engine/types'
 import { backupDue, makeBackup, readBackup } from '../storage/backup'
@@ -12,19 +14,26 @@ import { now, randomSeed, today } from './device'
 import { askFile, giveFile } from './files'
 import { Home, type HomeView } from './home'
 import { Cross } from './icons'
+import { LessonView } from './lesson'
 import { createMeasure, needsMeasure, type Measure } from './measure'
 import { Measuring } from './measuring'
 import { dive, surface } from './motion'
 import { Pad } from './pad'
+import { createPlacing, type Placing } from './placing'
+import { Invite, PlacingView } from './placing-view'
 import { createSession, type Session } from './session'
 import { Alert, Settings, type Question } from './settings'
 import { Solve } from './solve'
 import { backupName, dateText } from './text'
 
-/** Примеров в одном подходе: две-три минуты. */
+/** Коротких примеров в одном подходе: две-три минуты. */
 const SET_LENGTH = 20
 
-type Work = { kind: 'solve'; session: Session; lampsBefore: number } | { kind: 'measure'; measure: Measure; again: boolean }
+type Work =
+  | { kind: 'solve'; session: Session; lampsBefore: number }
+  | { kind: 'measure'; measure: Measure; again: boolean }
+  /** Стартовый тест. Пока placing пуст, на экране приглашение. */
+  | { kind: 'place'; placing: Placing | null; again: boolean }
 
 export interface Start { log: Log; events: LogEvent[]; lastBackup: number | null }
 
@@ -37,16 +46,27 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
   const [sheet, setSheet] = useState(false)
   const [question, setQuestion] = useState<Question | null>(null)
   const moving = useRef(false)
+  const [activity, setActivity] = useState<Activity>('count')
 
   const newMeasure = (again: boolean): Work => ({
     kind: 'measure', again,
     measure: createMeasure({ save: (event) => { events.push(event); saver.save([event]) }, now, today, rng: createRng(randomSeed()), onChange: () => redraw(0) }),
   })
+  const deps = () => ({ topics, events, save: saver.save, now, today, rng: createRng(randomSeed()), onChange: () => redraw(0) })
   const newSession = (): Work => ({
     kind: 'solve',
     lampsBefore: lamps(events, replay(topics, events)).length,
-    session: createSession({ topics, events, save: saver.save, now, today, rng: createRng(randomSeed()), onChange: () => redraw(0) }),
+    session: createSession({ ...deps(), activity }),
   })
+  /** Первое занятие начинается с вопроса, что человек уже помнит. */
+  const begin = (): Work => (needsPlacement(events) ? { kind: 'place', placing: null, again: false } : newSession())
+  const skipPlacement = () => {
+    // Что тест уже успел подтвердить, остаётся подтверждённым.
+    const added = placementResult(topics, replay(topics, events), events, Date.now(), today())
+    events.push(...added)
+    saver.save(added)
+    setWork(newSession())
+  }
   const [work, setWork] = useState<Work | null>(() => (needsMeasure(events) ? newMeasure(false) : null))
 
   const readHome = (before?: number): HomeView => {
@@ -58,6 +78,7 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
       days: practiceDays(progress),
       lamps: lit,
       fresh: before === undefined ? 0 : Math.max(0, lit.length - before),
+      choices: openActivities(topics, (topic) => isOpen(topic, progress) || isKnown(progress.topics[topic.id])),
       notice: saver.failed() ? 'Последние ответы не записались. Сохрани копию' : due ? 'Сохрани копию ответов на случай потери телефона' : null,
     }
   }
@@ -69,15 +90,15 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
     moving.current = true
     try { await go() } finally { moving.current = false }
   }
-  const solve = () => void move(() => dive(() => setWork(newSession())))
+  const solve = () => void move(() => dive(() => setWork(begin())))
   const leave = () => void move(async () => {
-    if (work?.kind === 'measure') {
+    if (work && work.kind !== 'solve' && work.again) {
       setHome(readHome())
       setWork(null)
       setSheet(true)
       return
     }
-    const view = readHome(work?.lampsBefore)
+    const view = readHome(work?.kind === 'solve' ? work.lampsBefore : undefined)
     await surface(() => { setHome(view); setWork(null) })
   })
 
@@ -86,6 +107,7 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
       if (document.hidden) {
         if (work?.kind === 'solve') work.session.hidden()
         if (work?.kind === 'measure') work.measure.hidden()
+        if (work?.kind === 'place') work.placing?.hidden()
       } else {
         saver.retry()
         if (!work) setHome(readHome())
@@ -96,7 +118,7 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
   })
 
   const press = useCallback((key: Key | 'ok') => {
-    const target = work?.kind === 'solve' ? work.session : work?.measure
+    const target = work?.kind === 'solve' ? work.session : work?.kind === 'measure' ? work.measure : work?.placing
     if (key === 'ok') target?.ok()
     else target?.key(key)
   }, [work])
@@ -165,25 +187,38 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
 
   const solving = work?.kind === 'solve' ? work.session.view() : null
   const measuring = work?.kind === 'measure' ? work.measure.view() : null
-  const share = solving ? solving.solved / SET_LENGTH : measuring?.share ?? 0
-  const input = solving?.input ?? measuring?.input ?? ''
+  const placing = work?.kind === 'place' ? work.placing?.view() ?? null : null
+  const share = solving ? solving.done / SET_LENGTH : measuring?.share ?? placing?.share ?? 0
+  const input = solving?.input ?? measuring?.input ?? placing?.input ?? ''
+  /** Знакомство и приглашение занимают экран целиком. */
+  const typing = work !== null && solving?.phase !== 'lesson' && !(work.kind === 'place' && !placing)
 
   return (
     <div id="app" class={`${sheet ? 'sheeted' : ''} ${question ? 'asked' : ''}`}>
       <div class="layer" inert={sheet || question !== null}>
-        <Home view={home} on={!work} onStart={solve} onSettings={() => setSheet(true)} />
+        <Home view={home} on={!work} activity={activity} onChoose={setActivity} onStart={solve} onSettings={() => setSheet(true)} />
         <main class={`screen ${work ? 'on' : ''}`} id="solve">
           <div class="bar">
             {work && !(work.kind === 'measure' && !work.again) && <button class="round glass" aria-label="Закончить" onClick={leave}><Cross /></button>}
           </div>
           <div class="strip" aria-hidden="true"><i style={{ transform: `translateX(${(Math.min(1, share) - 1) * 100}%)` }} /></div>
-          {solving && work?.kind === 'solve' && (
-            <Solve view={solving} saveFailed={saver.failed()} onNext={() => (solving.solved >= SET_LENGTH ? leave() : work.session.next())} />
+          {solving?.phase === 'lesson' && work?.kind === 'solve' && (
+            <LessonView key={solving.task.topic} lesson={solving.lesson} again={solving.again} onDone={work.session.met} />
+          )}
+          {solving && solving.phase !== 'lesson' && work?.kind === 'solve' && (
+            <Solve
+              view={solving} saveFailed={saver.failed()} onRecall={work.session.recall}
+              onNext={() => (solving.done >= SET_LENGTH ? leave() : work.session.next())}
+            />
           )}
           {measuring && work?.kind === 'measure' && (
-            <Measuring view={measuring} again={work.again} onDone={() => (work.again ? leave() : setWork(newSession()))} />
+            <Measuring view={measuring} again={work.again} onDone={() => (work.again ? leave() : setWork(begin()))} />
           )}
-          {work && <Pad empty={isEmpty(input)} onKey={press} />}
+          {work?.kind === 'place' && (work.placing && placing
+            ? <PlacingView view={placing} placing={work.placing} again={work.again} onDone={() => (work.again ? leave() : setWork(newSession()))} />
+            : <Invite begun={placementBegun(events, today())} onStart={() => setWork({ ...work, placing: createPlacing(deps()) })} onSkip={work.again ? null : skipPlacement} />
+          )}
+          {typing && <Pad empty={isEmpty(input)} wide={solving?.wide ?? work.kind === 'place'} onKey={press} />}
         </main>
       </div>
       <div class="layer over" inert={!sheet || question !== null}>
@@ -191,6 +226,7 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
           open={sheet} saved={justSaved ? 'только что' : lastBackup.current === null ? '' : dateText(lastBackup.current, Date.now())}
           onSave={() => void save()} onRestore={() => void restore()} onClose={() => setSheet(false)}
           onMeasure={() => { setSheet(false); setWork(newMeasure(true)) }}
+          onPlace={() => { setSheet(false); setWork({ kind: 'place', placing: null, again: true }) }}
         />
       </div>
       <Alert question={question} onClose={() => setQuestion(null)} />

@@ -1,21 +1,26 @@
 import { useEffect } from 'preact/hooks'
 import type { ComponentChildren } from 'preact'
 import type { Key } from './attempt'
-import { Erase, Minus } from './icons'
+import { Bar, Erase, Minus } from './icons'
 
 type PadKey = Key | 'ok'
 const KEYS: { key: PadKey; area: string; label?: string; class?: string; face?: ComponentChildren }[] = [
   ...'1234567890'.split('').map((d) => ({ key: d, area: `k${d}` })),
+  { key: ',', area: 'com', label: 'Запятая', class: 'more' },
+  { key: '/', area: 'bar', label: 'Черта дроби', class: 'more', face: <Bar /> },
   { key: 'minus', area: 'neg', label: 'Минус', face: <Minus /> },
   { key: 'del', area: 'del', label: 'Стереть', class: 'aux', face: <Erase /> },
   { key: 'ok', area: 'ok', label: 'Проверить', class: 'ok', face: <span>OK</span> },
 ]
 /** Нажатие уже сработало по касанию, а щелчок, который приходит следом, лишний. */
 const SAME_TOUCH_MS = 700
-const TYPED: Record<string, PadKey> = { '-': 'minus', Backspace: 'del', Enter: 'ok' }
+const TYPED: Record<string, PadKey> = { '-': 'minus', Backspace: 'del', Enter: 'ok', ',': ',', '.': ',', '/': '/' }
 
-/** Клавиатура отвечает по касанию, а не по отпусканию. */
-export function Pad({ empty, onKey }: { empty: boolean; onKey: (key: PadKey) => void }) {
+/**
+ * Клавиатура отвечает по касанию, а не по отпусканию.
+ * wide: рядом с нулём запятая и черта дроби, остальные клавиши от этого не сдвигаются.
+ */
+export function Pad({ empty, wide, onKey }: { empty: boolean; wide: boolean; onKey: (key: PadKey) => void }) {
   useEffect(() => {
     const typed = (e: KeyboardEvent) => {
       const key = /^\d$/.test(e.key) ? e.key : TYPED[e.key]
@@ -27,8 +32,8 @@ export function Pad({ empty, onKey }: { empty: boolean; onKey: (key: PadKey) => 
   }, [onKey])
 
   return (
-    <div class={`pad ${empty ? 'empty' : ''}`}>
-      {KEYS.map(({ key, ...rest }) => <Button key={key} name={key} {...rest} onKey={onKey} />)}
+    <div class={`pad ${empty ? 'empty' : ''} ${wide ? 'wide' : ''}`}>
+      {KEYS.filter((k) => wide || k.class !== 'more').map(({ key, ...rest }) => <Button key={key} name={key} {...rest} onKey={onKey} />)}
     </div>
   )
 }

@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
+import type { Activity } from '../content/types'
 import cosmos from '../design/nebula/cosmos.webp'
+import { Formula } from './formula'
 import { Go, Sliders } from './icons'
 import { drawSky, lampSpots } from './sky'
 import { daysText, glue } from './text'
@@ -13,9 +15,20 @@ export interface HomeView {
   fresh: number
   /** Просьба сохранить копию. */
   notice: string | null
+  /** Чем можно заняться. Выбор появляется, когда есть из чего. */
+  choices: Activity[]
 }
 
-export function Home({ view, on, onStart, onSettings }: { view: HomeView; on: boolean; onStart: () => void; onSettings: () => void }) {
+const NAMES: Record<Activity, string> = { count: 'Счёт', figures: 'Фигуры' }
+
+export function Home({ view, on, activity, onChoose, onStart, onSettings }: {
+  view: HomeView
+  on: boolean
+  activity: Activity
+  onChoose: (activity: Activity) => void
+  onStart: () => void
+  onSettings: () => void
+}) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const { lamps, fresh } = view
   const old = lamps.slice(0, lamps.length - fresh)
@@ -46,9 +59,15 @@ export function Home({ view, on, onStart, onSettings }: { view: HomeView; on: bo
         </div>
       </div>
       <div class="desk">
-        {view.line && <h1 class={`headline ${view.notice ? '' : 'alone'}`}>{glue(view.line)}</h1>}
+        {view.line && <h1 class={`headline ${view.notice ? '' : 'alone'}`}><Formula text={glue(view.line)} /></h1>}
         {view.notice && <button class="fact" onClick={onSettings}>{glue(view.notice)}<Go /></button>}
         <button class="button" onClick={onStart}>Решать</button>
+        {view.choices.length > 1 && (
+          <div class="seg glass" role="radiogroup" aria-label="Чем заняться" style={{ '--n': view.choices.length, '--at': view.choices.indexOf(activity) }}>
+            <i />
+            {view.choices.map((one) => <button key={one} role="radio" aria-checked={one === activity} onClick={() => onChoose(one)}>{NAMES[one]}</button>)}
+          </div>
+        )}
       </div>
     </main>
   )

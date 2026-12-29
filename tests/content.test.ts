@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { topics } from '../content'
 import { evaluate, fill } from '../engine/expr'
-import { allVars, findMistake, listFacts, makeTask } from '../engine/generate'
+import { allVars, answerOf, findMistake, listFacts, makeTask, makeTaskWith } from '../engine/generate'
 import { createRng } from '../engine/rng'
+import type { Vars } from '../engine/types'
+import { close, equalities, read } from './math'
 
 const forms = topics.flatMap((topic) => topic.forms.map((form) => ({ name: `${topic.id}/${form.id}`, topic, form })))
 
@@ -31,31 +33,82 @@ describe('граф тем', () => {
   })
 })
 
+/** Наборы чисел для проверки: все, а если их тысячи, то равномерная выборка. */
+const sample = <T>(all: T[], most = 700): T[] => (all.length <= most ? all : Array.from({ length: most }, (_, i) => all[Math.floor(i * all.length / most)]!))
+const BANNED = /уров|класс|раздел(?!и|ё)|начальн|базов|школьн|прост(ой|ая|ые|о)(?![а-яё])|осталось пройти|из \d+ тем/i
+/** Буквы, при которых тождество обязано выполняться. */
+const TRY = [{ x: 3 }, { x: -2 }, { x: 0.7 }]
+
 describe.each(forms)('$name', ({ topic, form }) => {
-  const all = allVars(form)
+  const every = allVars(form)
+  const all = sample(every)
 
-  it('ответ целый, до четырёх знаков, задач достаточно', () => {
-    expect(all.length).toBeGreaterThanOrEqual(8)
-    for (const vars of all) {
-      const answer = evaluate(form.answer, vars)
-      expect(Number.isInteger(answer)).toBe(true)
-      expect(String(answer).length).toBeLessThanOrEqual(4)
+  it('ответ короткий, и задач достаточно', () => {
+    if (!form.fact) expect(every.length).toBeGreaterThanOrEqual(8)
+    for (const vars of every) {
+      const { value, text } = answerOf(form, vars)
+      expect(Number.isFinite(value)).toBe(true)
+      expect(text).toMatch(form.decimal ? /^−?\d{1,4}(,\d{1,2})?$/ : form.over ? /^−?\d{1,4}(\/\d{1,4})?$/ : /^−?\d{1,4}$/)
+      expect(close(read(text), value), text).toBe(true)
     }
   })
 
-  it('пример на экране считается ровно в записанный ответ', () => {
+  it('пример на экране верен именно с этим ответом', () => {
     for (const vars of all) {
-      const shown = fill(form.prompt, vars).replaceAll('−', '-').replaceAll('×', '*').replaceAll(':', '/')
-      expect(evaluate(shown, {}), shown).toBe(evaluate(form.answer, vars))
+      const { value, text } = answerOf(form, vars)
+      const prompt = fill(form.prompt, vars)
+      const lines = (prompt.includes('□') ? prompt : `${prompt} = □`).split('\n')
+      const filled = (line: string) => line.replace('□', text.startsWith('−') ? `(${text})` : text)
+      const last = lines.at(-1)!
+      if (form.id === 'price' || form.id === 'map') {
+        const [a, cost, b] = prompt.match(/\d+/g)!.map(Number)
+        expect(cost! / a! * b!, prompt).toBe(value)
+      } else if (form.id === 'what') {
+        const [part, whole] = prompt.match(/\d+/g)!.map(Number)
+        expect(part! / whole! * 100, prompt).toBeCloseTo(value)
+      } else if (/ от /.test(prompt)) {
+        const [share, whole] = prompt.split(' от ') as [string, string]
+        expect(close(share.endsWith('%') ? read(share.slice(0, -1)) / 100 * read(whole) : read(share) * read(whole), value), prompt).toBe(true)
+      } else if (/^Цена/.test(prompt)) {
+        const [, price, change, percent] = prompt.match(/(\d+) ₽ (выросла|упала) на (\d+)%/)!
+        expect(Number(price) * (1 + (change === 'выросла' ? 1 : -1) * Number(percent) / 100), prompt).toBeCloseTo(value)
+      } else if (form.figure) {
+        expect(topic.activity).toBe('figures')
+      } else if (/^D =/.test(last) || /Сколько ответов/.test(last)) {
+        // Свободный член, наклон и старший коэффициент находятся по трём значениям левой части.
+        const left = lines[0]!.split(' = ')[0]!
+        const [y0, y1, y2] = [0, 1, -1].map((x) => read(left, { x })) as [number, number, number]
+        const [a, b] = [(y1 + y2) / 2 - y0, (y1 - y2) / 2]
+        const d = b * b - 4 * a * y0
+        expect(/^D/.test(last) ? d : d > 0 ? 2 : d === 0 ? 1 : 0, prompt).toBeCloseTo(value)
+      } else if (/x = □$/.test(last)) {
+        const [left, right] = lines[0]!.split(' = ') as [string, string]
+        expect(close(read(left, { x: value }), read(right, { x: value })), prompt).toBe(true)
+        const others = Array.from({ length: 161 }, (_, i) => i / 2 - 40).filter((x) => !close(x, value) && close(read(left, { x }), read(right, { x })))
+        if (/Больший/.test(last)) expect(others.every((x) => x < value) && others.length === 1, prompt).toBe(true)
+        else if (/Меньший/.test(last)) expect(others.every((x) => x > value) && others.length === 1, prompt).toBe(true)
+        else expect(others, prompt).toEqual([])
+      } else {
+        const math = lines.filter((line) => !/[а-яё]/i.test(line))
+        const given = math.length > 1 && /^x = \d+$/.test(math[0]!) ? { x: Number(math.shift()!.slice(4)) } : null
+        const [left, right] = filled(math.join(' ')).split(' = ') as [string, string]
+        for (const known of given ? [given] : TRY) expect(close(read(left, known), read(right, known)), prompt).toBe(true)
+      }
     }
   })
 
-  it('каждое равенство в решении верно', () => {
+  it('каждое равенство в решении и в разборе ошибок верно', () => {
     for (const vars of all) {
-      for (const step of form.steps.map((s) => fill(s, vars))) {
-        for (const [, left, right] of step.matchAll(/([−\d][−\d+×:() ]*?) = (−?\d+)/g)) {
-          const text = left!.replaceAll('−', '-').replaceAll('×', '*').replaceAll(':', '/')
-          expect(evaluate(text, {}), step).toBe(Number(right!.replace('−', '-')))
+      const { value } = answerOf(form, vars)
+      const notes = form.mistakes.filter((m) => !m.when || evaluate(m.when, vars)).map((m) => fill(m.note, vars))
+      for (const phrase of [...form.steps.map((s) => fill(s, vars)), ...notes]) {
+        // «x = 1 или x = 2»: оба ответа сразу не проверить, их проверяет сам пример.
+        if (/ или x|, когда x/.test(phrase)) continue
+        for (const sides of equalities(phrase)) {
+          // Буквы D, a, b, c и знак ± проверяются в примере, здесь сравнивается то, что считается числом.
+          const countable = sides.filter((side) => !/[a-wyzA-Z±]/.test(side))
+          const values = countable.map((side) => read(side, { x: value }))
+          for (const v of values) expect(close(v, values[0]!), phrase).toBe(true)
         }
       }
     }
@@ -64,14 +117,17 @@ describe.each(forms)('$name', ({ topic, form }) => {
   it('последний шаг приводит к ответу', () => {
     for (const vars of all) {
       const last = fill(form.steps.at(-1)!, vars)
-      expect(last).toContain(String(evaluate(form.answer, vars)).replace('-', '−'))
+      expect(last).toMatch(new RegExp(`(^|[^\\d,/])${answerOf(form, vars).text.replace('/', '\\/')}($|[^\\d/])`))
     }
   })
 
   it('типичная ошибка почти всегда отличается от верного ответа', () => {
     for (const m of form.mistakes) {
-      const same = all.filter((v) => evaluate(m.answer, v) === evaluate(form.answer, v)).length
-      expect(same / all.length, m.note).toBeLessThan(0.1)
+      const met = all.filter((v) => !m.when || evaluate(m.when, v))
+      expect(met.length, m.note).toBeGreaterThan(0)
+      const wrongs = met.map((v) => evaluate(m.answer, v) / (m.over ? evaluate(m.over, v) : 1))
+      expect(wrongs.every(Number.isFinite), m.note).toBe(true)
+      expect(wrongs.filter((w, i) => w === answerOf(form, met[i]!).value).length / met.length, m.note).toBeLessThan(0.1)
     }
   })
 
@@ -83,9 +139,62 @@ describe.each(forms)('$name', ({ topic, form }) => {
     }
   })
 
-  it('тексты не показывают место на пути', () => {
-    const texts = [topic.selfPhrase, ...form.steps, ...form.mistakes.map((m) => m.note)].join(' ')
-    expect(texts).not.toMatch(/уров|класс|раздел(?!и)|начальн|базов|школьн|прост(ой|ая|ые|о)(?![а-яё])|осталось пройти|из \d+ тем/i)
+  it('каждый знак записи экран умеет показать, а тексты не говорят о месте на пути', () => {
+    const vars = all[0]!
+    const texts = [topic.selfPhrase, form.prompt, ...form.steps, ...form.mistakes.map((m) => m.note)].map((text) => fill(text, vars))
+    for (const text of texts) {
+      expect(text).not.toMatch(/[{}*]|undefined|NaN| {2}|--/)
+      expect(text).not.toMatch(BANNED)
+    }
+  })
+})
+
+describe('чертежи', () => {
+  it('подписи сторон совпадают с размерами, а искомое одно', () => {
+    for (const { name, form } of forms.filter((f) => f.form.figure)) {
+      for (const vars of sample(allVars(form), 60)) {
+        const { figure, prompt } = makeTaskWith(form, vars)
+        const { size, labels, kind } = figure!
+        for (const side of ['w', 'h', 'cw', 'ch']) if (labels[side] && labels[side] !== '?') expect(Number(labels[side]), `${name} ${side}`).toBe(size[side])
+        const asked = Object.values(labels).filter((l) => l.includes('?')).length
+        expect(asked, name).toBe(/Сторона|Высота|Диагональ/.test(prompt) ? 1 : 0)
+        const { value } = answerOf(form, vars)
+        const area = { rect: 1, triangle: 0.5, right: 0.5, corner: 1 }[kind] * size.w! * size.h! - (size.cw ?? 0) * (size.ch ?? 0)
+        const long = Math.hypot(size.w!, size.h!)
+        const expected = prompt.startsWith('Площадь') ? area : prompt.startsWith('c^2') ? long ** 2 : labels.h === '?' ? size.h! : long
+        expect(value, name).toBeCloseTo(expected)
+      }
+    }
+  })
+})
+
+describe.each(topics.map((topic) => ({ name: topic.id, lesson: topic.lesson })))('знакомство: $name', ({ lesson }) => {
+  it('есть вопрос, картинка и правило, без слов о месте на пути', () => {
+    expect(lesson.scenes.length).toBeGreaterThan(0)
+    const texts = [lesson.hook, lesson.rule, ...lesson.scenes.flatMap((s) => [s.say, s.live, s.seen])]
+    for (const text of texts) expect(text).not.toMatch(BANNED)
+    expect(lesson.hook).toMatch(/\?/)
+  })
+
+  it('цель достижима, сначала не достигнута, а числа под картинкой всегда верны', () => {
+    for (const scene of lesson.scenes) {
+      const places = Object.entries(scene.drag).reduce<Vars[]>((sets, [name, { from, to }]) =>
+        sets.flatMap((set) => Array.from({ length: to - from + 1 }, (_, i) => ({ ...set, [name]: from + i }))), [{}])
+      const start = Object.fromEntries(Object.entries(scene.drag).map(([name, d]) => [name, d.start]))
+      expect(evaluate(scene.goal, start), scene.say).toBeFalsy()
+      const reached = places.filter((vars) => evaluate(scene.goal, vars))
+      expect(reached.length, scene.say).toBeGreaterThan(0)
+      for (const vars of places) {
+        for (const text of Object.values(scene.with)) expect(Number.isFinite(evaluate(text, vars))).toBe(true)
+        const live = fill(scene.live, vars)
+        expect(live).not.toMatch(/\d,\d{4}/)
+        for (const sides of [...equalities(live), ...(evaluate(scene.goal, vars) ? equalities(fill(scene.seen, vars)) : [])]) {
+          const countable = sides.filter((side) => side && !/[a-zA-Z±]/.test(side))
+          const values = countable.map((side) => read(side))
+          for (const v of values) expect(close(v, values[0]!), sides.join(' = ')).toBe(true)
+        }
+      }
+    }
   })
 })
 

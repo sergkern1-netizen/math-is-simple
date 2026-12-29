@@ -12,10 +12,10 @@ describe('личная база', () => {
       ...[900, 1000, 5000].map((totalMs): LogEvent => ({ type: 'baseline', at: 0, day: DAY0, shown: '7', firstMs: 400, totalMs })),
       ...[1400, 1500, 1600].map((totalMs): LogEvent => ({ type: 'baseline', at: 0, day: DAY0, shown: '42', firstMs: 400, totalMs })),
     ])
-    expect(baseFor(p.baseline, 7)).toBe(1000)
-    expect(baseFor(p.baseline, 42)).toBe(1500)
-    expect(baseFor(p.baseline, -7)).toBe(1500)
-    expect(baseFor(p.baseline, 365)).toBeGreaterThan(1500)
+    expect(baseFor(p.baseline, '7')).toBe(1000)
+    expect(baseFor(p.baseline, '42')).toBe(1500)
+    expect(baseFor(p.baseline, '−7')).toBe(1500)
+    expect(baseFor(p.baseline, '365')).toBeGreaterThan(1500)
   })
 })
 

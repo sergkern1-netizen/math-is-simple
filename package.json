@@ -10,7 +10,8 @@
     "page": "vite build --config vite.page.config.ts --mode page",
     "test": "vitest run",
     "deploy": "bash tools/deploy.sh",
-    "types": "tsc --noEmit"
+    "types": "tsc --noEmit",
+    "gallery": "vite --port 4181 --strictPort"
   },
   "dependencies": {
     "idb": "^8.0.4",

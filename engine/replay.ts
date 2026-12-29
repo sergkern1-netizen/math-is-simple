@@ -1,6 +1,6 @@
 import type { Form, Topic } from '../content/types'
 import { addSample, baseFor } from './baseline'
-import { factOf, findMistake, listFacts, recallGap } from './generate'
+import { answerOf, factOf, findMistake, listFacts, recallGap } from './generate'
 import { median } from './median'
 import type { AnswerEvent, FactState, LogEvent, Milestone, MilestoneEvent, Progress, Task, TopicState, Vars } from './types'
 
@@ -9,8 +9,17 @@ const SPEED_WINDOW = 10
 const ACCURACY_IN_TEN = 9
 const ACCURACY_WINDOW = 30
 const ACCURACY_MIN_ANSWERS = 20
+/** Многошаговых задач нужно меньше: одна такая стоит нескольких коротких. */
+const ACCURACY_MIN_UNTIMED = 10
 const ACCURACY_SHARE = 0.85
 const PACE_TOLERANCE = 0.1
+/** Каждый вид задач должен получаться сам по себе: дважды без единой ошибки, а после ошибки трижды подряд или четыре раза из пяти. */
+const SKILL_WINDOW = 5
+const SKILL_CLEAN = 2
+const SKILL_STREAK = 3
+const SKILL_CORRECT = 4
+/** Тему подтвердил тест, а здесь она почти не встречалась: огонёк ждёт, пока вспомнится хотя бы половина. */
+const LAMP_SEEN = 0.5
 const SOFTEN_AFTER_ANSWERS = 40
 const SOFTEN_AFTER_DAYS = 3
 /** До этого предела цель подстраивается, чтобы точный, но медленный человек шёл дальше. */
@@ -37,11 +46,11 @@ const MAX_LAPSES = 3
 
 const emptyProgress = (): Progress => ({
   topics: {}, baseline: { samples: {} }, count: 0, lastDay: -1, days: [], activeDays: 0,
-  newToday: 0, untimedLeft: 0, recentGuesses: [], recent: [], weak: [],
+  newToday: 0, untimedLeft: 0, recentGuesses: [], recent: [], met: [], weak: [],
 })
 
 const emptyTopic = (): TopicState => ({
-  status: 'learning', lit: false, dim: false, stage: 0, dueDay: null, successDays: 0, fails: 0, soft: 1, answered: 0, noveltyCounted: false,
+  status: 'learning', lit: false, dim: false, stage: 0, dueDay: null, successDays: 0, fails: 0, soft: 1, answered: 0, placed: false, noveltyCounted: false,
   facts: {}, last: [], times: [], correctTotal: 0, correctDays: 0, lastCorrectDay: -1, check: null, pulledFrom: null,
 })
 
@@ -55,6 +64,10 @@ export const isKnown = (state: TopicState | undefined): boolean => state?.status
 /** Тема открыта, когда все предпосылки освоены. */
 export const isOpen = (topic: Topic, progress: Progress): boolean => topic.requires.every((id) => isKnown(progress.topics[id]))
 
+/** Перед первым примером новой темы идёт знакомство. Кто тему уже освоил, тому оно не навязывается. */
+export const needsLesson = (topic: Topic, progress: Progress): boolean =>
+  !progress.met.includes(topic.id) && !isKnown(progress.topics[topic.id])
+
 /** С прошлой встречи с фактом прошло достаточно: другие примеры или ночь. Теперь верный ответ значит память. */
 export const isSpaced = (topic: Topic, progress: Progress, fact: FactState, day: number): boolean =>
   day > fact.lastDay || progress.count - fact.lastIndex >= recallGap(topic)
@@ -63,7 +76,7 @@ export const isSpaced = (topic: Topic, progress: Progress, fact: FactState, day:
 export function goalMs(topics: Topic[], progress: Progress, task: Task): number {
   const form = topics.find((t) => t.id === task.topic)?.forms.find((f) => f.id === task.form)
   const soft = progress.topics[task.topic]?.soft ?? 1
-  return baseFor(progress.baseline, task.expected) + (form?.extraSeconds ?? 0) * 1000 * soft
+  return baseFor(progress.baseline, task.answer) + (form?.extraSeconds ?? 0) * 1000 * soft
 }
 
 export function replay(topics: Topic[], log: readonly LogEvent[]): Progress {
@@ -76,15 +89,21 @@ export function replay(topics: Topic[], log: readonly LogEvent[]): Progress {
 export function apply(topics: Topic[], progress: Progress, event: LogEvent): Milestone[] {
   if (event.type === 'baseline') addSample(progress.baseline, event.shown, event.totalMs)
   else if (event.type === 'milestone') keepMilestone(topics, progress, event)
-  else return applyAnswer(topics, progress, event)
+  else if (event.type === 'answer') return applyAnswer(topics, progress, event)
+  // День с тестом или со знакомством тоже день занятий.
+  else if (event.type === 'probe' || event.type === 'lesson') enterDay(progress, event.day)
+  if (event.type === 'lesson' && !progress.met.includes(event.topic)) progress.met.push(event.topic)
   return []
 }
 
 /** Достигнутое однажды не отнимается, даже если содержание темы или правила изменились. */
-function keepMilestone(topics: Topic[], progress: Progress, { topic, reached, day }: MilestoneEvent): void {
+function keepMilestone(topics: Topic[], progress: Progress, { topic, reached, day, dueDay }: MilestoneEvent): void {
   if (!topics.some((t) => t.id === topic)) return
   const state = (progress.topics[topic] ??= emptyTopic())
-  if (reached === 'mastered' && state.status === 'learning') becomeMastered(state, day)
+  if (reached === 'mastered' && state.status === 'learning') {
+    becomeMastered(state, day)
+    if (dueDay !== undefined) Object.assign(state, { placed: true, dueDay })
+  }
   if (reached === 'lit' && !state.lit) {
     Object.assign(state, { status: 'fixed', lit: true, dim: false, successDays: DAYS_TO_FIX, stage: DAYS_TO_FIX - 1, dueDay: day + INTERVALS[DAYS_TO_FIX - 1]!, check: null })
   }
@@ -131,18 +150,21 @@ function applyAnswer(topics: Topic[], progress: Progress, event: AnswerEvent): M
   const was = { known: isKnown(state), lit: state.lit }
   const factId = factOf(form, event.vars)
   const correct = event.given === event.expected
-  const timed = !event.interrupted && progress.untimedLeft === 0
-  const time = { total: event.totalMs, base: baseFor(progress.baseline, event.expected), extra: form.extraSeconds * 1000 }
-  const inGoal = timed && (time.total - time.base) / time.extra <= state.soft
+  const timed = !topic.untimed && !event.interrupted && progress.untimedLeft === 0
+  const time = { total: event.totalMs, base: baseFor(progress.baseline, answerOf(form, event.vars).text), extra: form.extraSeconds * 1000 }
+  const inGoal = topic.untimed || (timed && (time.total - time.base) / time.extra <= state.soft)
 
   const fresh = !state.facts[factId]
-  const fact = (state.facts[factId] ??= { seen: 0, correct: 0, lastCorrect: true, lastIndex: progress.count, solid: false, lapses: 0, lapseDay: -1, lastDay: day })
+  const fact = (state.facts[factId] ??= { seen: 0, correct: 0, lastCorrect: true, lastIndex: progress.count, solid: false, lapses: 0, lapseDay: -1, lastDay: day, last: [] })
   // Верный и быстрый ответ на новое значит, что человек это уже знал. Если время не считалось, верим ответу.
   if (fresh && !(correct && (inGoal || !timed))) {
     progress.newToday += topic.kind === 'method' && !state.noveltyCounted ? 3 : 1
     state.noveltyCounted = true
   }
-  recall(fact, { correct, inGoal, spaced: isSpaced(topic, progress, fact, day), day })
+  const spaced = isSpaced(topic, progress, fact, day)
+  // Верный ответ сразу после показанного решения ещё ничего не доказывает.
+  if (fresh || spaced || !correct) pushKeeping(fact.last, correct, SKILL_WINDOW)
+  recall(fact, { correct, inGoal, spaced, day })
 
   progress.count++
   fact.lastIndex = progress.count
@@ -163,7 +185,7 @@ function applyAnswer(topics: Topic[], progress: Progress, event: AnswerEvent): M
   if (weak && progress.topics[weak]) progress.weak = Array<string>(WEAK_EXAMPLES).fill(weak)
 
   if (state.status === 'learning') learn(topic, state, day)
-  else if (day >= state.dueDay!) review(state, day, factId, correct, timed ? time : null)
+  else if (day >= state.dueDay!) review(topic, state, day, factId, correct, timed ? time : null)
   else if (!correct && state.dueDay! > day + 1) {
     // Ошибка вне срока: проверим завтра, а прежний срок запомним.
     state.pulledFrom ??= state.dueDay
@@ -214,13 +236,29 @@ const tempo = (times: Time[]): number => median(times.map((t) => t.total / (t.ba
 
 const share = (last: boolean[]): number => last.filter(Boolean).length / last.length
 
-const isAccurate = ({ last }: TopicState): boolean =>
-  last.length >= ACCURACY_MIN_ANSWERS
+const isAccurate = ({ last }: TopicState, answers: number): boolean =>
+  last.length >= answers
   && last.slice(-10).filter(Boolean).length >= ACCURACY_IN_TEN
   && share(last) >= ACCURACY_SHARE
 
+/** У таблицы проверяется каждый пример, а у способа решения каждый вид задач: одной удачи на вид мало. */
+export function isReliable(form: Form, fact: FactState | undefined): boolean {
+  if (form.fact || !fact) return true
+  const { last } = fact
+  const right = last.filter(Boolean).length
+  return (right === last.length && right >= SKILL_CLEAN) || right >= SKILL_CORRECT
+    || (last.length >= SKILL_STREAK && last.slice(-SKILL_STREAK).every(Boolean))
+}
+
+const allReliable = (topic: Topic, { facts }: TopicState): boolean => topic.forms.every((form) => isReliable(form, facts[form.id]))
+
 function learn(topic: Topic, state: TopicState, day: number): void {
-  if (!isAccurate(state) || state.times.length < SPEED_WINDOW * 2) return
+  const covered = () => listFacts(topic).every((id) => state.facts[id]?.solid) && allReliable(topic, state)
+  if (topic.untimed) {
+    if (isAccurate(state, ACCURACY_MIN_UNTIMED) && covered()) becomeMastered(state, day)
+    return
+  }
+  if (!isAccurate(state, ACCURACY_MIN_ANSWERS) || state.times.length < SPEED_WINDOW * 2) return
   const recent = state.times.slice(-SPEED_WINDOW)
   const before = tempo(state.times.slice(0, SPEED_WINDOW))
   const stillSpeedingUp = (before - tempo(recent)) / before >= PACE_TOLERANCE
@@ -230,10 +268,10 @@ function learn(topic: Topic, state: TopicState, day: number): void {
   if (thinking(recent) > state.soft && state.correctTotal >= SOFTEN_AFTER_ANSWERS && state.correctDays >= SOFTEN_AFTER_DAYS) {
     state.soft = Math.min(MAX_SOFT, thinking(recent) * 1.05)
   }
-  if (thinking(recent) <= state.soft && listFacts(topic).every((id) => state.facts[id]?.solid)) becomeMastered(state, day)
+  if (thinking(recent) <= state.soft && covered()) becomeMastered(state, day)
 }
 
-function review(state: TopicState, day: number, factId: string, correct: boolean, time: Time | null): void {
+function review(topic: Topic, state: TopicState, day: number, factId: string, correct: boolean, time: Time | null): void {
   if (!correct) {
     Object.assign(state, { check: null, pulledFrom: null, stage: 0, successDays: 1, dueDay: day + INTERVALS[0]!, fails: state.fails + 1, status: 'mastered', dim: state.lit })
     if (state.fails >= FAILS_TO_RELEARN) Object.assign(state, { status: 'learning', dueDay: null, fails: 0, last: [] })
@@ -246,7 +284,7 @@ function review(state: TopicState, day: number, factId: string, correct: boolean
   if (state.check.times.length < CHECK_LENGTH) return
 
   const times = state.check.times.filter((t) => t !== null)
-  const pace = times.length ? thinking(times) : Infinity
+  const pace = topic.untimed ? 0 : times.length ? thinking(times) : Infinity
   const ownGoal = Math.max(state.soft, RETURN_TOLERANCE)
   const early = state.pulledFrom !== null && day < state.pulledFrom
   Object.assign(state, { check: null, fails: 0 })
@@ -254,11 +292,13 @@ function review(state: TopicState, day: number, factId: string, correct: boolean
     state.dueDay = Math.max(state.pulledFrom!, day + 1)
   } else {
     // Удачная проверка бывает и везением, поэтому для огонька тема и в целом должна решаться верно.
-    if (pace <= Math.min(ownGoal, LAMP_SOFT) && ++state.successDays >= DAYS_TO_FIX && share(state.last) >= ACCURACY_SHARE) Object.assign(state, { status: 'fixed', lit: true, dim: false })
+    const firm = () => share(state.last) >= ACCURACY_SHARE && allReliable(topic, state)
+      && Object.keys(state.facts).length >= listFacts(topic).length * LAMP_SEEN
+    if (pace <= Math.min(ownGoal, LAMP_SOFT) && ++state.successDays >= DAYS_TO_FIX && firm()) Object.assign(state, { status: 'fixed', lit: true, dim: false })
     if (pace <= ownGoal) state.stage = Math.min(state.stage + 1, state.lit ? INTERVALS.length - 1 : MAX_STAGE_UNLIT)
     state.dueDay = day + INTERVALS[state.stage]!
   }
   state.pulledFrom = null
   // Человек ускорился: цель возвращается к обычной. Судим по десяти ответам, а не по одной удачной проверке.
-  state.soft = Math.max(1, Math.min(state.soft, thinking(state.times.slice(-SPEED_WINDOW)) * 1.05))
+  if (state.times.length) state.soft = Math.max(1, Math.min(state.soft, thinking(state.times.slice(-SPEED_WINDOW)) * 1.05))
 }

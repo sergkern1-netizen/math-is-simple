@@ -1,7 +1,8 @@
 import type { LogEvent } from '../engine/types'
 
 const APP = 'math-is-simple'
-const VERSION = 1
+/** 2: появились дроби, знакомства и стартовый тест. Прежние копии читаются как раньше. */
+const VERSION = 2
 const REMIND_AFTER = 14 * 86_400_000
 
 export const makeBackup = (events: readonly LogEvent[], savedAt: number): string =>
@@ -13,12 +14,15 @@ function isEvent(value: unknown): value is LogEvent {
   if (typeof value !== 'object' || value === null) return false
   const e = value as Record<string, unknown>
   if (![e.at, e.day].every(isNumber)) return false
-  if (e.type === 'milestone') return typeof e.topic === 'string' && (e.reached === 'mastered' || e.reached === 'lit')
+  const hasTask = () => typeof e.topic === 'string' && typeof e.form === 'string' && isNumber(e.expected)
+    && typeof e.vars === 'object' && e.vars !== null && Object.values(e.vars).every(isNumber)
+  if (e.type === 'placement') return true
+  if (e.type === 'lesson') return typeof e.topic === 'string'
+  if (e.type === 'milestone') return typeof e.topic === 'string' && (e.reached === 'mastered' || e.reached === 'lit') && (e.dueDay === undefined || isNumber(e.dueDay))
+  if (e.type === 'probe') return hasTask() && typeof e.quick === 'boolean' && (e.given === null || isNumber(e.given))
   if (![e.firstMs, e.totalMs].every(isNumber)) return false
   if (e.type === 'baseline') return typeof e.shown === 'string'
-  return e.type === 'answer' && typeof e.topic === 'string' && typeof e.form === 'string' && typeof e.interrupted === 'boolean'
-    && isNumber(e.expected) && isNumber(e.given)
-    && typeof e.vars === 'object' && e.vars !== null && Object.values(e.vars).every(isNumber)
+  return e.type === 'answer' && hasTask() && typeof e.interrupted === 'boolean' && isNumber(e.given)
 }
 
 /** Читает файл копии. При любой неясности отказывает, чтобы не испортить текущий прогресс. */

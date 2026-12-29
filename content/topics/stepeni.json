@@ -1,0 +1,215 @@
+[
+  {
+    "id": "powers",
+    "internalName": "Степень и квадраты до 15",
+    "activity": "count",
+    "kind": "fact",
+    "requires": ["mult-hard"],
+    "selfPhrase": "Считаешь степени",
+    "forms": [
+      {
+        "id": "square",
+        "tier": 1,
+        "vars": { "a": [2, 10] },
+        "prompt": "{a}^2",
+        "answer": "a * a",
+        "fact": "{a}^2",
+        "extraSeconds": 2,
+        "steps": ["{a}^2 = {a} × {a} = {a * a}"],
+        "mistakes": [{"answer": "2 * a", "when": "a != 2", "note": "Это {a} × 2, а нужно {a} × {a}"}]
+      },
+      {
+        "id": "square-big",
+        "tier": 2,
+        "vars": { "a": [11, 15] },
+        "prompt": "{a}^2",
+        "answer": "a * a",
+        "fact": "{a}^2",
+        "extraSeconds": 3,
+        "steps": ["{a} × {a} — это {a} × 10 и ещё {a} × {a - 10}", "{10 * a} + {a * (a - 10)} = {a * a}"],
+        "mistakes": [
+          { "answer": "2 * a", "note": "Это {a} × 2, а нужно {a} × {a}" },
+          { "answer": "100 + (a - 10) * (a - 10)", "note": "Это 10^2 и {a - 10}^2. Не хватает двух кусков 10 × {a - 10}" }
+        ]
+      },
+      {
+        "id": "cube",
+        "tier": 2,
+        "vars": { "a": [2, 5] },
+        "prompt": "{a}^3",
+        "answer": "a * a * a",
+        "fact": "{a}^3",
+        "extraSeconds": 3,
+        "steps": ["{a}^3 = {a} × {a} × {a}", "{a * a} × {a} = {a * a * a}"],
+        "mistakes": [
+          { "answer": "3 * a", "note": "Это {a} × 3, а нужно {a} × {a} × {a}" },
+          { "answer": "a * a", "note": "Это {a}^2, одного умножения не хватает" }
+        ]
+      },
+      {
+        "id": "two",
+        "tier": 3,
+        "vars": { "n": [4, 10] },
+        "prompt": "2^{n}",
+        "answer": "pow(2, n)",
+        "fact": "2^{n}",
+        "extraSeconds": 3,
+        "steps": ["Удваивай от 2^3 = 8, пока двоек не наберётся {n}", "Последний шаг: {pow(2, n - 1)} × 2 = {pow(2, n)}"],
+        "mistakes": [
+          { "answer": "2 * n", "note": "Это 2 × {n}, а нужно {n} {n ~ двойка|двойки|двоек} подряд, и между ними умножение" },
+          { "answer": "pow(2, n - 1)", "note": "Одной двойки не хватает" },
+          { "answer": "pow(2, n + 1)", "note": "Одна двойка лишняя" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "roots",
+    "internalName": "Квадратный корень",
+    "activity": "count",
+    "kind": "fact",
+    "requires": ["powers"],
+    "selfPhrase": "Находишь корни",
+    "forms": [
+      {
+        "id": "root",
+        "tier": 1,
+        "vars": { "a": [2, 10] },
+        "prompt": "√{a * a}",
+        "answer": "a",
+        "fact": "√{a * a}",
+        "extraSeconds": 2,
+        "steps": ["Какое число, умноженное на себя, даёт {a * a}?", "{a} × {a} = {a * a}, значит {a}"],
+        "mistakes": [
+          { "answer": "-a", "note": "Корень всегда пишут без минуса" },
+          {
+            "answer": "a * a",
+            "over": "2",
+            "when": "a != 2",
+            "note": "Это половина, а нужно число, которое в квадрате даёт {a * a}"
+          },
+          { "answer": "a + 1", "note": "Рядом, но {a + 1} × {a + 1} = {(a + 1) * (a + 1)}" },
+          { "answer": "a - 1", "note": "Рядом, но {a - 1} × {a - 1} = {(a - 1) * (a - 1)}" }
+        ]
+      },
+      {
+        "id": "root-big",
+        "tier": 2,
+        "vars": { "a": [11, 15] },
+        "prompt": "√{a * a}",
+        "answer": "a",
+        "fact": "√{a * a}",
+        "extraSeconds": 3,
+        "steps": ["10^2 = 100, а 20^2 = 400. Ответ между ними, ближе к 10", "Подходит {a}: {a} × {a} = {a * a}"],
+        "mistakes": [
+          { "answer": "-a", "note": "Корень всегда пишут без минуса" },
+          { "answer": "a * a", "over": "2", "note": "Это половина, а нужно число, которое в квадрате даёт {a * a}" },
+          { "answer": "a + 1", "note": "Рядом, но {a + 1} × {a + 1} = {(a + 1) * (a + 1)}" },
+          { "answer": "a - 1", "note": "Рядом, но {a - 1} × {a - 1} = {(a - 1) * (a - 1)}" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "power-rules",
+    "internalName": "Свойства степеней",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["powers", "order", "negatives", "frac"],
+    "selfPhrase": "Работаешь со степенями",
+    "forms": [
+      {
+        "id": "mul",
+        "tier": 1,
+        "vars": { "a": [2, 9], "m": [2, 9], "n": [2, 9] },
+        "prompt": "{a}^{m} × {a}^{n} = {a}^□",
+        "answer": "m + n",
+        "extraSeconds": 4,
+        "steps": ["Сначала {m} {m ~ множитель|множителя|множителей}, потом ещё {n}", "Всего {m} + {n} = {m + n}"],
+        "mistakes": [
+          {
+            "answer": "m * n",
+            "when": "m * n != m + n",
+            "note": "Показатели перемножены, а множители идут подряд, их нужно сложить"
+          }
+        ]
+      },
+      {
+        "id": "div",
+        "tier": 1,
+        "vars": { "a": [2, 9], "m": [4, 12], "n": [2, 9] },
+        "where": ["m - n >= 2"],
+        "prompt": "{a}^{m} : {a}^{n} = {a}^□",
+        "answer": "m - n",
+        "extraSeconds": 4,
+        "steps": ["Из {m} множителей {n} сократились", "Осталось {m} − {n} = {m - n}"],
+        "mistakes": [
+          { "answer": "m + n", "note": "Показатели сложены. Так делают, когда умножают" },
+          { "answer": "m", "over": "n", "when": "m != n * (m - n)", "note": "Показатели поделены, а нужно вычесть" }
+        ]
+      },
+      {
+        "id": "power",
+        "tier": 2,
+        "vars": { "a": [2, 9], "m": [2, 6], "n": [2, 6] },
+        "prompt": "({a}^{m})^{n} = {a}^□",
+        "answer": "m * n",
+        "extraSeconds": 4,
+        "steps": ["Множители стоят группами: групп {n}, в каждой по {m}", "Всего {m} × {n} = {m * n}"],
+        "mistakes": [{"answer": "m + n", "when": "m * n != m + n", "note": "Показатели сложены, а множителей {n} {n ~ раз|раза|раз} по {m}"}]
+      },
+      {
+        "id": "zero",
+        "tier": 2,
+        "vars": { "a": [2, 60] },
+        "prompt": "{a}^0",
+        "answer": "1",
+        "extraSeconds": 3,
+        "steps": ["{a}^2 : {a}^2 = {a}^0", "А любое число, кроме нуля, делённое на себя, — это 1"],
+        "mistakes": [{"answer": "0", "note": "Ноль наверху не делает число нулём"}, {"answer": "a", "note": "Это {a}^1, а нужно {a}^0"}]
+      },
+      {
+        "id": "negative",
+        "tier": 3,
+        "vars": { "a": [2, 9], "n": [1, 4] },
+        "where": ["pow(a, n) <= 100", "pow(a, n) != 64"],
+        "prompt": "{a}^−{n}",
+        "answer": "1",
+        "over": "pow(a, n)",
+        "extraSeconds": 6,
+        "steps": ["Минус наверху значит: раздели 1 на {a}^{n}", "{a}^{n} = {pow(a, n)}, получается 1/{pow(a, n)}"],
+        "mistakes": [
+          { "answer": "-pow(a, n)", "note": "Минус наверху не делает число отрицательным" },
+          { "answer": "pow(a, n)", "note": "Минус наверху пропущен" },
+          { "answer": "-a * n", "when": "a * n != pow(a, n)", "note": "Это умножение, а нужна степень" }
+        ]
+      },
+      {
+        "id": "square-of-minus",
+        "tier": 2,
+        "vars": { "a": [2, 12] },
+        "prompt": "(−{a})^2",
+        "answer": "a * a",
+        "extraSeconds": 3,
+        "steps": ["(−{a})^2 = −{a} × (−{a})", "Минус на минус даёт плюс: {a * a}"],
+        "mistakes": [
+          { "answer": "-a * a", "note": "Минус на минус даёт плюс", "weak": "negatives" },
+          { "answer": "-2 * a", "note": "Это −{a} × 2, а нужно −{a} на −{a}", "weak": "powers" }
+        ]
+      },
+      {
+        "id": "minus-square",
+        "tier": 3,
+        "vars": { "a": [2, 12] },
+        "prompt": "−{a}^2",
+        "answer": "-a * a",
+        "extraSeconds": 3,
+        "steps": ["Степень относится только к {a}: {a}^2 = {a * a}", "Минус остаётся снаружи: −{a * a}"],
+        "mistakes": [
+          { "answer": "a * a", "note": "В квадрате только {a}, а минус стоит снаружи" },
+          { "answer": "-2 * a", "when": "a != 2", "note": "Это −{a} × 2, а нужно −({a} × {a})", "weak": "powers" }
+        ]
+      }
+    ]
+  }
+]

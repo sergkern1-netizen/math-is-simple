@@ -6,7 +6,9 @@ import type { Vars } from './types'
  */
 type Node = (vars: Vars) => number
 
-const FUNCTIONS: Record<string, (...args: number[]) => number> = { min: Math.min, max: Math.max, abs: Math.abs, floor: Math.floor }
+export const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a))
+
+const FUNCTIONS: Record<string, (...args: number[]) => number> = { min: Math.min, max: Math.max, abs: Math.abs, floor: Math.floor, pow: Math.pow, gcd: (a, b) => gcd(a!, b!) }
 
 const LEVELS: Record<string, (a: number, b: number) => number>[] = [
   { '||': (a, b) => (a || b ? 1 : 0) },
@@ -75,8 +77,21 @@ export function evaluate(text: string, vars: Vars): number {
   return node(vars)
 }
 
-/** Число для экрана: с настоящим минусом, а не с дефисом. */
-export const show = (value: number): string => String(value).replace('-', '−')
+/** Число для экрана: с настоящим минусом, а не с дефисом, и с запятой, а не с точкой. */
+export const show = (value: number): string => String(value).replace('-', '−').replace('.', ',')
+
+/** Сокращённая дробь: 6 и 8 превращаются в «3/4», 6 и 3 в «2». */
+export function fraction(top: number, bottom: number): string {
+  const common = gcd(top, bottom) * Math.sign(bottom)
+  return bottom === common ? show(top / common) : `${show(top / common)}/${bottom / common}`
+}
+
+/** Форма слова рядом с числом: 1 раз, 2 раза, 5 раз, 11 раз, 21 раз. */
+function plural(n: number, [one, few, many]: string[]): string {
+  const [last, two] = [Math.abs(n) % 10, Math.abs(n) % 100]
+  if (two > 10 && two < 20) return many!
+  return last === 1 ? one! : last > 1 && last < 5 ? few! : many!
+}
 
 /** Всё выражение целиком взято в одни скобки: «(-b)», но не «(a - 5) * b». */
 function isWrapped(text: string): boolean {
@@ -89,10 +104,33 @@ function isWrapped(text: string): boolean {
   return false
 }
 
-/** Подставляет значения в текст: «{a} − {(-b)}» превращается в «3 − (−4)». */
+/**
+ * Подставляет значения в текст.
+ *   {a + b}       число
+ *   {(a)}         число, отрицательное в скобках: «3 − (−4)»
+ *   {+a}          слагаемое со знаком: «+ 5» или «− 5»
+ *   {a // b}      сокращённая дробь
+ *   {a => b}      дробь и, если она сокращается, равенство: «6/8 = 3/4»
+ *   {a ~ раз|раза|раз}  слово в нужной форме: «1 раз», «2 раза», «5 раз»
+ * Остальная запись достаётся экрану как есть: 3/4 дробь, x^2 степень, √49 корень, □ место ответа.
+ */
 export function fill(template: string, vars: Vars): string {
   return template.replace(/\{([^}]+)\}/g, (_, raw: string) => {
-    const value = evaluate(raw, vars)
-    return isWrapped(raw.trim()) && value < 0 ? `(${show(value)})` : show(value)
-  })
+    const text = raw.trim()
+    const [amount, words] = text.split('~')
+    if (words !== undefined) return plural(evaluate(amount!, vars), words.trim().split('|'))
+    const [top, bottom] = text.split(/\/\/|=>/).map((part, i, all) => (all.length > 1 || i ? evaluate(part, vars) : 0))
+    if (bottom !== undefined) {
+      const short = fraction(top!, bottom)
+      const full = `${show(top!)}/${bottom}`
+      return text.includes('//') || short === full ? short : `${full} = ${short}`
+    }
+    if (text.startsWith('+')) {
+      const value = evaluate(text.slice(1), vars)
+      return value < 0 ? `− ${show(-value)}` : `+ ${show(value)}`
+    }
+    const value = evaluate(text, vars)
+    return isWrapped(text) && value < 0 ? `(${show(value)})` : show(value)
+  // Единица перед буквой не пишется: x, а не 1x.
+  }).replace(/(^|[^\d,])1(?=[a-z])/g, '$1')
 }

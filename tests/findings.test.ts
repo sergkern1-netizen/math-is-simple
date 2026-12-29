@@ -4,14 +4,17 @@ import { topics } from '../content'
 import type { Form, Topic } from '../content/types'
 import { baseFor } from '../engine/baseline'
 import { evaluate } from '../engine/expr'
-import { allVars, findMistake } from '../engine/generate'
+import { allVars, answerOf, findMistake } from '../engine/generate'
 import { selfLine } from '../engine/insight'
 import { nextTask } from '../engine/next'
 import { apply, replay } from '../engine/replay'
+import { edit, read } from '../ui/attempt'
+import { createSession } from '../ui/session'
 import { createRng } from '../engine/rng'
 import type { AnswerEvent, LogEvent, Task } from '../engine/types'
 import { readBackup } from '../storage/backup'
 import { openLog } from '../storage/log'
+import { choose } from './learners'
 import { baselineEvents, DAY0, many, mini, tableAnswer, wrong } from './helpers'
 
 /** Находки независимого проверяющего, 29 декабря 2026. Каждая закреплена здесь, чтобы не вернуться. */
@@ -30,7 +33,7 @@ function live(days: number, perDay: number, seed: number, answer: (task: Task, f
   let step = 0
   for (let day = DAY0; day < DAY0 + days; day++) {
     for (let i = 0; i < perDay; i++) {
-      const task = nextTask(topics, progress, day, rng)
+      const task = nextTask(topics, progress, day, rng, choose(progress, day))
       const form = topics.find((t) => t.id === task.topic)!.forms.find((f) => f.id === task.form)!
       const { correct, ratio } = answer(task, form, step++, day)
       seen[task.topic] = (seen[task.topic] ?? 0) + 1
@@ -274,7 +277,7 @@ describe('вторая проверка', () => {
 
   it('отвлёкся во время замера: база не портится', () => {
     const log: LogEvent[] = [...baselineEvents, ...[40_000, 41_000, 42_000].map((totalMs): LogEvent => ({ type: 'baseline', at: 0, day: DAY0, shown: '42', firstMs: 500, totalMs }))]
-    expect(baseFor(replay(mini, log).baseline, 42)).toBe(1000)
+    expect(baseFor(replay(mini, log).baseline, '42')).toBe(1000)
   })
 
   it('день с неверной датой не добавляется к счётчику', () => {
@@ -296,5 +299,52 @@ describe('разбор ошибки не противоречит ответу',
     const order = topics.find((t) => t.id === 'order')!.forms.find((f) => f.id === 'plus-times')!
     expect(findMistake(order, { a: 17, b: 3, c: 6 }, 17 + 18 + 6)?.weak).toBe('mult-easy')
     expect(findMistake(order, { a: 17, b: 7, c: 6 }, 17 + 42 + 6)?.weak).toBe('mult-hard')
+  })
+})
+
+describe('третья проверка: новые темы', () => {
+  const reached = (id: string, how: 'mastered' | 'lit' = 'mastered', dueDay?: number): LogEvent => ({ type: 'milestone', at: 0, day: DAY0, topic: id, reached: how, ...(dueDay !== undefined && { dueDay }) })
+
+  it('предпосылка откатилась, а освоенная тема пришла на повторение: запятая и черта на месте', () => {
+    const events = [...baselineEvents, ...['add-sub', 'mult-easy', 'decimals', 'frac-add'].map((id) => reached(id))]
+    for (let seed = 1; seed <= 20; seed++) {
+      const { task, wide } = createSession({ topics, events: [...events], save: () => {}, now: () => 0, today: () => DAY0 + 1, rng: createRng(seed) }).view()
+      expect(wide || !/[,/]/.test(task.answer), task.prompt).toBe(true)
+    }
+  })
+
+  it('фигуры не пропадают, пока в них есть что повторить', () => {
+    const progress = replay(topics, [...baselineEvents, reached('area')])
+    expect(nextTask(topics, progress, DAY0 + 1, createRng(1), 'figures').topic).toBe('area')
+  })
+
+  it('вид задач, который угадывают через раз, тему не закрывает ни с первой удачи, ни сразу после ошибки', () => {
+    const method = (form: 'm1' | 'm2', correct: boolean): AnswerEvent => {
+      const vars = form === 'm1' ? { a: 3, b: 4 } : { a: 12, b: 5 }
+      const expected = vars.a + vars.b
+      return { type: 'answer', at: 0, day: DAY0, topic: 'method', form, vars, expected, given: correct ? expected : expected + 1, firstMs: 500, totalMs: 1500, interrupted: false }
+    }
+    const state = (log: LogEvent[]) => replay(mini, [...baselineEvents, ...log]).topics.method!.status
+    const easy = Array.from({ length: 22 }, () => method('m1', true))
+    expect(state([...easy, method('m2', true), method('m1', true)])).toBe('learning')
+    expect(state([...easy, method('m2', true), method('m1', true), method('m2', true)])).toBe('mastered')
+    const slipped = [...easy, method('m2', false), method('m1', true), method('m2', true), method('m1', true), method('m2', true), method('m1', true)]
+    expect(state(slipped)).toBe('learning')
+    expect(state([...slipped, method('m2', true)])).toBe('mastered')
+  })
+
+  it('тема подтверждена тестом: огонёк ждёт, пока вспомнится хотя бы половина таблицы', () => {
+    const placed = reached('table', 'mastered', DAY0 + 1)
+    const same = (offset: number) => Array.from({ length: 3 }, (_, i) => tableAnswer(i % 2, { day: DAY0 + offset }))
+    expect(table([placed, ...same(1), ...same(4), ...same(11)]).lit).toBe(false)
+    expect(table([placed, ...visit(1), ...visit(4), ...visit(11)]).lit).toBe(true)
+  })
+
+  it('каждый ответ можно набрать клавишами, и он засчитывается', () => {
+    for (const topic of topics) for (const form of topic.forms) for (const vars of allVars(form)) {
+      const { text, value } = answerOf(form, vars)
+      const typed = [...text].reduce((input, c) => edit(input, c === '−' || c === '-' ? 'minus' : c), '')
+      if (read(typed)?.value !== value) expect.fail(`${topic.id}/${form.id} ${JSON.stringify(vars)}: ${text}`)
+    }
   })
 })

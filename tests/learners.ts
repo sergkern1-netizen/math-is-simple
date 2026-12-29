@@ -1,7 +1,8 @@
 import { topics } from '../content'
+import type { Activity } from '../content/types'
 import { baseFor } from '../engine/baseline'
 import { nextTask } from '../engine/next'
-import { apply, replay } from '../engine/replay'
+import { apply, isKnown, isOpen, replay } from '../engine/replay'
 import { createRng, type Rng } from '../engine/rng'
 import type { LogEvent, Progress } from '../engine/types'
 
@@ -22,6 +23,10 @@ export interface Life { progress: Progress; mastered: Record<string, number>; fi
 
 const noise = (rng: Rng) => Math.exp(0.25 * Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng()))
 
+/** Через день ученик берётся за фигуры, если там есть чему учиться. */
+export const choose = (progress: Progress, day: number): Activity =>
+  day % 2 && topics.some((t) => t.activity === 'figures' && isOpen(t, progress) && (!isKnown(progress.topics[t.id]) || progress.topics[t.id]!.dueDay! <= day)) ? 'figures' : 'count'
+
 export function live(learner: Learner, days: number, seed: number): Life {
   const rng = createRng(seed)
   const log: LogEvent[] = ['7', '4', '9', '42', '18', '63', '365', '120', '274'].map((shown) => ({ type: 'baseline', at: 0, day: 0, shown, firstMs: 500, totalMs: 600 + 350 * shown.length }))
@@ -32,7 +37,7 @@ export function live(learner: Learner, days: number, seed: number): Life {
   for (let day = 0; day < days; day++) {
     result.maxDue = Math.max(result.maxDue, Object.values(progress.topics).filter((t) => t.dueDay !== null && t.dueDay <= day).length)
     for (let i = 0; i < learner.perDay(day); i++) {
-      const task = nextTask(topics, progress, day, rng)
+      const task = nextTask(topics, progress, day, rng, choose(progress, day))
       const key = `${task.topic}/${task.fact}`
       const s = skill.get(key) ?? { level: 0, day }
       const level = s.level * learner.keep ** (day - s.day)
@@ -40,7 +45,7 @@ export function live(learner: Learner, days: number, seed: number): Life {
       const form = topics.find((t) => t.id === task.topic)!.forms.find((f) => f.id === task.form)!
       const guessing = rng() < (learner.guess ?? 0)
       const correct = guessing ? rng() < 0.05 : rng() < between(learner.accuracy)
-      const base = baseFor(progress.baseline, task.expected)
+      const base = baseFor(progress.baseline, task.answer)
       const totalMs = guessing ? 600 : base * (0.9 + 0.2 * rng()) + form.extraSeconds * 1000 * between(learner.thinking) * noise(rng)
       const event: LogEvent = {
         type: 'answer', at: 0, day, topic: task.topic, form: task.form, vars: task.vars, expected: task.expected,

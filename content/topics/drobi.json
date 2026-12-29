@@ -1,0 +1,434 @@
+[
+  {
+    "id": "frac",
+    "internalName": "Смысл и сокращение дроби",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["mult-hard", "division"],
+    "selfPhrase": "Работаешь с дробями",
+    "forms": [
+      {
+        "id": "part-of",
+        "tier": 1,
+        "vars": { "a": [2, 8], "b": [3, 9], "c": [2, 9] },
+        "where": ["a < b", "gcd(a, b) == 1"],
+        "prompt": "{a}/{b} от {b * c}",
+        "answer": "a * c",
+        "extraSeconds": 6,
+        "steps": ["1/{b} от {b * c} — это {b * c} : {b} = {c}", "Таких частей {a}, вместе {a} × {c} = {a * c}"],
+        "mistakes": [
+          { "answer": "c", "note": "Это 1/{b} от {b * c}, а нужно {a}/{b}" },
+          { "answer": "b * c - a * c", "when": "b != 2 * a", "note": "Это то, что осталось" },
+          { "answer": "a * c + c", "when": "a + 1 < b", "note": "Одна часть лишняя", "weak": "mult-hard" }
+        ]
+      },
+      {
+        "id": "expand",
+        "tier": 1,
+        "vars": { "a": [1, 8], "b": [2, 9], "c": [2, 6] },
+        "where": ["a < b", "gcd(a, b) == 1"],
+        "prompt": "{a}/{b} = □/{b * c}",
+        "answer": "a * c",
+        "extraSeconds": 5,
+        "steps": ["Низ умножили на {c}: {b} × {c} = {b * c}", "Верх умножаем на то же число: {a} × {c} = {a * c}"],
+        "mistakes": [
+          { "answer": "a", "note": "Кусков стало больше, а закрашено то же место. Верх тоже растёт" },
+          {
+            "answer": "a + b * c - b",
+            "when": "a + b * c - b != a * c",
+            "note": "К верху прибавлено столько же, сколько к низу. А нужно умножить"
+          }
+        ]
+      },
+      {
+        "id": "reduce",
+        "tier": 2,
+        "vars": { "a": [1, 8], "b": [2, 9], "c": [2, 9] },
+        "where": ["a < b", "gcd(a, b) == 1", "b * c <= 60"],
+        "prompt": "Сократи дробь\n{a * c}/{b * c} = □",
+        "answer": "a",
+        "over": "b",
+        "extraSeconds": 7,
+        "steps": [
+          "Подбери число, на которое делится и {a * c}, и {b * c}. Это {c}",
+          "{a * c} : {c} = {a} и {b * c} : {c} = {b}",
+          "Получается {a // b}"
+        ],
+        "mistakes": [
+          { "answer": "b", "over": "a", "note": "Дробь перевёрнута" },
+          { "answer": "a", "over": "b * c", "note": "Верх разделён, а низ остался прежним" },
+          { "answer": "a * c", "over": "b", "note": "Низ разделён, а верх остался прежним" },
+          {
+            "answer": "a * c - c",
+            "over": "b * c - c",
+            "when": "a > 1",
+            "note": "Из верха и низа вычтено одно число. А нужно разделить"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "frac-add",
+    "internalName": "Сложение и вычитание дробей",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["frac", "add-sub"],
+    "selfPhrase": "Складываешь дроби",
+    "untimed": true,
+    "forms": [
+      {
+        "id": "same",
+        "tier": 1,
+        "vars": { "n": [3, 12], "a": [1, 10], "b": [1, 10] },
+        "where": ["a + b < n"],
+        "prompt": "{a}/{n} + {b}/{n}",
+        "answer": "a + b",
+        "over": "n",
+        "extraSeconds": 8,
+        "steps": ["Куски одного размера, складывай верх: {a} + {b} = {a + b}", "Получается {a + b => n}"],
+        "mistakes": [{"answer": "a + b", "over": "2 * n", "note": "Низ сложен тоже, а размер кусков не поменялся"}]
+      },
+      {
+        "id": "same-minus",
+        "tier": 1,
+        "vars": { "n": [3, 12], "a": [2, 11], "b": [1, 10] },
+        "where": ["a < n", "b < a"],
+        "prompt": "{a}/{n} − {b}/{n}",
+        "answer": "a - b",
+        "over": "n",
+        "extraSeconds": 8,
+        "steps": ["Куски одного размера, вычитай верх: {a} − {b} = {a - b}", "Получается {a - b => n}"],
+        "mistakes": [{"answer": "a + b", "over": "n", "note": "Это сложение, а здесь минус"}]
+      },
+      {
+        "id": "one-fits",
+        "tier": 2,
+        "vars": { "n": [2, 6], "k": [2, 4], "a": [1, 5], "b": [1, 11] },
+        "where": ["a < n", "gcd(a, n) == 1", "gcd(b, n * k) == 1", "a * k + b < n * k"],
+        "prompt": "{a}/{n} + {b}/{n * k}",
+        "answer": "a * k + b",
+        "over": "n * k",
+        "extraSeconds": 15,
+        "steps": ["Сделай низ {n * k} у обеих: {a}/{n} = {a * k}/{n * k}", "{a * k}/{n * k} + {b}/{n * k} = {a * k + b => n * k}"],
+        "mistakes": [
+          { "answer": "a + b", "over": "n + n * k", "note": "Сложены верх с верхом и низ с низом, а куски были разные" },
+          { "answer": "a + b", "over": "n * k", "note": "Низ общий, а верх первой дроби не поменялся" }
+        ]
+      },
+      {
+        "id": "different",
+        "tier": 3,
+        "vars": { "a": [1, 5], "n": [2, 7], "b": [1, 5], "m": [2, 7] },
+        "where": ["a < n", "b < m", "gcd(n, m) == 1", "gcd(a, n) == 1", "gcd(b, m) == 1", "a * m + b * n < n * m"],
+        "prompt": "{a}/{n} + {b}/{m}",
+        "answer": "a * m + b * n",
+        "over": "n * m",
+        "extraSeconds": 22,
+        "steps": [
+          "На {n} и на {m} делится {n} × {m} = {n * m}, это общий низ",
+          "Верх растёт так же: {a}/{n} = {a * m}/{n * m} и {b}/{m} = {b * n}/{n * m}",
+          "{a * m}/{n * m} + {b * n}/{n * m} = {a * m + b * n => n * m}"
+        ],
+        "mistakes": [
+          { "answer": "a + b", "over": "n + m", "note": "Сложены верх с верхом и низ с низом, а куски были разные" },
+          { "answer": "a + b", "over": "n * m", "note": "Низ общий, а верх не поменялся" }
+        ]
+      },
+      {
+        "id": "different-minus",
+        "tier": 3,
+        "vars": { "a": [1, 6], "n": [2, 7], "b": [1, 6], "m": [2, 7] },
+        "where": ["a < n", "b < m", "gcd(n, m) == 1", "gcd(a, n) == 1", "gcd(b, m) == 1", "a * m > b * n"],
+        "prompt": "{a}/{n} − {b}/{m}",
+        "answer": "a * m - b * n",
+        "over": "n * m",
+        "extraSeconds": 22,
+        "steps": [
+          "На {n} и на {m} делится {n} × {m} = {n * m}, это общий низ",
+          "Верх растёт так же: {a}/{n} = {a * m}/{n * m} и {b}/{m} = {b * n}/{n * m}",
+          "{a * m}/{n * m} − {b * n}/{n * m} = {a * m - b * n => n * m}"
+        ],
+        "mistakes": [
+          { "answer": "a * m + b * n", "over": "n * m", "note": "Это сложение, а здесь минус" },
+          {
+            "answer": "a - b",
+            "over": "n - m",
+            "when": "a != b",
+            "note": "Вычтены верх из верха и низ из низа, а куски были разные"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "frac-mul",
+    "internalName": "Умножение и деление дробей",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["frac"],
+    "selfPhrase": "Умножаешь дроби",
+    "untimed": true,
+    "forms": [
+      {
+        "id": "times-number",
+        "tier": 1,
+        "vars": { "a": [1, 8], "b": [2, 9], "c": [2, 9] },
+        "where": ["a < b", "gcd(a, b) == 1", "a * c > b"],
+        "prompt": "{a}/{b} × {c}",
+        "answer": "a * c",
+        "over": "b",
+        "extraSeconds": 10,
+        "steps": [
+          "Кусков стало больше, их размер тот же: {a} × {c} = {a * c}",
+          "Получается {a * c => b}. Верх больше низа: кусков набралось больше, чем в целом"
+        ],
+        "mistakes": [
+          { "answer": "a", "over": "b", "note": "Умножены и верх, и низ, поэтому дробь не изменилась" },
+          { "answer": "a", "over": "b * c", "note": "Умножен низ, а нужно верх" }
+        ]
+      },
+      {
+        "id": "times",
+        "tier": 1,
+        "vars": { "a": [1, 6], "b": [2, 7], "c": [1, 6], "d": [2, 7] },
+        "where": ["a < b", "c < d", "gcd(a, b) == 1", "gcd(c, d) == 1"],
+        "prompt": "{a}/{b} × {c}/{d}",
+        "answer": "a * c",
+        "over": "b * d",
+        "extraSeconds": 14,
+        "steps": ["Верх на верх: {a} × {c} = {a * c}. Низ на низ: {b} × {d} = {b * d}", "Получается {a * c => b * d}"],
+        "mistakes": [
+          {
+            "answer": "a * d",
+            "over": "b * c",
+            "when": "c * c != d * d",
+            "note": "Вторая дробь перевёрнута. Так делают, когда делят"
+          },
+          { "answer": "a * d + b * c", "over": "b * d", "note": "Это сложение, а здесь умножение" }
+        ]
+      },
+      {
+        "id": "number-by",
+        "tier": 2,
+        "vars": { "a": [2, 9], "b": [1, 6], "c": [2, 7] },
+        "where": ["b < c", "gcd(b, c) == 1"],
+        "prompt": "{a} : {b}/{c}",
+        "answer": "a * c",
+        "over": "b",
+        "extraSeconds": 14,
+        "steps": ["Переверни дробь: вместо {b}/{c} бери {c}/{b} и умножай", "{a} × {c} = {a * c}, низ {b}. Получается {a * c => b}"],
+        "mistakes": [
+          { "answer": "a * b", "over": "c", "note": "Дробь осталась неперевёрнутой" },
+          { "answer": "b", "over": "a * c", "note": "Перевёрнут ответ" }
+        ]
+      },
+      {
+        "id": "by",
+        "tier": 2,
+        "vars": { "a": [1, 6], "b": [2, 7], "c": [1, 6], "d": [2, 7] },
+        "where": ["a < b", "c < d", "gcd(a, b) == 1", "gcd(c, d) == 1", "a * d != b * c"],
+        "prompt": "{a}/{b} : {c}/{d}",
+        "answer": "a * d",
+        "over": "b * c",
+        "extraSeconds": 18,
+        "steps": [
+          "Переверни вторую дробь и умножь: {a}/{b} × {d}/{c}",
+          "Верх {a} × {d} = {a * d}, низ {b} × {c} = {b * c}",
+          "Получается {a * d => b * c}"
+        ],
+        "mistakes": [
+          { "answer": "a * c", "over": "b * d", "note": "Вторая дробь осталась неперевёрнутой" },
+          { "answer": "b * c", "over": "a * d", "note": "Перевёрнута первая дробь, а нужно вторую" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "decimals",
+    "internalName": "Десятичные дроби",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["frac", "add-sub"],
+    "selfPhrase": "Считаешь с запятой",
+    "forms": [
+      {
+        "id": "shift",
+        "tier": 1,
+        "vars": { "a": [11, 99], "m": [1, 2] },
+        "where": ["a % 10 > 0"],
+        "prompt": "{a / 100} × {pow(10, m)}",
+        "answer": "a * pow(10, m)",
+        "over": "100",
+        "decimal": true,
+        "extraSeconds": 4,
+        "steps": [
+          "Умножить на 10 — сдвинуть запятую на цифру вправо: сотые станут десятыми",
+          "В {pow(10, m)} нулей {m}, столько и шагов. Получается {a * pow(10, m) / 100}"
+        ],
+        "mistakes": [
+          { "answer": "a * pow(10, 3 - m)", "over": "100", "note": "Запятая ушла не на столько цифр" },
+          { "answer": "a * pow(10, m)", "over": "10", "note": "Запятая ушла слишком далеко" }
+        ]
+      },
+      {
+        "id": "tenths",
+        "tier": 1,
+        "vars": { "a": [3, 69], "b": [3, 29] },
+        "where": ["a % 10 + b % 10 > 10", "a % 10 > 0"],
+        "prompt": "{a / 10} + {b / 10}",
+        "answer": "a + b",
+        "over": "10",
+        "decimal": true,
+        "extraSeconds": 5,
+        "steps": [
+          "Десятых: {a % 10} + {b % 10} = {a % 10 + b % 10}, это {(a % 10 + b % 10) / 10}",
+          "Целых: {floor(a / 10)} + {floor(b / 10)} = {floor(a / 10) + floor(b / 10)}",
+          "Вместе {(a + b) / 10}"
+        ],
+        "mistakes": [
+          {
+            "answer": "a + b - 10",
+            "over": "10",
+            "note": "Из десятых набралась целая единица, она потерялась",
+            "weak": "add-sub"
+          },
+          { "answer": "a + b", "note": "Пропала запятая" }
+        ]
+      },
+      {
+        "id": "mixed",
+        "tier": 2,
+        "vars": { "a": [1, 8], "b": [11, 89] },
+        "where": ["b % 10 > 0", "10 * a + b < 100"],
+        "prompt": "{a / 10} + {b / 100}",
+        "answer": "10 * a + b",
+        "over": "100",
+        "decimal": true,
+        "extraSeconds": 6,
+        "steps": [
+          "{a / 10} = {10 * a}/100, а {b / 100} = {b}/100",
+          "{10 * a} + {b} = {10 * a + b}, а {10 * a + b} {10 * a + b ~ сотая|сотые|сотых} — это {(10 * a + b) / 100}"
+        ],
+        "mistakes": [{"answer": "a + b", "over": "100", "note": "Десятые сложены с сотыми, а это разные доли"}]
+      },
+      {
+        "id": "times",
+        "tier": 2,
+        "vars": { "a": [2, 9], "b": [2, 9] },
+        "where": ["a * b % 10 > 0"],
+        "prompt": "{a / 10} × {b / 10}",
+        "answer": "a * b",
+        "over": "100",
+        "decimal": true,
+        "extraSeconds": 5,
+        "steps": [
+          "Без запятых {a} × {b} = {a * b}",
+          "Десятые на десятые дают сотые: {a * b} {a * b ~ сотая|сотые|сотых} — это {a * b / 100}"
+        ],
+        "mistakes": [
+          { "answer": "a * b", "over": "10", "note": "Десятые на десятые дают сотые, а здесь вышли десятые" },
+          { "answer": "a + b", "over": "10", "note": "Это сложение, а здесь умножение" }
+        ]
+      },
+      {
+        "id": "from-frac",
+        "tier": 3,
+        "vars": { "a": [1, 9], "b": [2, 10] },
+        "where": ["a < b", "b == 2 || b == 4 || b == 5 || b == 10", "gcd(a, b) == 1"],
+        "prompt": "Запиши с запятой\n{a}/{b} = □",
+        "answer": "a",
+        "over": "b",
+        "decimal": true,
+        "extraSeconds": 7,
+        "steps": ["Сделай низ 100: {a}/{b} = {100 * a / b}/100", "{100 * a / b} сотых — это {a / b}"],
+        "mistakes": [
+          { "answer": "10 * a + b", "over": "10", "when": "b < 10", "note": "Запятая не заменяет черту дроби" },
+          { "answer": "100 * a + b", "over": "100", "when": "b == 10", "note": "Запятая не заменяет черту дроби" },
+          { "answer": "10 * a + b", "over": "100", "when": "b < 10", "note": "Верх и низ записаны подряд, а нужно делить" },
+          { "answer": "b", "over": "a", "note": "Дробь перевёрнута" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "percent",
+    "internalName": "Проценты",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["decimals"],
+    "selfPhrase": "Считаешь проценты",
+    "forms": [
+      {
+        "id": "tens",
+        "tier": 1,
+        "vars": { "k": [2, 9], "m": [2, 30] },
+        "prompt": "{10 * k}% от {10 * m}",
+        "answer": "k * m",
+        "extraSeconds": 6,
+        "steps": ["10% от {10 * m} — это {10 * m} : 10 = {m}", "{10 * k}% — это {k} {k ~ раз|раза|раз} по столько: {k} × {m} = {k * m}"],
+        "mistakes": [
+          { "answer": "m", "note": "Это только 10%" },
+          { "answer": "10 * m - k * m", "when": "k != 5", "note": "Это то, что осталось" },
+          { "answer": "10 * k * m", "note": "На один ноль больше" },
+          { "answer": "10 * m - 10 * k", "when": "10 * m - 10 * k != k * m", "note": "Проценты вычтены как обычное число" }
+        ]
+      },
+      {
+        "id": "quarters",
+        "tier": 1,
+        "vars": { "q": [1, 3], "m": [3, 25] },
+        "prompt": "{25 * q}% от {4 * m}",
+        "answer": "q * m",
+        "extraSeconds": 6,
+        "steps": ["25% — это четверть: {4 * m} : 4 = {m}", "Четвертей в {25 * q}% ровно {q}: {q} × {m} = {q * m}"],
+        "mistakes": [
+          { "answer": "m", "when": "q > 1", "note": "Это только 25%" },
+          { "answer": "4 * m - q * m", "when": "q != 2", "note": "Это то, что осталось" }
+        ]
+      },
+      {
+        "id": "what",
+        "tier": 2,
+        "vars": { "k": [1, 9], "m": [2, 12] },
+        "prompt": "{k * m} из {10 * m} — это □%",
+        "answer": "10 * k",
+        "extraSeconds": 7,
+        "steps": ["{k * m}/{10 * m} = {k}/10", "{k}/10 = {10 * k}/100, это {10 * k}%"],
+        "mistakes": [
+          { "answer": "k", "note": "Это десятые доли, а процент — сотая" },
+          { "answer": "100 - 10 * k", "when": "k != 5", "note": "Это то, что осталось" },
+          { "answer": "k * m", "when": "m != 10", "note": "Это само число, а нужна его доля в сотых" }
+        ]
+      },
+      {
+        "id": "up",
+        "tier": 2,
+        "vars": { "m": [10, 60], "k": [1, 5] },
+        "prompt": "Цена {10 * m} ₽ выросла на {10 * k}%\nСтало □ ₽",
+        "answer": "10 * m + k * m",
+        "extraSeconds": 9,
+        "steps": ["10% — это {m}, а {10 * k}% — это {k} × {m} = {k * m}", "{10 * m} + {k * m} = {10 * m + k * m}"],
+        "mistakes": [
+          { "answer": "k * m", "note": "Это сама прибавка, а нужна новая цена" },
+          { "answer": "10 * m + 10 * k", "when": "m != 10", "note": "Прибавлены рубли, а не проценты" },
+          { "answer": "10 * m - k * m", "note": "Цена выросла, а здесь уменьшилась" }
+        ]
+      },
+      {
+        "id": "down",
+        "tier": 2,
+        "vars": { "m": [10, 60], "k": [1, 6] },
+        "prompt": "Цена {10 * m} ₽ упала на {10 * k}%\nСтало □ ₽",
+        "answer": "10 * m - k * m",
+        "extraSeconds": 9,
+        "steps": ["10% — это {m}, а {10 * k}% — это {k} × {m} = {k * m}", "{10 * m} − {k * m} = {10 * m - k * m}"],
+        "mistakes": [
+          { "answer": "k * m", "when": "k != 5", "note": "Это сама скидка, а нужна новая цена" },
+          { "answer": "10 * m - 10 * k", "when": "m != 10", "note": "Вычтены рубли, а не проценты" },
+          { "answer": "10 * m + k * m", "note": "Цена упала, а здесь выросла" }
+        ]
+      }
+    ]
+  }
+]

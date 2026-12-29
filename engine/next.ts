@@ -1,6 +1,6 @@
 import type { Activity, Topic } from '../content/types'
 import { factsOf, makeTask, type Fact } from './generate'
-import { isKnown, isOpen, isSpaced } from './replay'
+import { isKnown, isOpen, isReliable, isSpaced } from './replay'
 import { pick, pickWeighted, type Rng } from './rng'
 import type { FactState, Progress, Task } from './types'
 
@@ -18,10 +18,13 @@ const MAX_SHAKY = 4
 const DUE_CROWD = 5
 /** Чем больше ответов уже ушло на тему, тем чаще очередь уступается соседней. */
 const PATIENCE = 60
+/** Столько тем осваивается одновременно. Следующая ждёт, чтобы знакомства не шли одно за другим. */
+const MAX_LEARNING = 2
 
 export function nextTask(topics: Topic[], progress: Progress, today: number, rng: Rng, activity: Activity = 'count'): Task {
   const chosen = topics.filter((t) => t.activity === activity)
-  const mine = chosen.length ? chosen : topics
+  // Занятие, в котором ещё ничего не открыто, заменяется счётом. Освоенное остаётся доступным, даже если его предпосылка подзабылась.
+  const mine = chosen.some((t) => isOpen(t, progress) || isKnown(progress.topics[t.id])) ? chosen : topics.filter((t) => t.activity === 'count')
   const day = progress.lastDay - today === 1 ? progress.lastDay : today
   const accuracy = progress.recent.filter((r) => r.correct).length / progress.recent.length
   const judged = progress.recent.length >= JUDGE_AFTER
@@ -31,7 +34,8 @@ export function nextTask(topics: Topic[], progress: Progress, today: number, rng
 
   const stateOf = (topic: Topic) => progress.topics[topic.id]
   const factsIn = (topic: Topic): Record<string, FactState> => stateOf(topic)?.facts ?? {}
-  const age = (state: FactState) => progress.count - state.lastIndex
+  /** Давно ли встречался. Из подтверждённого тестом ещё ничего не встречалось. */
+  const age = (state: FactState | undefined) => (state ? progress.count - state.lastIndex : Infinity)
   const task = (topic: Topic, fact: Fact): Task => makeTask(topic, pick(rng, fact.forms), rng, fact.id)
   /** Первый непустой список: правила отдыха отступают, если больше показать нечего. */
   const firstFilled = <T>(...lists: T[][]): T[] => lists.find((list) => list.length) ?? []
@@ -39,23 +43,23 @@ export function nextTask(topics: Topic[], progress: Progress, today: number, rng
   /** Знакомый факт темы: чаще те, где ошибались или медлили. */
   const familiar = (topic: Topic): Task | null => {
     const states = factsIn(topic)
-    const seen = factsOf(topic).filter((f) => states[f.id])
+    const seen = factsOf(topic).filter((f) => states[f.id] || stateOf(topic)?.placed)
     if (!seen.length) return null
     // Исправленная ошибка ждёт дольше: вспомнить её нужно, а не повторить только что увиденное.
-    const waiting = (s: FactState) => !s.solid && s.lapses > 0 && s.lastCorrect && !isSpaced(topic, progress, s, day)
+    const waiting = (s: FactState | undefined) => s !== undefined && !s.solid && s.lapses > 0 && s.lastCorrect && !isSpaced(topic, progress, s, day)
     let pool = firstFilled(
-      seen.filter((f) => age(states[f.id]!) >= GAP && !waiting(states[f.id]!)),
-      seen.filter((f) => age(states[f.id]!) >= 1 && !waiting(states[f.id]!)),
+      seen.filter((f) => age(states[f.id]) >= GAP && !waiting(states[f.id])),
+      seen.filter((f) => age(states[f.id]) >= 1 && !waiting(states[f.id])),
       // Ждут все: берём тот, что ждёт дольше других.
-      [...seen].sort((a, b) => states[a.id]!.lastIndex - states[b.id]!.lastIndex).slice(0, 1),
+      [...seen].sort((a, b) => age(states[b.id]) - age(states[a.id])).slice(0, 1),
     )
     if ((struggling || strong) && rng() < 0.6) {
       const wanted = (struggling ? Math.min : Math.max)(...pool.map((f) => f.tier))
       pool = pool.filter((f) => f.tier === wanted)
     }
     return task(topic, pickWeighted(rng, pool, (f) => {
-      const s = states[f.id]!
-      return 1 + 2 * s.lapses + (s.lastCorrect ? 0 : 3) + (s.solid ? 0 : 2)
+      const s = states[f.id]
+      return s === undefined ? 1 : 1 + 2 * s.lapses + (s.lastCorrect ? 0 : 3) + (s.solid ? 0 : 2) + (isReliable(f.forms[0]!, s) ? 0 : 2)
     }))
   }
 
@@ -64,12 +68,14 @@ export function nextTask(topics: Topic[], progress: Progress, today: number, rng
     const states = factsIn(topic)
     const asked = stateOf(topic)!.check?.facts ?? []
     const seen = factsOf(topic).filter((f) => states[f.id])
-    // Тема отмечена освоенной, а ответов по нынешним заданиям ещё нет: содержание успело поменяться.
-    if (!seen.length) return task(topic, pick(rng, factsOf(topic)))
+    const spaced = seen.filter((f) => !asked.includes(f.id) && isSpaced(topic, progress, states[f.id]!, day))
+    // Тему подтвердил стартовый тест или её содержание сменилось: спрашиваем то, чего человек здесь ещё не решал.
+    const unseen = factsOf(topic).filter((f) => !states[f.id])
+    if (unseen.length && (!spaced.length || stateOf(topic)!.placed)) return task(topic, pick(rng, unseen))
     const pool = firstFilled(
-      seen.filter((f) => !asked.includes(f.id) && isSpaced(topic, progress, states[f.id]!, day)),
+      spaced,
       seen.filter((f) => !asked.includes(f.id)),
-      seen.filter((f) => age(states[f.id]!) >= 1),
+      seen.filter((f) => age(states[f.id]) >= 1),
       seen,
     )
     const worst = Math.max(...pool.map((f) => states[f.id]!.lapses))
@@ -90,8 +96,12 @@ export function nextTask(topics: Topic[], progress: Progress, today: number, rng
   }
 
   const known = mine.filter((t) => isKnown(stateOf(t)))
-  const hasUnseen = (topic: Topic) => factsOf(topic).some((f) => !factsIn(topic)[f.id])
-  const current = mine.filter((t) => isOpen(t, progress) && (isKnown(stateOf(t)) ? mayBeNew && hasUnseen(t) : true))
+  const hasUnseen = (topic: Topic) => !stateOf(topic)?.placed && factsOf(topic).some((f) => !factsIn(topic)[f.id])
+  const isBegun = (topic: Topic) => Object.keys(factsIn(topic)).length > 0
+  // Тема, которая долго не даётся, места не занимает: пусть рядом будет что-то ещё.
+  const learningNow = mine.filter((t) => isBegun(t) && !isKnown(stateOf(t)) && stateOf(t)!.answered < PATIENCE).length
+  const current = mine.filter((t) => isOpen(t, progress)
+    && (isKnown(stateOf(t)) ? mayBeNew && hasUnseen(t) : isBegun(t) || learningNow < MAX_LEARNING))
   const somethingCurrent = (): Task | null => {
     let left = current
     while (left.length) {
@@ -122,7 +132,7 @@ export function nextTask(topics: Topic[], progress: Progress, today: number, rng
   if (due.length) return forReview(begun ?? pick(rng, due.slice(0, 3)))
 
   // 3. Слабая предпосылка, на которую указала ошибка.
-  const weak = mine.find((t) => t.id === progress.weak[0])
+  const weak = mine.find((t) => progress.weak.includes(t.id))
   const support = weak && familiar(weak)
   if (support) return support
 

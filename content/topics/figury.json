@@ -1,0 +1,182 @@
+[
+  {
+    "id": "area",
+    "internalName": "Площадь прямоугольника и треугольника",
+    "activity": "figures",
+    "kind": "method",
+    "requires": ["mult-hard", "division"],
+    "selfPhrase": "Находишь площади",
+    "forms": [
+      {
+        "id": "rect",
+        "tier": 1,
+        "vars": { "w": [3, 12], "h": [2, 9] },
+        "where": ["w > h"],
+        "prompt": "Площадь = □",
+        "answer": "w * h",
+        "figure": { "kind": "rect", "size": {"w": "w", "h": "h"}, "labels": {"w": "{w}", "h": "{h}"} },
+        "extraSeconds": 4,
+        "steps": ["Рядов {h}, в каждом {w}", "{h} × {w} = {w * h}"],
+        "mistakes": [
+          { "answer": "2 * w + 2 * h", "when": "w * h != 2 * w + 2 * h", "note": "Это длина всех сторон, а не площадь" },
+          { "answer": "w + h", "note": "Стороны сложены, а нужно умножить" }
+        ]
+      },
+      {
+        "id": "triangle",
+        "tier": 1,
+        "vars": { "w": [4, 12], "h": [3, 9], "t": [1, 3] },
+        "where": ["w * h % 2 == 0"],
+        "prompt": "Площадь = □",
+        "answer": "w * h / 2",
+        "figure": { "kind": "triangle", "size": {"w": "w", "h": "h", "at": "t / 4"}, "labels": {"w": "{w}", "h": "{h}"} },
+        "extraSeconds": 6,
+        "steps": ["Прямоугольник вокруг: {w} × {h} = {w * h}", "Треугольник — половина: {w * h} : 2 = {w * h / 2}"],
+        "mistakes": [
+          { "answer": "w * h", "note": "Это весь прямоугольник, а треугольник занимает половину" },
+          { "answer": "w + h", "when": "w * h != 2 * (w + h)", "note": "Стороны сложены, а нужно умножить" }
+        ]
+      },
+      {
+        "id": "right",
+        "tier": 2,
+        "vars": { "w": [3, 12], "h": [3, 9] },
+        "where": ["w * h % 2 == 0", "w != h"],
+        "prompt": "Площадь = □",
+        "answer": "w * h / 2",
+        "figure": { "kind": "right", "size": {"w": "w", "h": "h"}, "labels": {"w": "{w}", "h": "{h}"} },
+        "extraSeconds": 6,
+        "steps": ["Два таких треугольника складываются в прямоугольник: {w} × {h} = {w * h}", "Один — половина: {w * h} : 2 = {w * h / 2}"],
+        "mistakes": [
+          { "answer": "w * h", "note": "Это два таких треугольника" },
+          { "answer": "w + h", "when": "w * h != 2 * (w + h)", "note": "Стороны сложены, а нужно умножить" }
+        ]
+      },
+      {
+        "id": "side",
+        "tier": 2,
+        "vars": { "w": [4, 12], "h": [2, 9] },
+        "where": ["w > h"],
+        "prompt": "Сторона = □",
+        "answer": "h",
+        "figure": { "kind": "rect", "size": {"w": "w", "h": "h"}, "labels": {"w": "{w}", "h": "?", "s": "S = {w * h}"} },
+        "extraSeconds": 5,
+        "steps": ["Площадь — это {w}, умноженное на сторону", "{w * h} : {w} = {h}"],
+        "mistakes": [{"answer": "w * h - w", "when": "w * h - w != h", "note": "{w} вычтено, а нужно разделить", "weak": "division"}]
+      },
+      {
+        "id": "corner",
+        "tier": 3,
+        "vars": { "w": [6, 12], "h": [5, 9], "a": [2, 4], "b": [2, 3] },
+        "where": ["w > h"],
+        "prompt": "Площадь = □",
+        "answer": "w * h - a * b",
+        "figure": {
+          "kind": "corner",
+          "size": { "w": "w", "h": "h", "cw": "a", "ch": "b" },
+          "labels": { "w": "{w}", "h": "{h}", "cw": "{a}", "ch": "{b}" }
+        },
+        "extraSeconds": 14,
+        "steps": ["Целый прямоугольник: {w} × {h} = {w * h}", "Вырезано {a} × {b} = {a * b}", "{w * h} − {a * b} = {w * h - a * b}"],
+        "mistakes": [
+          { "answer": "w * h", "note": "Вырезанный угол нужно отнять" },
+          { "answer": "w * h + a * b", "note": "Вырезанный угол прибавлен, а нужно отнять" }
+        ]
+      },
+      {
+        "id": "height",
+        "tier": 3,
+        "vars": { "w": [4, 12], "h": [3, 9] },
+        "where": ["w * h % 2 == 0"],
+        "prompt": "Высота = □",
+        "answer": "h",
+        "figure": {
+          "kind": "triangle",
+          "size": { "w": "w", "h": "h", "at": "0.36" },
+          "labels": { "w": "{w}", "h": "?", "s": "S = {w * h / 2}" }
+        },
+        "extraSeconds": 9,
+        "steps": ["Прямоугольник вокруг вдвое больше: {w * h / 2} × 2 = {w * h}", "{w * h} : {w} = {h}"],
+        "mistakes": [{"answer": "h", "over": "2", "note": "Площадь треугольника сначала нужно удвоить"}]
+      }
+    ]
+  },
+  {
+    "id": "pythagoras",
+    "internalName": "Теорема Пифагора",
+    "activity": "figures",
+    "kind": "method",
+    "requires": ["area", "roots"],
+    "selfPhrase": "Находишь стороны треугольника",
+    "untimed": true,
+    "forms": [
+      {
+        "id": "square",
+        "tier": 1,
+        "vars": { "a": [2, 9], "b": [2, 9] },
+        "where": ["a != b"],
+        "prompt": "c^2 = □",
+        "answer": "a * a + b * b",
+        "figure": { "kind": "right", "size": {"w": "a", "h": "b"}, "labels": {"w": "{a}", "h": "{b}", "d": "c"} },
+        "extraSeconds": 14,
+        "steps": ["c^2 = {a}^2 + {b}^2", "{a * a} + {b * b} = {a * a + b * b}"],
+        "mistakes": [
+          { "answer": "(a + b) * (a + b)", "note": "Сначала каждая сторона в квадрате, потом сумма" },
+          { "answer": "a + b", "note": "Стороны нужно возвести в квадрат" },
+          {
+            "answer": "2 * a + 2 * b",
+            "when": "2 * a + 2 * b != a * a + b * b",
+            "note": "Удвоить — не то же, что возвести в квадрат",
+            "weak": "powers"
+          }
+        ]
+      },
+      {
+        "id": "long",
+        "tier": 2,
+        "vars": { "a": [3, 12], "b": [3, 12], "c": [5, 15] },
+        "where": ["a * a + b * b == c * c"],
+        "prompt": "Сторона = □",
+        "answer": "c",
+        "figure": { "kind": "right", "size": {"w": "a", "h": "b"}, "labels": {"w": "{a}", "h": "{b}", "d": "?"} },
+        "extraSeconds": 20,
+        "steps": ["{a}^2 + {b}^2 = {a * a} + {b * b} = {c * c}", "√{c * c} = {c}"],
+        "mistakes": [
+          { "answer": "a + b", "note": "Прямой путь короче, чем две стороны вместе. Складывают квадраты" },
+          { "answer": "c * c", "note": "Осталось найти корень из {c * c}", "weak": "roots" }
+        ]
+      },
+      {
+        "id": "short",
+        "tier": 3,
+        "vars": { "a": [3, 12], "b": [3, 12], "c": [5, 15] },
+        "where": ["a * a + b * b == c * c"],
+        "prompt": "Сторона = □",
+        "answer": "b",
+        "figure": { "kind": "right", "size": {"w": "a", "h": "b"}, "labels": {"w": "{a}", "h": "?", "d": "{c}"} },
+        "extraSeconds": 22,
+        "steps": ["Из большого квадрата отними известный: {c}^2 − {a}^2 = {c * c} − {a * a} = {b * b}", "√{b * b} = {b}"],
+        "mistakes": [
+          { "answer": "c - a", "note": "Вычтены стороны, а нужно вычесть квадраты" },
+          { "answer": "b * b", "note": "Осталось найти корень из {b * b}", "weak": "roots" },
+          { "answer": "c * c + a * a", "note": "{c} — самая длинная сторона, её квадрат уже сумма двух других" }
+        ]
+      },
+      {
+        "id": "diagonal",
+        "tier": 3,
+        "vars": { "a": [3, 12], "b": [3, 12], "c": [5, 15] },
+        "where": ["a * a + b * b == c * c"],
+        "prompt": "Диагональ = □",
+        "answer": "c",
+        "figure": { "kind": "rect", "size": {"w": "a", "h": "b"}, "labels": {"w": "{a}", "h": "{b}", "d": "?"} },
+        "extraSeconds": 22,
+        "steps": ["Диагональ делит прямоугольник на два треугольника с прямым углом", "{a}^2 + {b}^2 = {c * c}, а √{c * c} = {c}"],
+        "mistakes": [
+          { "answer": "a + b", "note": "Диагональ короче, чем две стороны вместе. Складывают квадраты" },
+          { "answer": "c * c", "note": "Осталось найти корень из {c * c}", "weak": "roots" }
+        ]
+      }
+    ]
+  }
+]

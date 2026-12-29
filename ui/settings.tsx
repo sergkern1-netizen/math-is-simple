@@ -1,14 +1,15 @@
 import { useRef } from 'preact/hooks'
-import { Cross, Go, Restore, Save, Stopwatch } from './icons'
+import { Check, Cross, Go, Restore, Save, Stopwatch } from './icons'
 
 /** Лист настроек. Закрывается крестиком, касанием мимо или движением вниз. */
-export function Settings({ open, saved, onSave, onRestore, onMeasure, onClose }: {
+export function Settings({ open, saved, onSave, onRestore, onMeasure, onPlace, onClose }: {
   open: boolean
   /** Когда сохранена копия, словами. */
   saved: string
   onSave: () => void
   onRestore: () => void
   onMeasure: () => void
+  onPlace: () => void
   onClose: () => void
 }) {
   const sheet = useRef<HTMLElement>(null)
@@ -52,9 +53,10 @@ export function Settings({ open, saved, onSave, onRestore, onMeasure, onClose }:
         </div>
         <p class="foot">Прогресс хранится только на этом телефоне. Копия пригодится, если сменишь телефон или удалишь приложение.</p>
         <div class="group">
+          <button class="row" onClick={onPlace}><Check /><span>Проверить, что уже знаю</span><Go /></button>
           <button class="row" onClick={onMeasure}><Stopwatch /><span>Замерить скорость набора</span><Go /></button>
         </div>
-        <p class="foot">Полминуты. По ней считается твоя цель в примерах. Повтори, если сменился телефон или печатаешь другой рукой.</p>
+        <p class="foot">Проверка пропустит то, что ты помнишь. Замер стоит повторить, если сменился телефон или печатаешь другой рукой.</p>
       </section>
     </>
   )

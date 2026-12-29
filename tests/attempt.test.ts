@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { interrupt, newAttempt, press, retypeMatches, toEvent } from '../ui/attempt'
+import { interrupt, newAttempt, press, retypeMatches, settle, toEvent } from '../ui/attempt'
 import type { Task } from '../engine/types'
 
-const task: Task = { topic: 't', form: 'f', fact: 'f', activity: 'count', vars: { a: 7, b: 8 }, prompt: '7 × 8', expected: 56, steps: [] }
+const task: Task = { topic: 't', form: 'f', fact: 'f', activity: 'count', vars: { a: 7, b: 8 }, prompt: '7 × 8', expected: 56, answer: '56', steps: [] }
 const type = (keys: string, at = 1000, attempt = newAttempt(task, 0)) => [...keys].reduce((a, k, i) => press(a, k === '<' ? 'del' : k === '-' ? 'minus' : k, at + i * 200), attempt)
 
 describe('набор ответа', () => {
@@ -35,6 +35,12 @@ describe('время', () => {
   it('свернули приложение или ушли больше чем на минуту: время не считается', () => {
     expect(toEvent(interrupt(type('56')), 1700, 5)!.interrupted).toBe(true)
     expect(toEvent(type('56'), 61_000, 5)!.interrupted).toBe(true)
+  })
+
+  it('верное число в другой записи останавливает время: поправить её можно не спеша', () => {
+    const settled = settle(type('56'), 1500)
+    expect(settled.input).toBe('')
+    expect(toEvent(type('56', 9000, settle(settled, 8000)), 12_000, 5)).toMatchObject({ firstMs: 1000, totalMs: 1500, interrupted: false })
   })
 
   it('стирание не сбрасывает первое нажатие', () => {

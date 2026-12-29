@@ -1,4 +1,4 @@
-import type { Activity } from '../content/types'
+import type { Activity, Figure } from '../content/types'
 
 export type Vars = Record<string, number>
 
@@ -39,10 +39,42 @@ export interface MilestoneEvent {
   day: number
   topic: string
   reached: 'mastered' | 'lit'
+  /** Тему подтвердил стартовый тест, а не занятия: проверить её на деле в этот день. */
+  dueDay?: number
+}
+
+/** Ответ в стартовом тесте. На освоение тем сам по себе не влияет. */
+export interface ProbeEvent {
+  type: 'probe'
+  at: number
+  day: number
+  topic: string
+  form: string
+  vars: Vars
+  expected: number
+  /** null: «Не знаю». */
+  given: number | null
+  /** Уложился ли в разумное время. */
+  quick: boolean
+}
+
+/** Знакомство с темой пройдено. */
+export interface LessonEvent {
+  type: 'lesson'
+  at: number
+  day: number
+  topic: string
+}
+
+/** Стартовый тест закончен или пропущен. */
+export interface PlacementEvent {
+  type: 'placement'
+  at: number
+  day: number
 }
 
 export type Milestone = Pick<MilestoneEvent, 'topic' | 'reached'>
-export type LogEvent = AnswerEvent | BaselineEvent | MilestoneEvent
+export type LogEvent = AnswerEvent | BaselineEvent | MilestoneEvent | LessonEvent | ProbeEvent | PlacementEvent
 
 export interface Task {
   topic: string
@@ -52,7 +84,17 @@ export interface Task {
   vars: Vars
   prompt: string
   expected: number
+  /** Ответ так, как его пишут: «3/4», «0,35». */
+  answer: string
   steps: string[]
+  figure?: Drawing
+}
+
+/** Чертёж с подставленными числами. */
+export interface Drawing {
+  kind: Figure['kind']
+  size: Record<string, number>
+  labels: Record<string, string>
 }
 
 export interface Baseline {
@@ -74,6 +116,8 @@ export interface FactState {
   lapseDay: number
   /** День последней встречи. */
   lastDay: number
+  /** Последние ответы, не больше пяти. Верный ответ сразу после разбора сюда не попадает. */
+  last: boolean[]
 }
 
 interface Timed {
@@ -97,6 +141,8 @@ export interface TopicState {
   soft: number
   /** Сколько всего ответов дано по теме. */
   answered: number
+  /** Тему подтвердил стартовый тест: её задания ещё не встречались, но новыми не считаются. */
+  placed: boolean
   /** Новизна темы уже посчитана в дневную норму. */
   noveltyCounted: boolean
   facts: Record<string, FactState>
@@ -130,6 +176,8 @@ export interface Progress {
   recentGuesses: boolean[]
   /** Последние ответы по всем темам, не больше двадцати. */
   recent: { topic: string; fact: string; correct: boolean }[]
+  /** Темы, с которыми человек уже познакомился. */
+  met: string[]
   /** Темы, которые стоит подкрепить после ошибки. */
   weak: string[]
 }

@@ -30,7 +30,7 @@ svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 #home{background:var(--bg)}
 .sky{position:relative;flex:1;min-height:0;z-index:-1}
 .scene{position:absolute;left:50%;top:min(50%,calc(368px - var(--safe-top)));width:480px;height:720px;margin:-420px 0 0 -240px;transform-origin:240px 420px}
-@media (max-height:700px){.scene{transform:scale(.86)}}
+@media (max-height:780px){.scene{transform:scale(.86)}}
 .scene img,.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* окно шире телефона: картинка растворяется по бокам, а не обрывается */
 @media (min-width:441px){.scene img{-webkit-mask-image:linear-gradient(90deg,transparent 20px,#000 130px,#000 350px,transparent 460px);mask-image:linear-gradient(90deg,transparent 20px,#000 130px,#000 350px,transparent 460px)}}
@@ -40,6 +40,10 @@ svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .desk{flex:none;padding:0 var(--edge) calc(max(var(--safe-bottom),12px) + 2px)}
 .headline{font-weight:600;font-size:var(--fs-title2);line-height:var(--lh-title2);text-align:center;text-wrap:balance;padding:0 4px;margin-bottom:12px}
 .headline.alone{margin-bottom:24px}
+.seg{position:relative;display:flex;width:min(100%,calc(var(--n,2) * 118px));height:var(--tap);margin:14px auto 0;border-radius:var(--r-pill)}
+.seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n,2));border-radius:var(--r-pill);background:rgba(255,226,218,.17);transform:translateX(calc(100% * var(--at,0)));transition:transform var(--t-push) var(--ease)}
+.seg button{position:relative;flex:1;text-align:center;font-size:var(--fs-note);font-weight:500;color:var(--text-2);transition:color var(--t-fade)}
+.seg button[aria-checked=true]{color:var(--text);font-weight:600}
 .fact{display:block;width:100%;min-height:var(--tap);padding:8px 12px;margin:-4px 0 12px;border-radius:var(--r-card);text-align:center;text-wrap:balance;font-size:var(--fs-note);line-height:var(--lh-note);color:var(--text-2);transition:background var(--t-press)}
 .fact:active{background:var(--card);transition:none}
 .fact b{font-weight:500;color:var(--text)}
@@ -72,13 +76,103 @@ svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .status{margin-top:16px;text-align:center;font-size:var(--fs-note);line-height:var(--lh-note);color:var(--text-2);font-variant-numeric:tabular-nums}
 .status b{font-weight:600;color:var(--light)}
 
+/* запись: дробь этажами, степень, корень, буква книжным курсивом */
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;position:relative;top:-.1em;margin:0 .14em;font-size:.76em;line-height:1.14;text-align:center;white-space:nowrap}
+.frac>span{padding:0 .16em}
+.frac>span+span{border-top:max(1.4px,.045em) solid}
+sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;vertical-align:baseline}
+.root{white-space:nowrap}
+.root>span{display:inline-block;line-height:1;padding:.07em .06em 0 .03em;border-top:max(1.4px,.05em) solid}
+.eq i,.tell i,.live i,.fix i,.lesson i,.headline i{font-family:var(--font-read);font-style:italic}
+.eq .frac{font-size:.54em;line-height:1.06}
+
+/* условие в несколько строк и чертёж: сам ответ набирается в последней строке */
+.tell{text-align:center;font-size:var(--fs-title3);line-height:var(--lh-title3);text-wrap:balance}
+.tell.math{font-size:var(--fs-number-l);line-height:1.3;white-space:pre;font-variant-numeric:tabular-nums lining-nums}
+.eq.s{font-size:var(--fs-number-l);line-height:1.4}
+.exam.drawn{top:max(4px,calc(50% - 176px))}
+.figure{display:block;width:100%;height:clamp(108px,20vh,168px);margin-bottom:4px;font-family:var(--font);font-size:17px}
+.drawn:has(.fix) .figure{height:86px;font-size:21px}
+.figure .shape{fill:rgba(222,84,104,.14);stroke:var(--text);stroke-width:1.8}
+.figure .thin,.figure .dash{stroke:var(--text-2);stroke-width:1.4}
+.figure .dash{stroke-dasharray:4 5}
+.figure text{fill:var(--text);stroke:none;font-variant-numeric:lining-nums}
+.figure .ask{fill:var(--light);font-weight:600}
+
+/* знакомство с темой: вопрос, живая картинка, увиденное, правило */
+.lesson{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px var(--side) calc(max(var(--safe-bottom),14px) + 2px)}
+.lesson h1{font-size:var(--fs-title2);line-height:var(--lh-title2);font-weight:600;text-align:center;text-wrap:balance;min-height:calc(var(--lh-title2) * var(--fs-title2) * 2)}
+.model{flex:0 1 auto;display:block;width:100%;min-height:170px;margin:10px 0 2px;overflow:visible;touch-action:none;-webkit-user-select:none;user-select:none;font-family:var(--font);font-size:16px}
+.model text{fill:var(--text-2);stroke:none;font-variant-numeric:tabular-nums lining-nums}
+.model .hot{fill:var(--light);font-weight:600;font-size:19px}
+.model .tag{fill:var(--text);font-weight:600}
+.model .tag.hot{fill:var(--light)}
+.model .axis{stroke:var(--text-2);stroke-width:1.6}
+.model .tick{stroke:var(--text-2);stroke-width:1.2;opacity:.55}
+.model .tick.big{stroke-width:2;opacity:1}
+.model .lines{stroke:var(--void);stroke-width:1.6}
+.model .empty{fill:rgba(255,226,218,.09)}
+.model .share.a{fill:#8E2A40}
+.model .share.b{fill:#5E4650}
+.model .share.c{fill:#D98C7E}
+.model .hole{fill:none;stroke:var(--text-2);stroke-width:1.2;stroke-dasharray:3 4}
+.model .cell{stroke:var(--void);stroke-width:1.6}
+.model .hole.cell{stroke:var(--text-2)}
+.model .cut{stroke:var(--light);stroke-width:2.2}
+.model .fits{stroke:var(--light);stroke-width:3.2}
+.model .jump{stroke:var(--rose);stroke-width:2.6}
+.model .jump.two{stroke:var(--light)}
+.model .start{fill:var(--light)}
+.model .weight{fill:#D98C7E}
+.model .curve{stroke:var(--rose);stroke-width:3}
+.model .tri{fill:var(--void);stroke:var(--text);stroke-width:2}
+.model pattern circle{fill:var(--light)}
+.model .track{stroke:var(--line);stroke-width:5}
+.model .track.on{stroke:var(--rose)}
+.grip{cursor:grab;outline:none}
+.grip .reach{fill:transparent}
+.grip .halo{fill:rgba(255,210,180,.22)}
+.grip .knob{fill:var(--light)}
+.grip:active .halo{fill:rgba(255,210,180,.4)}
+.grip:focus-visible .halo{stroke:var(--light);stroke-width:2}
+.live{min-height:34px;text-align:center;font-size:var(--fs-title3);line-height:34px;font-weight:600;color:var(--light);font-variant-numeric:tabular-nums lining-nums;white-space:pre-wrap}
+.told{flex:1;min-height:0;margin-top:8px;text-align:center;color:var(--text-body)}
+.told p{text-wrap:balance}
+.told .seen,.told .rule{animation:rise 280ms var(--ease) both}
+.told .rule{margin-top:10px;color:var(--text);font-weight:600}
+.foot-button{flex:none;margin-top:10px}
+.button.bare{background:none;color:var(--text-2);font-weight:400}
+.button.bare:active{background:var(--card)}
+.recall{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);margin:-12px -8px;padding:0 8px;font-size:var(--fs-note);color:var(--light)}
+.recall .go{width:6px;height:11px;stroke:var(--light)}
+
 /* разбор ошибки: под лучом, сам пример остаётся на месте */
 .fix{margin-top:18px;animation:rise 280ms var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 .fix .why{font-weight:600;text-wrap:pretty}
 .fix ol{margin-top:8px}
 .fix li{list-style:none;color:var(--text-body);margin-top:6px;text-wrap:pretty;font-variant-numeric:lining-nums}
-.fix .cue{font-size:var(--fs-note);line-height:var(--lh-note);color:var(--text-2);margin-top:12px}
+.fix .cue{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:var(--fs-note);line-height:var(--lh-note);color:var(--text-2);margin-top:12px}
+
+/* стартовый тест */
+.invite{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 var(--side) calc(max(var(--safe-bottom),14px) + 2px);text-align:center}
+.invite>div{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}
+.invite h1{font-size:calc(var(--fs-title2) * 1.15);line-height:1.25;font-weight:600;text-wrap:balance;margin-bottom:14px}
+.invite p{color:var(--text-body);text-wrap:balance;margin-top:10px}
+.invite .bare{margin-top:6px}
+.pass{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);height:var(--tap);padding:0 26px;border-radius:var(--r-pill);background:var(--card);font-size:var(--fs-note);color:var(--text)}
+.pass:active{background:var(--card-press)}
+
+/* маленький iPhone: разбор многошаговой задачи помещается целиком */
+@media (max-height:780px){
+  .tell.math{line-height:1.2}
+  .eq.s{line-height:1.28}
+  .beam{margin-top:10px}
+  .fix{margin-top:12px}
+  .fix ol{margin-top:6px}
+  .fix li{margin-top:4px}
+  .fix .cue{margin-top:9px}
+}
 
 .exam.me{top:max(6px,calc(50% - 170px));text-align:center}
 .me p{font-weight:600;font-size:calc(var(--fs-title3) * 1.1);line-height:var(--lh-title2);text-wrap:balance}
@@ -88,6 +182,7 @@ svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .ready{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:var(--fs-title2)}
 
 .pad{flex:none;display:grid;grid-template:"k1 k2 k3 del" "k4 k5 k6 neg" "k7 k8 k9 ok" "k0 k0 k0 ok" / 1fr 1fr 1fr 1fr;grid-auto-rows:var(--key-h);gap:var(--key-gap);padding:0 var(--edge) calc(max(var(--safe-bottom),14px) + 2px)}
+.pad.wide{grid-template-areas:"k1 k2 k3 del" "k4 k5 k6 neg" "k7 k8 k9 ok" "com k0 bar ok"}
 .key{position:relative;height:var(--key-h);display:grid;place-items:center;font-size:var(--fs-key);line-height:1;border-radius:var(--r-pill);background:var(--key);touch-action:none;transition:background var(--t-press)}
 .key::after{content:"";position:absolute;inset:calc(var(--key-gap) / -2)}          /* зазоры тоже нажимаются */
 .key.down,.key:active{background:var(--key-press);transition:none}
@@ -127,7 +222,7 @@ svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:0s!important;transition-delay:0s!important}
-  .caret,.newlight,.fix{animation:none}
+  .caret,.newlight,.fix,.told .seen,.told .rule{animation:none}
 }
 /* слой экранов и слой листа: пока открыт один, другой не нажимается */
 .layer{position:absolute;inset:0;z-index:0}

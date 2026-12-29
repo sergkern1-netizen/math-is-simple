@@ -6,7 +6,10 @@ import { createSaver } from '../storage/saver'
 import { createMeasure, needsMeasure } from '../ui/measure'
 import { createSession } from '../ui/session'
 
-function setup(events: LogEvent[] = [], save: (e: LogEvent) => Promise<void> = async () => {}) {
+/** Все знакомства уже пройдены, сразу идут примеры. */
+const met = topics.map((topic): LogEvent => ({ type: 'lesson', at: 0, day: 100, topic: topic.id }))
+
+function setup(events: LogEvent[] = [...met], save: (e: LogEvent) => Promise<void> = async () => {}) {
   let now = 1000
   const saved: LogEvent[] = []
   const saver = createSaver(async (e) => { await save(e); saved.push(e) })
@@ -65,7 +68,7 @@ describe('решение примеров', () => {
   })
 
   it('не удалось записать: занятие продолжается, но человек об этом узнаёт', async () => {
-    const { session, saver, type } = setup([], async () => { throw new Error('нет места') })
+    const { session, saver, type } = setup([...met], async () => { throw new Error('нет места') })
     type(session.view().task.expected); session.ok()
     await vi.waitFor(() => expect(saver.failed()).toBe(true))
     session.next()
@@ -76,7 +79,7 @@ describe('решение примеров', () => {
 describe('запись на диск', () => {
   it('неудавшаяся запись не теряется, а досылается следующей по порядку', async () => {
     let broken = true
-    const { session, saver, saved, type } = setup([], async () => { if (broken) throw new Error('нет места') })
+    const { session, saver, saved, type } = setup([...met], async () => { if (broken) throw new Error('нет места') })
     type(session.view().task.expected); session.ok()
     await vi.waitFor(() => expect(saver.failed()).toBe(true))
     broken = false
@@ -88,7 +91,7 @@ describe('запись на диск', () => {
 
   it('из занятия вышли, а запись не удалась: она уходит при следующем открытии', async () => {
     let broken = true
-    const { session, saver, saved, type } = setup([], async () => { if (broken) throw new Error('нет места') })
+    const { session, saver, saved, type } = setup([...met], async () => { if (broken) throw new Error('нет места') })
     type(session.view().task.expected); session.ok()
     await vi.waitFor(() => expect(saver.failed()).toBe(true))
     broken = false

@@ -1,0 +1,622 @@
+[
+  {
+    "id": "like-terms",
+    "internalName": "Подобные слагаемые",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["negatives"],
+    "selfPhrase": "Упрощаешь выражения",
+    "forms": [
+      {
+        "id": "value",
+        "tier": 1,
+        "vars": { "a": [2, 9], "b": [1, 20], "c": [2, 9] },
+        "prompt": "x = {c}\n{a}x + {b} = □",
+        "answer": "a * c + b",
+        "extraSeconds": 5,
+        "steps": ["{a}x — это {a} × {c} = {a * c}", "{a * c} + {b} = {a * c + b}"],
+        "mistakes": [
+          { "answer": "10 * a + c + b", "note": "{a}x — это {a} × {c}, а не число {10 * a + c}" },
+          { "answer": "a + c + b", "when": "a * c != a + c", "note": "{a}x — это умножение, а не сложение" }
+        ]
+      },
+      {
+        "id": "plus",
+        "tier": 1,
+        "vars": { "a": [2, 9], "b": [2, 9] },
+        "prompt": "{a}x + {b}x = □x",
+        "answer": "a + b",
+        "extraSeconds": 3,
+        "steps": ["x взяли {a} {a ~ раз|раза|раз} и ещё {b} {b ~ раз|раза|раз}", "{a} + {b} = {a + b}"],
+        "mistakes": [{"answer": "a * b", "when": "a * b != a + b", "note": "Числа перемножены, а нужно сложить"}]
+      },
+      {
+        "id": "plus-one",
+        "tier": 1,
+        "vars": { "a": [2, 12] },
+        "prompt": "{a}x + x = □x",
+        "answer": "a + 1",
+        "extraSeconds": 3,
+        "steps": ["x — это 1 раз по x", "{a} + 1 = {a + 1}"],
+        "mistakes": [{"answer": "a", "note": "Один x тоже нужно посчитать"}]
+      },
+      {
+        "id": "minus",
+        "tier": 2,
+        "vars": { "a": [2, 9], "b": [2, 12] },
+        "where": ["abs(a - b) > 1"],
+        "prompt": "{a}x − {b}x = □x",
+        "answer": "a - b",
+        "extraSeconds": 4,
+        "steps": ["Считай только числа перед x", "{a} − {b} = {a - b}"],
+        "mistakes": [
+          { "answer": "b - a", "note": "Знак перепутан", "weak": "negatives" },
+          { "answer": "a + b", "note": "Это сложение, а здесь минус" }
+        ]
+      },
+      {
+        "id": "with-number",
+        "tier": 3,
+        "vars": { "a": [2, 9], "b": [2, 9], "c": [2, 9] },
+        "prompt": "{a}x + {b} + {c}x = □x + {b}",
+        "answer": "a + c",
+        "extraSeconds": 5,
+        "steps": ["Число {b} без x, оно остаётся отдельно", "{a} + {c} = {a + c}"],
+        "mistakes": [{"answer": "a + b + c", "note": "К иксам прибавлено обычное число {b}"}]
+      }
+    ]
+  },
+  {
+    "id": "expand",
+    "internalName": "Раскрытие скобок",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["like-terms"],
+    "selfPhrase": "Раскрываешь скобки",
+    "untimed": true,
+    "forms": [
+      {
+        "id": "plus",
+        "tier": 1,
+        "vars": { "a": [2, 9], "b": [2, 9] },
+        "prompt": "{a}(x + {b}) = {a}x + □",
+        "answer": "a * b",
+        "extraSeconds": 7,
+        "steps": ["{a} умножает и x, и {b}", "{a} × {b} = {a * b}"],
+        "mistakes": [
+          { "answer": "b", "note": "{a} умножает не только x, но и {b}" },
+          { "answer": "a + b", "when": "a * b != a + b", "note": "Числа сложены, а нужно умножить" }
+        ]
+      },
+      {
+        "id": "minus-out",
+        "tier": 2,
+        "vars": { "a": [2, 9], "b": [2, 9] },
+        "prompt": "−{a}(x − {b}) = −{a}x + □",
+        "answer": "a * b",
+        "extraSeconds": 9,
+        "steps": ["−{a} умножает и x, и −{b}", "−{a} × (−{b}) = {a * b}"],
+        "mistakes": [
+          { "answer": "-a * b", "note": "Минус на минус даёт плюс", "weak": "negatives" },
+          { "answer": "b", "note": "Число перед скобкой умножает не только x, но и второе слагаемое" },
+          { "answer": "-b", "note": "Число перед скобкой умножает не только x, но и второе слагаемое" }
+        ]
+      },
+      {
+        "id": "subtract",
+        "tier": 2,
+        "vars": { "a": [10, 30], "b": [2, 9] },
+        "prompt": "{a} − (x − {b}) = □ − x",
+        "answer": "a + b",
+        "extraSeconds": 9,
+        "steps": ["Минус перед скобкой меняет оба знака: {a} − x + {b}", "{a} + {b} = {a + b}"],
+        "mistakes": [{"answer": "a - b", "note": "Минус перед скобкой меняет знак и у {b}"}]
+      },
+      {
+        "id": "collect",
+        "tier": 3,
+        "vars": { "a": [2, 9], "b": [2, 9], "c": [2, 9] },
+        "prompt": "{a}(x + {b}) + {c}x = □x + {a * b}",
+        "answer": "a + c",
+        "extraSeconds": 12,
+        "steps": ["Раскрой скобку: {a}x + {a * b} + {c}x", "Сложи иксы: {a} + {c} = {a + c}"],
+        "mistakes": [
+          {
+            "answer": "a * c",
+            "when": "a * c != a + c",
+            "note": "Числа перед x перемножены, а нужно сложить",
+            "weak": "like-terms"
+          },
+          { "answer": "1 + c", "when": "a + c != 1 + c", "note": "{a} умножает и x в скобке" }
+        ]
+      },
+      {
+        "id": "two-brackets",
+        "tier": 3,
+        "vars": { "a": [2, 9], "b": [2, 9] },
+        "where": ["a != b"],
+        "prompt": "(x + {a})(x + {b}) = x^2 + □x + {a * b}",
+        "answer": "a + b",
+        "extraSeconds": 14,
+        "steps": ["Каждое на каждое: x^2 + {b}x + {a}x + {a * b}", "Сложи иксы: {b} + {a} = {a + b}"],
+        "mistakes": [{"answer": "a * b", "note": "Это последнее число. А перед x сумма {a} и {b}"}]
+      }
+    ]
+  },
+  {
+    "id": "linear",
+    "internalName": "Линейное уравнение",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["expand", "division", "frac"],
+    "selfPhrase": "Решаешь уравнения",
+    "untimed": true,
+    "forms": [
+      {
+        "id": "add",
+        "tier": 1,
+        "vars": { "a": [2, 30], "b": [2, 40] },
+        "where": ["a != b"],
+        "prompt": "x + {a} = {b}\nx = □",
+        "answer": "b - a",
+        "extraSeconds": 8,
+        "steps": ["Отними {a} от обеих сторон", "x = {b} − {a} = {b - a}"],
+        "mistakes": [
+          { "answer": "a + b", "note": "{a} прибавлено справа, а нужно отнять" },
+          { "answer": "a - b", "note": "Вычтено наоборот", "weak": "negatives" }
+        ]
+      },
+      {
+        "id": "mul",
+        "tier": 1,
+        "vars": { "a": [2, 9], "r": [-9, 9] },
+        "where": ["r != 0", "r != 1"],
+        "prompt": "{a}x = {a * r}\nx = □",
+        "answer": "r",
+        "extraSeconds": 8,
+        "steps": ["Раздели обе стороны на {a}", "x = {a * r} : {a} = {r}"],
+        "mistakes": [
+          {
+            "answer": "a * r - a",
+            "when": "a * r - a != r",
+            "note": "{a} вычтено, а при x стоит умножение, поэтому нужно разделить"
+          },
+          { "answer": "-r", "note": "Перепутан знак", "weak": "negatives" }
+        ]
+      },
+      {
+        "id": "fraction",
+        "tier": 2,
+        "vars": { "a": [2, 9], "b": [1, 20] },
+        "where": ["gcd(a, b) == 1"],
+        "prompt": "{a}x = {b}\nx = □",
+        "answer": "b",
+        "over": "a",
+        "extraSeconds": 10,
+        "steps": ["Раздели обе стороны на {a}", "x = {b} : {a}, это {b // a}"],
+        "mistakes": [
+          { "answer": "a", "over": "b", "note": "Дробь перевёрнута. Делят на число, которое стоит при x" },
+          { "answer": "b - a", "note": "{a} вычтено, а нужно разделить" }
+        ]
+      },
+      {
+        "id": "two-steps",
+        "tier": 2,
+        "vars": { "a": [2, 9], "b": [-20, 20], "r": [-9, 9] },
+        "where": ["b != 0", "r != 0", "r != 1"],
+        "prompt": "{a}x {+b} = {a * r + b}\nx = □",
+        "answer": "r",
+        "extraSeconds": 18,
+        "steps": ["Допиши {+(-b)} с обеих сторон: {a}x = {a * r + b} {+(-b)} = {a * r}", "Раздели на {a}: x = {a * r} : {a} = {r}"],
+        "mistakes": [
+          { "answer": "a * r", "note": "Осталось разделить на {a}" },
+          { "answer": "a * r + 2 * b", "over": "a", "note": "Чтобы убрать {b}, нужно обратное действие" },
+          { "answer": "-r", "note": "Перепутан знак", "weak": "negatives" }
+        ]
+      },
+      {
+        "id": "both-sides",
+        "tier": 3,
+        "vars": { "a": [4, 9], "c": [2, 7], "b": [-20, 20], "r": [-9, 9] },
+        "where": ["a - c >= 2", "b != 0", "r != 0", "r != 1", "(a - c) * r + b != 0"],
+        "prompt": "{a}x {+b} = {c}x {+(a - c) * r + b}\nx = □",
+        "answer": "r",
+        "extraSeconds": 28,
+        "steps": [
+          "Отними {c}x от обеих сторон: {a - c}x {+b} = {(a - c) * r + b}",
+          "Допиши {+(-b)}: {a - c}x = {(a - c) * r + b} {+(-b)} = {(a - c) * r}",
+          "x = {(a - c) * r} : {a - c} = {r}"
+        ],
+        "mistakes": [
+          { "answer": "(a - c) * r", "note": "Осталось разделить на {a - c}" },
+          { "answer": "(a - c) * r", "over": "a + c", "note": "Иксы сложены, а {c}x нужно было отнять" },
+          { "answer": "-r", "note": "Перепутан знак", "weak": "negatives" }
+        ]
+      },
+      {
+        "id": "brackets",
+        "tier": 3,
+        "vars": { "a": [2, 9], "b": [-9, 9], "r": [-9, 9] },
+        "where": ["b != 0", "r != 0", "r + b != 0"],
+        "prompt": "{a}(x {+b}) = {a * (r + b)}\nx = □",
+        "answer": "r",
+        "extraSeconds": 20,
+        "steps": ["Раздели обе стороны на {a}: x {+b} = {r + b}", "Допиши {+(-b)} с обеих сторон: x = {r + b} {+(-b)} = {r}"],
+        "mistakes": [
+          { "answer": "a * (r + b) - b", "over": "a", "note": "{a} умножает и второе слагаемое в скобке", "weak": "expand" },
+          { "answer": "r + b", "note": "Осталось убрать {b}" },
+          { "answer": "r + 2 * b", "note": "Чтобы убрать {b}, нужно обратное действие" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proportion",
+    "internalName": "Пропорция",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["linear"],
+    "selfPhrase": "Решаешь пропорции",
+    "untimed": true,
+    "forms": [
+      {
+        "id": "top",
+        "tier": 1,
+        "vars": { "p": [1, 9], "q": [2, 9], "k": [2, 9] },
+        "where": ["p != q", "gcd(p, q) == 1"],
+        "prompt": "x/{q * k} = {p}/{q}\nx = □",
+        "answer": "p * k",
+        "extraSeconds": 14,
+        "steps": ["Низ умножили на {k}: {q} × {k} = {q * k}", "Верх умножаем на то же число: x = {p} × {k} = {p * k}"],
+        "mistakes": [
+          { "answer": "p + q * k - q", "note": "К верху прибавлено столько же, сколько к низу. А нужно умножить" },
+          { "answer": "p", "note": "Низ стал больше, значит и верх должен вырасти" }
+        ]
+      },
+      {
+        "id": "bottom",
+        "tier": 2,
+        "vars": { "p": [2, 9], "q": [2, 9], "k": [2, 9] },
+        "where": ["p != q", "gcd(p, q) == 1"],
+        "prompt": "{p}/{q} = {p * k}/x\nx = □",
+        "answer": "q * k",
+        "extraSeconds": 16,
+        "steps": ["Верх умножили на {k}: {p} × {k} = {p * k}", "Низ умножаем на то же число: x = {q} × {k} = {q * k}"],
+        "mistakes": [
+          { "answer": "q + p * k - p", "note": "К низу прибавлено столько же, сколько к верху. А нужно умножить" },
+          { "answer": "q", "note": "Верх стал больше, значит и низ должен вырасти" }
+        ]
+      },
+      {
+        "id": "price",
+        "tier": 1,
+        "vars": { "a": [2, 9], "b": [2, 9], "c": [3, 12] },
+        "where": ["a != b"],
+        "prompt": "{a} кг стоят {10 * a * c} ₽\n{b} кг стоят □ ₽",
+        "answer": "10 * b * c",
+        "extraSeconds": 16,
+        "steps": ["1 кг стоит {10 * a * c} : {a} = {10 * c}", "{b} кг стоят {b} × {10 * c} = {10 * b * c}"],
+        "mistakes": [
+          { "answer": "10 * c", "note": "Это цена одного килограмма" },
+          { "answer": "10 * a * c + b - a", "note": "Килограммы прибавлены к рублям" },
+          { "answer": "10 * a * c * b", "note": "Сначала нужна цена одного килограмма" }
+        ]
+      },
+      {
+        "id": "map",
+        "tier": 2,
+        "vars": { "a": [2, 9], "b": [2, 15], "c": [2, 9] },
+        "where": ["a != b", "c != a"],
+        "prompt": "За {a} ч проехали {10 * a * c} км\nС той же скоростью за {b} ч: □ км",
+        "answer": "10 * b * c",
+        "extraSeconds": 18,
+        "steps": ["За 1 ч проезжают {10 * a * c} : {a} = {10 * c}", "За {b} ч: {b} × {10 * c} = {10 * b * c}"],
+        "mistakes": [
+          { "answer": "10 * c", "note": "Это путь за один час" },
+          { "answer": "10 * a * c + b - a", "note": "Часы прибавлены к километрам" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "formulas",
+    "internalName": "Формулы сокращённого умножения",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["expand", "powers"],
+    "selfPhrase": "Возводишь скобки в квадрат",
+    "untimed": true,
+    "forms": [
+      {
+        "id": "sum",
+        "tier": 1,
+        "vars": { "a": [3, 12] },
+        "prompt": "(x + {a})^2 = x^2 + □x + {a * a}",
+        "answer": "2 * a",
+        "extraSeconds": 12,
+        "steps": ["Кусков x × {a} всегда два", "2 × {a} = {2 * a}"],
+        "mistakes": [
+          { "answer": "a", "note": "Таких кусков два, а посчитан один" },
+          { "answer": "a * a", "note": "Это последнее число, а нужно число перед x" }
+        ]
+      },
+      {
+        "id": "difference",
+        "tier": 1,
+        "vars": { "a": [3, 12] },
+        "prompt": "(x − {a})^2 = x^2 − {2 * a}x + □",
+        "answer": "a * a",
+        "extraSeconds": 12,
+        "steps": ["В конце стоит квадрат числа из скобки", "−{a} × (−{a}) = {a * a}"],
+        "mistakes": [
+          { "answer": "-a * a", "note": "Минус на минус даёт плюс", "weak": "negatives" },
+          { "answer": "2 * a", "note": "Это {a} × 2, а нужно {a} × {a}", "weak": "powers" }
+        ]
+      },
+      {
+        "id": "product",
+        "tier": 2,
+        "vars": { "a": [3, 15] },
+        "prompt": "(x + {a})(x − {a}) = x^2 − □",
+        "answer": "a * a",
+        "extraSeconds": 12,
+        "steps": ["{a}x и −{a}x вместе дают ноль", "Остаётся {a} × {a} = {a * a}"],
+        "mistakes": [
+          { "answer": "a", "note": "Нужен квадрат этого числа" },
+          { "answer": "2 * a", "note": "Это {a} × 2, а нужно {a} × {a}", "weak": "powers" }
+        ]
+      },
+      {
+        "id": "number-square",
+        "tier": 3,
+        "vars": { "t": [2, 9], "a": [1, 3] },
+        "prompt": "{10 * t + a}^2",
+        "answer": "(10 * t + a) * (10 * t + a)",
+        "extraSeconds": 22,
+        "steps": [
+          "({10 * t} + {a})^2 = {100 * t * t} + 2 × {10 * t} × {a} + {a * a}",
+          "{100 * t * t} + {20 * t * a} + {a * a} = {(10 * t + a) * (10 * t + a)}"
+        ],
+        "mistakes": [
+          { "answer": "100 * t * t + a * a", "note": "Забыты два куска {10 * t} × {a}" },
+          { "answer": "100 * t * t + 10 * t * a + a * a", "note": "Кусков {10 * t} × {a} два, а посчитан один" }
+        ]
+      },
+      {
+        "id": "number-product",
+        "tier": 3,
+        "vars": { "t": [2, 9], "a": [1, 3] },
+        "prompt": "{10 * t + a} × {10 * t - a}",
+        "answer": "100 * t * t - a * a",
+        "extraSeconds": 22,
+        "steps": ["({10 * t} + {a})({10 * t} − {a}) = {10 * t}^2 − {a}^2", "{100 * t * t} − {a * a} = {100 * t * t - a * a}"],
+        "mistakes": [
+          { "answer": "100 * t * t + a * a", "note": "Квадрат {a} нужно отнять" },
+          { "answer": "100 * t * t", "note": "Осталось отнять {a * a}" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "factor",
+    "internalName": "Разложение на множители",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["formulas", "linear"],
+    "selfPhrase": "Раскладываешь на множители",
+    "untimed": true,
+    "forms": [
+      {
+        "id": "common",
+        "tier": 1,
+        "vars": { "a": [2, 9], "b": [1, 9], "c": [1, 12] },
+        "where": ["gcd(b, c) == 1"],
+        "prompt": "{a * b}x + {a * c} = {a}({b}x + □)",
+        "answer": "c",
+        "extraSeconds": 12,
+        "steps": ["Каждое слагаемое делится на {a}", "{a * c} : {a} = {c}"],
+        "mistakes": [
+          { "answer": "a * c", "note": "{a * c} тоже нужно разделить на {a}" },
+          { "answer": "a * c - a", "when": "a * c - a != c", "note": "{a} вычтено, а нужно разделить" }
+        ]
+      },
+      {
+        "id": "squares",
+        "tier": 1,
+        "vars": { "a": [3, 15] },
+        "prompt": "x^2 − {a * a} = (x − {a})(x + □)",
+        "answer": "a",
+        "extraSeconds": 12,
+        "steps": ["{a * a} — это {a}^2", "x^2 − {a}^2 = (x − {a})(x + {a})"],
+        "mistakes": [
+          { "answer": "a * a", "note": "Нужно число, квадрат которого {a * a}", "weak": "formulas" },
+          { "answer": "2 * a", "note": "Нужно само число, а не удвоенное" }
+        ]
+      },
+      {
+        "id": "plus",
+        "tier": 2,
+        "vars": { "a": [1, 9], "b": [1, 9] },
+        "where": ["a != b"],
+        "prompt": "x^2 + {a + b}x + {a * b}\n= (x + {a})(x + □)",
+        "answer": "b",
+        "extraSeconds": 18,
+        "steps": [
+          "Нужны два числа: вместе {a + b}, а если перемножить, {a * b}",
+          "{a * b} : {a} = {b}, и сумма сходится: {a} + {b} = {a + b}"
+        ],
+        "mistakes": [
+          { "answer": "a * b", "when": "a > 1", "note": "Это произведение обоих чисел" },
+          { "answer": "a + b", "note": "Это сумма обоих чисел" },
+          { "answer": "a * b - a", "when": "a * b - a != b", "note": "{a} вычтено, а нужно разделить: числа перемножались" }
+        ]
+      },
+      {
+        "id": "minus",
+        "tier": 2,
+        "vars": { "a": [1, 9], "b": [1, 9] },
+        "where": ["a != b"],
+        "prompt": "x^2 − {a + b}x + {a * b}\n= (x − {a})(x − □)",
+        "answer": "b",
+        "extraSeconds": 20,
+        "steps": ["Перед x минус, в конце плюс: минус в обеих скобках", "Сумма {a + b}, а если перемножить, {a * b}: это {a} и {b}"],
+        "mistakes": [
+          { "answer": "-b", "note": "Минус перед числом уже стоит" },
+          { "answer": "a * b", "when": "a > 1", "note": "Это произведение обоих чисел" },
+          { "answer": "a * b - a", "when": "a * b - a != b", "note": "{a} вычтено, а нужно разделить: числа перемножались" }
+        ]
+      },
+      {
+        "id": "solve",
+        "tier": 3,
+        "vars": { "a": [1, 8], "b": [2, 9] },
+        "where": ["a < b"],
+        "prompt": "x^2 − {a + b}x + {a * b} = 0\nМеньший x = □",
+        "answer": "a",
+        "extraSeconds": 28,
+        "steps": ["Сумма {a + b}, а если перемножить, {a * b}: это {a} и {b}", "(x − {a})(x − {b}) = 0, поэтому x = {a} или x = {b}"],
+        "mistakes": [
+          { "answer": "b", "note": "Это больший, а нужен меньший" },
+          { "answer": "-a", "note": "x − {a} равно нулю, когда x = {a}, без минуса" },
+          { "answer": "-b", "note": "x − {b} равно нулю, когда x = {b}, без минуса" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "square",
+    "internalName": "Выделение полного квадрата",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["formulas", "roots", "linear"],
+    "selfPhrase": "Собираешь квадраты",
+    "untimed": true,
+    "forms": [
+      {
+        "id": "add",
+        "tier": 1,
+        "vars": { "a": [2, 12] },
+        "prompt": "x^2 + {2 * a}x + □ = (x + {a})^2",
+        "answer": "a * a",
+        "extraSeconds": 14,
+        "steps": ["Половина от {2 * a} — это {a}", "{a}^2 = {a * a}"],
+        "mistakes": [
+          { "answer": "4 * a * a", "note": "В квадрат возведено всё {2 * a}, а нужна половина" },
+          { "answer": "2 * a", "when": "a != 2", "note": "Нужен квадрат половины" },
+          { "answer": "a", "note": "Осталось возвести {a} в квадрат" }
+        ]
+      },
+      {
+        "id": "rest",
+        "tier": 2,
+        "vars": { "a": [2, 9], "c": [5, 99] },
+        "where": ["c > a * a", "c < a * a + 20"],
+        "prompt": "x^2 + {2 * a}x + {c}\n= (x + {a})^2 + □",
+        "answer": "c - a * a",
+        "extraSeconds": 20,
+        "steps": ["(x + {a})^2 уже забирает {a}^2 = {a * a}", "{c} − {a * a} = {c - a * a}"],
+        "mistakes": [
+          { "answer": "c", "note": "Квадрат уже забрал из {c} свои {a * a}" },
+          { "answer": "c + a * a", "note": "{a * a} нужно отнять, а не прибавить" },
+          { "answer": "c - 2 * a", "when": "a != 2", "note": "Квадрат забрал {a * a}, а не {2 * a}" }
+        ]
+      },
+      {
+        "id": "solve",
+        "tier": 3,
+        "vars": { "a": [1, 9], "b": [2, 12] },
+        "where": ["a != b"],
+        "prompt": "(x + {a})^2 = {b * b}\nБольший x = □",
+        "answer": "b - a",
+        "extraSeconds": 24,
+        "steps": ["{b * b} — это квадрат и {b}, и −{b}", "x + {a} = {b} или x + {a} = −{b}", "Больший x = {b} − {a} = {b - a}"],
+        "mistakes": [
+          { "answer": "b", "note": "Осталось отнять {a}" },
+          { "answer": "b + a", "note": "{a} нужно отнять, а не прибавить", "weak": "linear" },
+          { "answer": "-a - b", "note": "Это меньший, а нужен больший" },
+          { "answer": "b * b - a", "note": "Сначала нужен корень из {b * b}", "weak": "roots" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "discriminant",
+    "internalName": "Дискриминант",
+    "activity": "count",
+    "kind": "method",
+    "requires": ["square", "power-rules"],
+    "selfPhrase": "Решаешь квадратные уравнения",
+    "untimed": true,
+    "forms": [
+      {
+        "id": "value",
+        "tier": 1,
+        "vars": { "p": [-9, 9], "q": [-10, 10] },
+        "where": ["p != 0", "q != 0", "abs(p) > 1"],
+        "prompt": "x^2 {+p}x {+q} = 0\nD = □",
+        "answer": "p * p - 4 * q",
+        "extraSeconds": 22,
+        "steps": ["Здесь a = 1, b = {p}, c = {q}", "D = {(p)}^2 − 4 × 1 × {(q)}", "{p * p} {+(-4 * q)} = {p * p - 4 * q}"],
+        "mistakes": [
+          { "answer": "p * p + 4 * q", "note": "Знак перед 4ac перепутан", "weak": "negatives" },
+          { "answer": "-p * p - 4 * q", "when": "p < 0", "note": "Квадрат всегда с плюсом", "weak": "power-rules" },
+          { "answer": "p * p - q", "note": "Забыта четвёрка: D = b^2 − 4ac" },
+          { "answer": "2 * p - 4 * q", "when": "p != 2", "note": "{(p)}^2 — это {(p)} на {(p)}, а не на 2", "weak": "powers" }
+        ]
+      },
+      {
+        "id": "value-a",
+        "tier": 2,
+        "vars": { "a": [2, 4], "p": [-9, 9], "q": [-6, 6] },
+        "where": ["p != 0", "q != 0", "abs(p) > 1"],
+        "prompt": "{a}x^2 {+p}x {+q} = 0\nD = □",
+        "answer": "p * p - 4 * a * q",
+        "extraSeconds": 26,
+        "steps": ["Здесь a = {a}, b = {p}, c = {q}", "D = {(p)}^2 − 4 × {a} × {(q)}", "{p * p} {+(-4 * a * q)} = {p * p - 4 * a * q}"],
+        "mistakes": [
+          { "answer": "p * p - 4 * q", "note": "Забыто число перед x^2, здесь это {a}" },
+          { "answer": "p * p + 4 * a * q", "note": "Знак перед 4ac перепутан", "weak": "negatives" },
+          { "answer": "-p * p - 4 * a * q", "when": "p < 0", "note": "Квадрат всегда с плюсом", "weak": "power-rules" }
+        ]
+      },
+      {
+        "id": "count",
+        "tier": 2,
+        "vars": { "p": [-8, 8], "q": [1, 16] },
+        "where": ["abs(p) > 1", "p * p - 4 * q <= 12", "p * p - 4 * q >= -12"],
+        "prompt": "x^2 {+p}x {+q} = 0\nСколько ответов: □",
+        "answer": "(p * p - 4 * q > 0) * 2 + (p * p - 4 * q == 0)",
+        "extraSeconds": 22,
+        "steps": [
+          "D = {p * p} − {4 * q} = {p * p - 4 * q}",
+          "Больше нуля — два ответа, ноль — один, меньше нуля — ни одного. Здесь {(p * p - 4 * q > 0) * 2 + (p * p - 4 * q == 0)}"
+        ],
+        "mistakes": [
+          { "answer": "1", "when": "p * p - 4 * q != 0", "note": "Один ответ бывает, только если D = 0" },
+          { "answer": "2", "when": "p * p - 4 * q <= 0", "note": "Два ответа бывают, только если D больше нуля" },
+          { "answer": "0", "when": "p * p - 4 * q >= 0", "note": "Ни одного ответа — это если D меньше нуля" }
+        ]
+      },
+      {
+        "id": "bigger",
+        "tier": 3,
+        "vars": { "r": [-9, 8], "s": [-8, 9] },
+        "where": ["r < s", "r + s != 0", "r * s != 0", "abs(r + s) > 1"],
+        "prompt": "x^2 {+(-r - s)}x {+r * s} = 0\nБольший x = □",
+        "answer": "s",
+        "extraSeconds": 38,
+        "steps": [
+          "D = {(r + s) * (r + s)} {+(-4 * r * s)} = {(s - r) * (s - r)}, корень из него {s - r}",
+          "x = ({r + s} ± {s - r})/2",
+          "С плюсом: ({r + s} + {s - r})/2 = {s}"
+        ],
+        "mistakes": [
+          { "answer": "r", "note": "Это меньший, а нужен больший" },
+          { "answer": "-r", "note": "В формуле перед b стоит минус, знак нужно сменить" },
+          { "answer": "-s", "note": "В формуле перед b стоит минус, знак нужно сменить" },
+          { "answer": "2 * s", "note": "Осталось разделить на 2" }
+        ]
+      }
+    ]
+  }
+]

@@ -8,15 +8,20 @@ const seeds = [1, 2, 3, 4, 5]
 const lives = (name: string, days: number) => seeds.map((seed) => live(learners[name]!, days, seed))
 
 describe('модельные ученики', () => {
-  it('кто уже умеет, проходит счёт за считаные дни', () => {
-    for (const life of lives('уже умеет', 14)) {
+  it('кто уже умеет, но пропустил тест, проходит счёт за считаные дни, а всё остальное за три с небольшим недели', () => {
+    for (const life of lives('уже умеет', 25)) {
       expect(Object.keys(life.mastered).sort()).toEqual([...all].sort())
-      expect(Math.max(...Object.values(life.mastered))).toBeLessThanOrEqual(7)
+      expect(Math.max(...['add-sub', 'mult-easy', 'mult-hard', 'division'].map((id) => life.mastered[id]!))).toBeLessThanOrEqual(7)
+      expect(Math.max(...Object.values(life.mastered))).toBeLessThanOrEqual(24)
     }
   })
 
-  it.each(['забыл, но быстро вспоминает', 'медленный', 'забывающий'])('%s: осваивает всё за три месяца', (name) => {
+  it.each(['забыл, но быстро вспоминает', 'медленный'])('%s: осваивает всё за три месяца', (name) => {
     for (const life of lives(name, 90)) expect(Object.keys(life.mastered).sort(), JSON.stringify(life.mastered)).toEqual([...all].sort())
+  })
+
+  it('забывающий: повторения занимают много места, но новое не останавливается', () => {
+    for (const life of lives('забывающий', 120)) expect(Object.keys(life.mastered).length, JSON.stringify(life.mastered)).toBeGreaterThanOrEqual(15)
   })
 
   it('пропал на месяц: возвращается без лавины повторений и доходит до конца', () => {
