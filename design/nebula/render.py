@@ -1,7 +1,10 @@
 """Рисует чёрную дыру и туманность для главного экрана.
 
 Запуск:  python render.py            (нужны numpy, scipy, Pillow)
-Выход:   cosmos.webp  туманность, чёрная дыра, кольцо и луч одной картинкой.
+Выход:   far.webp     туманность главного экрана, самый дальний слой.
+         hole.webp    чёрная дыра, кольцо и луч на прозрачном фоне, слой поближе.
+         cosmos.webp  то же одной картинкой: для значка и прототипа.
+         inside-0…3   такие же туманности без дыры, тихие: через них пролетают, решая примеры.
 Звёзды и огоньки сюда не входят: приложение один раз рисует их поверх на canvas,
 поэтому они резкие на любом экране, а огоньков может становиться больше.
 
@@ -13,6 +16,9 @@
 
 Телефон ничего из этого не считает, он показывает готовую картинку.
 """
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
@@ -165,6 +171,10 @@ def compose_hole():
     return np.clip(col, 0, 1), gaussian_filter(shadow, 0.35 * px)
 
 
+def picture(col):
+    return Image.fromarray(np.clip(col * 255, 0, 255).round().astype(np.uint8), "RGB")
+
+
 def compose():
     hole, shadow = compose_hole()
     W, H = int(NEB_W * SCALE), int(NEB_H * SCALE)
@@ -200,14 +210,78 @@ def compose():
     # дыра поверх туманности: свет складывается, тень закрывает
     t, l = int((NEB_CY - HOLE_H / 2) * SCALE), int((NEB_CX - HOLE_W / 2) * SCALE)
     part = np.s_[t:t + hole.shape[0], l:l + hole.shape[1]]
+    # те же два слоя порознь: в приложении они движутся с разной скоростью
+    m = np.clip((NEB_H - y / SCALE) / 60, 0, 1)[..., None]
+    far = picture(np.array(BG, np.float32) / 255 * (1 - m) + col * m)
+    cover = np.clip(np.maximum(hole.max(-1), shadow), 1e-4, 1)[..., None]
+    layer = Image.fromarray(np.clip(np.concatenate([hole / cover, cover], -1) * 255, 0, 255).round().astype(np.uint8), "RGBA")
     back = col[part] * (1 - shadow[..., None])
     col[part] = back + hole * (1 - back)
     # нижний край без следа переходит в цвет фона
-    m = np.clip((NEB_H - y / SCALE) / 60, 0, 1)[..., None]
     col = np.clip(np.array(BG, np.float32) / 255 * (1 - m) + col * m, 0, 1) * 255
     col += rng.normal(0, 0.6, (H, W, 1)) * np.clip(d * 12, 0, 1)[..., None]   # зерно против полос
+    return Image.fromarray(np.clip(col, 0, 255).round().astype(np.uint8), "RGB"), far, layer
+
+
+IN_W, IN_H, IN_SCALE = 460, 1000, 1.6     # во весь экран самого большого iPhone
+
+
+WINE = [(0, (0, 0, 0)), (0.25, (0.085, 0.006, 0.018)), (0.55, (0.235, 0.020, 0.048)), (1.0, (0.46, 0.055, 0.088))]
+PLUM = [(0, (0, 0, 0)), (0.25, (0.076, 0.006, 0.024)), (0.55, (0.212, 0.018, 0.060)), (1.0, (0.42, 0.050, 0.112))]
+EMBER = [(0, (0, 0, 0)), (0.25, (0.088, 0.007, 0.014)), (0.55, (0.244, 0.024, 0.038)), (1.0, (0.48, 0.070, 0.072))]
+DUSK = [(0, (0, 0, 0)), (0.25, (0.080, 0.006, 0.020)), (0.55, (0.222, 0.018, 0.050)), (1.0, (0.44, 0.050, 0.094))]
+
+
+def compose_inside(seed, tint, side):
+    """Внутри дыры. Там, где пример и текст, почти темно; под клавишами светлее, иначе стекла не видно."""
+    W, H = int(IN_W * IN_SCALE), int(IN_H * IN_SCALE)
+    N = (int(H * 1.4), int(W * 1.8))
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    ly, lx = y + (N[0] - H) / 2, x + (N[1] - W) / 2
+    wx, wy = fbm(N, 4.2, seed), fbm(N, 4.2, seed + 1)
+    amp = 70 * IN_SCALE
+
+    def sample(field, extra=1.0):
+        px = lx + amp * extra * map_coordinates(wx, [ly, lx], order=1, mode="wrap")
+        py = ly + amp * extra * map_coordinates(wy, [ly, lx], order=1, mode="wrap")
+        return map_coordinates(field, [py, px], order=1, mode="wrap")
+
+    c = sample(fbm(N, 3.7, seed + 2)) + 0.30 * sample(fbm(N, 3.0, seed + 3), 0.8)
+    cloud = 1 / (1 + np.exp(-(c - 0.05) * 2.2))
+    lanes = np.exp(-(np.abs(sample(fbm(N, 3.8, seed + 4), 1.2)) / 0.30) ** 1.3)
+    d = cloud * (1 - 0.80 * lanes)
+    u, v = x / W, y / H
+    low = np.exp(-(((u - side) / 0.75) ** 2 + ((v - 0.80) / 0.24) ** 2))      # свет под клавишами
+    top = 0.62 * np.exp(-(((u - 1 + side) / 0.55) ** 2 + ((v - 0.10) / 0.16) ** 2))    # отсвет сверху слева
+    d = d * (0.13 + 0.92 * low + top)
+    col = np.zeros((H, W, 3), np.float32) + np.array((7, 3, 4), np.float32) / 255
+    col += lerp_palette(d, tint)
+    col = np.clip(col, 0, 1) * 255 + rng.normal(0, 0.6, (H, W, 1)) * np.clip(d * 12, 0, 1)[..., None]
     return Image.fromarray(np.clip(col, 0, 255).round().astype(np.uint8), "RGB")
 
 
+INSIDE = [(51, WINE, 0.62), (151, PLUM, 0.30), (251, EMBER, 0.70), (351, DUSK, 0.42)]
+
+
+def save_main():
+    whole, far, layer = compose()
+    whole.save("cosmos.webp", quality=90, method=6)
+    far.save("far.webp", quality=86, method=6)
+    layer.save("hole.webp", quality=88, method=6, alpha_quality=90)
+
+
+def save_inside(i):
+    global rng
+    rng = np.random.default_rng(INSIDE[i][0])
+    compose_inside(*INSIDE[i]).save(f"inside-{i}.webp", quality=88, method=6)
+
+
 if __name__ == "__main__":
-    compose().save("cosmos.webp", quality=90, method=6)
+    # python render.py         все картинки, каждая в своём процессе
+    # python render.py inside  только туманности для полёта
+    with ProcessPoolExecutor(4) as pool:
+        jobs = [pool.submit(save_inside, i) for i in range(len(INSIDE))]
+        if "inside" not in sys.argv:
+            jobs.append(pool.submit(save_main))
+        for job in jobs:
+            job.result()

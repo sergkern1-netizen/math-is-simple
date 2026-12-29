@@ -23,7 +23,9 @@ import { createPlacing, type Placing } from './placing'
 import { Invite, PlacingView } from './placing-view'
 import { createSession, type Session } from './session'
 import { Alert, Settings, type Question } from './settings'
+import { Deep } from './deep'
 import { Solve } from './solve'
+import { StoryView } from './story'
 import { backupName, dateText } from './text'
 
 /** Коротких примеров в одном подходе: две-три минуты. */
@@ -190,14 +192,19 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
   const placing = work?.kind === 'place' ? work.placing?.view() ?? null : null
   const share = solving ? solving.done / SET_LENGTH : measuring?.share ?? placing?.share ?? 0
   const input = solving?.input ?? measuring?.input ?? placing?.input ?? ''
-  /** Знакомство и приглашение занимают экран целиком. */
-  const typing = work !== null && solving?.phase !== 'lesson' && !(work.kind === 'place' && !placing)
+  /** Каждое сделанное дело это точка пути. После ошибки камера ждёт у прежней точки, пока не набран верный ответ. */
+  const point = events.reduce((sum, e) => sum + Number(e.type === 'answer' || e.type === 'lesson' || e.type === 'told'), 0)
+    - Number(solving?.phase === 'wrong' || (solving?.phase === 'lesson' && solving.again)) + 12 * (measuring?.share ?? placing?.share ?? 0)
+  const scene = solving ? `${solving.phase} ${solving.task.topic} ${solving.task.prompt}` : `${work?.kind} ${measuring?.done} ${placing?.task?.prompt}`
+  /** Знакомство, рассказ и приглашение занимают экран целиком. */
+  const typing = work !== null && solving?.phase !== 'lesson' && solving?.phase !== 'story' && !(work.kind === 'place' && !placing)
 
   return (
     <div id="app" class={`${sheet ? 'sheeted' : ''} ${question ? 'asked' : ''}`}>
       <div class="layer" inert={sheet || question !== null}>
         <Home view={home} on={!work} activity={activity} onChoose={setActivity} onStart={solve} onSettings={() => setSheet(true)} />
         <main class={`screen ${work ? 'on' : ''}`} id="solve">
+          <Deep point={point} scene={scene} on={work !== null} />
           <div class="bar">
             {work && !(work.kind === 'measure' && !work.again) && <button class="round glass" aria-label="Закончить" onClick={leave}><Cross /></button>}
           </div>
@@ -205,7 +212,10 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
           {solving?.phase === 'lesson' && work?.kind === 'solve' && (
             <LessonView key={solving.task.topic} lesson={solving.lesson} again={solving.again} onDone={work.session.met} />
           )}
-          {solving && solving.phase !== 'lesson' && work?.kind === 'solve' && (
+          {solving?.phase === 'story' && solving.piece && work?.kind === 'solve' && (
+            <StoryView key={`${solving.piece.topic}/${solving.piece.id}`} piece={solving.piece} onDone={work.session.heard} />
+          )}
+          {solving && solving.phase !== 'lesson' && solving.phase !== 'story' && work?.kind === 'solve' && (
             <Solve
               view={solving} saveFailed={saver.failed()} onRecall={work.session.recall}
               onNext={() => (solving.done >= SET_LENGTH ? leave() : work.session.next())}

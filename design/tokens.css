@@ -13,9 +13,15 @@
   --line: rgba(255, 226, 218, .13);         /* разделитель внутри группы, спокойная полоска */
 
   /* Клавиатура */
-  --key: #2F1D22;             /* цифры */
-  --key-2: #49323A;           /* стереть: не цифра, поэтому другой тон */
-  --key-press: #6B4D57;       /* палец на клавише: светлее, как в системе */
+  /* Винное стекло. Фон под ними уже размыт, поэтому размывать его на лету не нужно: вид тот же, а телефон не греется */
+  --key: linear-gradient(165deg, rgba(255, 206, 200, .20), rgba(255, 176, 176, .085) 46%, rgba(255, 196, 190, .15));             /* цифры */
+  --key-2: linear-gradient(165deg, rgba(255, 214, 206, .34), rgba(255, 186, 184, .20) 46%, rgba(255, 206, 198, .29));           /* стереть: не цифра, поэтому другой тон */
+  --key-press: linear-gradient(165deg, rgba(255, 226, 218, .52), rgba(255, 206, 200, .36) 46%, rgba(255, 220, 212, .46));       /* палец на клавише: светлее, как в системе */
+  --action: linear-gradient(170deg, rgba(212, 48, 78, .90), rgba(166, 24, 50, .86) 55%, rgba(190, 36, 64, .90));               /* красное стекло: главное действие */
+  --action-press: linear-gradient(170deg, rgba(232, 84, 108, .94), rgba(196, 44, 72, .92));
+  /* Кромка: свет падает сверху слева и выходит снизу справа */
+  --rim: linear-gradient(140deg, rgba(255, 242, 236, .72), rgba(255, 232, 224, .14) 30%, rgba(255, 232, 224, .07) 62%, rgba(255, 238, 230, .46));
+  --drop: 0 8px 22px rgba(0, 0, 0, .30);
 
   /* Стекло: только у того, что плавает над содержанием (круглые кнопки, выбор, лист) */
   --glass: rgba(64, 38, 44, .42);
@@ -103,10 +109,11 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :root { --glass: var(--glass-solid); --glass-press: var(--key-press); --glass-sheet: #1D1014; --glass-blur: none; }
+  :root { --glass: var(--glass-solid); --glass-press: #6B4D57; --glass-sheet: #1D1014; --glass-blur: none;
+    --key: #2F1D22; --key-2: #49323A; --key-press: #6B4D57; --action: var(--crimson); --action-press: var(--crimson-press); }
 }
 
 @media (prefers-contrast: more) {
   :root { --text-2: #DCC8C8; --line: rgba(255, 226, 218, .34); --glass: var(--glass-solid);
-    --glass-edge: inset 0 0 0 1px rgba(255, 236, 228, .6); }
+    --glass-edge: inset 0 0 0 1px rgba(255, 236, 228, .6); --rim: rgba(255, 236, 228, .6); --action: var(--crimson); }
 }

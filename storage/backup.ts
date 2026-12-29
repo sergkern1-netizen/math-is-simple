@@ -1,8 +1,8 @@
 import type { LogEvent } from '../engine/types'
 
 const APP = 'math-is-simple'
-/** 2: появились дроби, знакомства и стартовый тест. Прежние копии читаются как раньше. */
-const VERSION = 2
+/** 2: появились дроби, знакомства и стартовый тест. 3: истории. Прежние копии читаются как раньше. */
+const VERSION = 3
 const REMIND_AFTER = 14 * 86_400_000
 
 export const makeBackup = (events: readonly LogEvent[], savedAt: number): string =>
@@ -18,6 +18,7 @@ function isEvent(value: unknown): value is LogEvent {
     && typeof e.vars === 'object' && e.vars !== null && Object.values(e.vars).every(isNumber)
   if (e.type === 'placement') return true
   if (e.type === 'lesson') return typeof e.topic === 'string'
+  if (e.type === 'told') return typeof e.topic === 'string' && typeof e.piece === 'string'
   if (e.type === 'milestone') return typeof e.topic === 'string' && (e.reached === 'mastered' || e.reached === 'lit') && (e.dueDay === undefined || isNumber(e.dueDay))
   if (e.type === 'probe') return hasTask() && typeof e.quick === 'boolean' && (e.given === null || isNumber(e.given))
   if (![e.firstMs, e.totalMs].every(isNumber)) return false

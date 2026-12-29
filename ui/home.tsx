@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 import type { Activity } from '../content/types'
-import cosmos from '../design/nebula/cosmos.webp'
+import far from '../design/nebula/far.webp'
+import hole from '../design/nebula/hole.webp'
 import { Formula } from './formula'
 import { Go, Sliders } from './icons'
-import { drawSky, lampSpots } from './sky'
+import { arrive, drawLamps, lampSpots, settle } from './sky'
 import { daysText, glue } from './text'
 
 export interface HomeView {
@@ -19,6 +20,12 @@ export interface HomeView {
   choices: Activity[]
 }
 
+/** Насколько слои расходятся, когда небо ведут пальцем. */
+const REACH = 26
+/** После такого перерыва возвращение в приложение снова начинается с прилёта. */
+const AWAY_MS = 5 * 60_000
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
 const NAMES: Record<Activity, string> = { count: 'Счёт', figures: 'Фигуры' }
 
 export function Home({ view, on, activity, onChoose, onStart, onSettings }: {
@@ -29,21 +36,47 @@ export function Home({ view, on, activity, onChoose, onStart, onSettings }: {
   onStart: () => void
   onSettings: () => void
 }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const scene = useRef<HTMLDivElement>(null)
+  const lights = useRef<HTMLCanvasElement>(null)
   const { lamps, fresh } = view
   const old = lamps.slice(0, lamps.length - fresh)
 
   useLayoutEffect(() => {
-    if (!canvas.current || !on) return
-    const scene = canvas.current.getBoundingClientRect()
+    if (!scene.current || !lights.current || !on) return
+    const place = scene.current.getBoundingClientRect()
     const app = document.querySelector('#app')!.getBoundingClientRect()
     const bar = document.querySelector('#home .bar')!.getBoundingClientRect()
-    const zoom = scene.width / 480
-    drawSky(canvas.current, old, (x, y) => {
-      const left = scene.left + x * zoom - app.left
-      return scene.top + y * zoom < bar.bottom && (left < 210 || left > app.width - 70)
+    const zoom = place.width / 480
+    drawLamps(lights.current, old)
+    settle((x, y) => {
+      const left = place.left + x * zoom - app.left
+      return place.top + y * zoom < bar.bottom && (left < 210 || left > app.width - 70)
     })
   }, [on, view])
+
+  // Прилёт: при открытии приложения и после долгого перерыва.
+  const landed = useRef(false)
+  useEffect(() => {
+    if (!on || still()) return
+    if (!landed.current) {
+      landed.current = true
+      void arrive()
+    }
+    let left = 0
+    const back = () => {
+      if (document.hidden) left = Date.now()
+      else if (left && Date.now() - left > AWAY_MS) void arrive()
+    }
+    document.addEventListener('visibilitychange', back)
+    return () => document.removeEventListener('visibilitychange', back)
+  }, [on])
+
+  const lean = (x: number, y: number) => {
+    scene.current!.style.setProperty('--dx', `${x}px`)
+    scene.current!.style.setProperty('--dy', `${y}px`)
+  }
+  const from = useRef<{ x: number; y: number } | null>(null)
+  const soft = (n: number) => REACH * Math.tanh(n / 120)
 
   return (
     <main class={`screen ${on ? 'on' : ''}`} id="home">
@@ -51,11 +84,20 @@ export function Home({ view, on, activity, onChoose, onStart, onSettings }: {
         <div class="streak">{view.days !== null && daysText(view.days)}</div>
         <button class="round glass" aria-label="Настройки" onClick={onSettings}><Sliders /></button>
       </div>
-      <div class="sky">
-        <div class="scene" aria-hidden="true">
-          <img alt="" src={cosmos} />
-          <canvas ref={canvas} />
-          {lampSpots(lamps.length).slice(old.length).map(([x, y], i) => <div class="newlight" key={lamps[old.length + i]!.topic} style={{ left: `${x}px`, top: `${y}px` }} />)}
+      <div
+        class="sky" onPointerDown={(e) => { from.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId) }}
+        onPointerMove={(e) => { if (from.current) lean(soft(e.clientX - from.current.x), soft(e.clientY - from.current.y)) }}
+        onPointerUp={() => { from.current = null; lean(0, 0) }} onPointerCancel={() => { from.current = null; lean(0, 0) }}
+      >
+        <div class="scene" aria-hidden="true" ref={scene}>
+          <img class="far" alt="" src={far} draggable={false} />
+          <canvas class="back" />
+          <div class="hole">
+            <img alt="" src={hole} draggable={false} />
+            <canvas ref={lights} />
+            {lampSpots(lamps.length).slice(old.length).map(([x, y], i) => <div class="newlight" key={lamps[old.length + i]!.topic} style={{ left: `${x}px`, top: `${y}px` }} />)}
+          </div>
+          <canvas class="front" />
         </div>
       </div>
       <div class="desk">

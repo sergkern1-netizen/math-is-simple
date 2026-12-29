@@ -293,8 +293,26 @@ function Pyth({ v, hold, onRest }: ModelProps) {
   )
 }
 
+/** Старый китайский чертёж: наклонный квадрат внутри прямого, по углам четыре одинаковых треугольника. */
+function Tilt({ v }: ModelProps) {
+  const { a = 3, b = 4 } = v
+  const n = a + b
+  const u = 200 / n
+  const [x, y] = [MID - 100, 18]
+  return (
+    <>
+      <path class="share b" d={`M${x} ${y}h200v200h-200Z`} />
+      <path class="share a" d={`M${x + a * u} ${y}L${x + 200} ${y + a * u}L${x + b * u} ${y + 200}L${x} ${y + b * u}Z`} />
+      <path class="lines" d={count(n + 1).map((i) => `M${x + i * u} ${y}v200M${x} ${y + i * u}h200`).join('')} />
+      <path class="cut" fill="none" d={`M${x + a * u} ${y}L${x + 200} ${y + a * u}L${x + b * u} ${y + 200}L${x} ${y + b * u}Z`} />
+      <Text x={x + a * u / 2} y={y - 6}>{a}</Text><Text x={x + (a + n) * u / 2} y={y - 6}>{b}</Text>
+      <Text x={MID} y={y + 107} class="tag hot">{a * a + b * b}</Text>
+    </>
+  )
+}
+
 export const models: Record<Scene['kind'], (props: ModelProps) => ComponentChildren> = {
-  line: Line, twin: Twin, grid: Grid, bar: Bar, folds: Folds, chain: Chain, tiles: Tiles, balance: Balance, parabola: Parabola, triangle: Triangle, pyth: Pyth,
+  line: Line, twin: Twin, grid: Grid, bar: Bar, folds: Folds, chain: Chain, tiles: Tiles, balance: Balance, parabola: Parabola, triangle: Triangle, pyth: Pyth, tilt: Tilt,
 }
 
 /** Обычный ползунок для картинок, где потянуть саму фигуру не за что. */

@@ -13,7 +13,7 @@ const startOf = (scene: Scene): Vars => Object.fromEntries(Object.entries(scene.
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 
 /** Знакомство с темой: вопрос, картинка, которую двигают до цели, и правило, которое стало видно. */
-export function LessonView({ lesson, again, onDone }: { lesson: Lesson; again: boolean; onDone: () => void }) {
+export function LessonView({ lesson, again, onDone }: { lesson: Lesson; again: boolean; onDone: (withStory: boolean) => void }) {
   const [at, setAt] = useState(0)
   const scene = lesson.scenes[at]!
   const last = at === lesson.scenes.length - 1
@@ -35,7 +35,8 @@ export function LessonView({ lesson, again, onDone }: { lesson: Lesson; again: b
   }, [vars])
 
   const next = () => {
-    if (last) return onDone()
+    // После правила идёт история, а вернувшимся от ошибки нужен их пример.
+    if (last) return onDone(!again)
     const following = lesson.scenes[at + 1]!
     now.current = startOf(following)
     setAt(at + 1)
@@ -68,8 +69,8 @@ export function LessonView({ lesson, again, onDone }: { lesson: Lesson; again: b
         {seen !== null && last && <p class="rule"><Formula text={glue(lesson.rule)} /></p>}
       </div>
       <div class="foot-button">
-        {seen !== null ? <button class="button" onClick={next}>{last ? (again ? 'К примеру' : 'К примерам') : 'Дальше'}</button>
-          : <button class="button bare" onClick={onDone}>{again ? 'К примеру' : 'Уже знаю'}</button>}
+        {seen !== null ? <button class="button" onClick={next}>{last && again ? 'К примеру' : 'Дальше'}</button>
+          : <button class="button bare" onClick={() => onDone(false)}>{again ? 'К примеру' : 'Уже знаю'}</button>}
       </div>
     </div>
   )

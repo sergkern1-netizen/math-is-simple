@@ -1,7 +1,10 @@
 import { Fragment, type ComponentChildren } from 'preact'
 
-/** Дробь, степень, корень, место ответа и буква. Остальное обычный текст. */
-const PIECE = /(\([^()]*\)|□|\d+|[a-z])\/(\([^()]*\)|□|\d+|[a-z])|\^(\([^()]*\)|−?\d+|[a-z]|□)|√(\([^()]*\)|\d+|[a-zA-Z])|□|[a-zA-Z]/g
+/** Дробь, степень, корень, место ответа и буква. Остальное обычный текст, номер века тоже. */
+const PIECE = /([IVX]+)(?=\sвек)|(\((?:[^()]|\([^()]*\))*\)|□|\d+|[a-z])\/(\((?:[^()]|\([^()]*\))*\)|□|\d+|[a-z])|\^(\((?:[^()]|\([^()]*\))*\)|−?\d+|[a-z]|□)|√(\((?:[^()]|\([^()]*\))*\)|\d+|[a-zA-Z])|□|[a-zA-Z]/g
+
+/** Знак корня, который тянется вместе с дробью под ним. */
+const Hook = () => <svg viewBox="0 0 10 20" preserveAspectRatio="none" role="img" aria-label="корень из"><path d="M.5 12.5 3 11 5.6 19 10 .4" vector-effect="non-scaling-stroke" /></svg>
 
 const bare = (text: string) => (text.startsWith('(') ? text.slice(1, -1) : text)
 
@@ -11,11 +14,13 @@ export function Formula({ text, slot }: { text: string; slot?: ComponentChildren
   const inner = (piece: string) => <Formula text={bare(piece)} slot={slot} />
   let from = 0
   for (const match of text.matchAll(PIECE)) {
-    const [all, top, bottom, power, root] = match
+    const [all, century, top, bottom, power, root] = match
     parts.push(text.slice(from, match.index))
     from = match.index + all.length
-    if (top && bottom) parts.push(<span class="frac"><span>{inner(top)}</span><span>{inner(bottom)}</span></span>)
+    if (century) parts.push(century)
+    else if (top && bottom) parts.push(<span class="frac"><span>{inner(top)}</span><span>{inner(bottom)}</span></span>)
     else if (power) parts.push(<sup>{inner(power)}</sup>)
+    else if (root?.includes('/')) parts.push(<span class="root tall"><Hook /><span>{inner(root)}</span></span>)
     else if (root) parts.push(<span class="root">√<span>{inner(root)}</span></span>)
     else if (all === '□') parts.push(<span class="slot">{slot}</span>)
     else parts.push(<i>{all}</i>)

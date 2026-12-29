@@ -1,3 +1,5 @@
+import { fly, HOLE_Z, settle } from './sky'
+
 /** Движения, которые идут поверх обычной перерисовки: вход в дыру, выход из неё, растворение. */
 const FALL = 'cubic-bezier(.6,0,.85,.35)'
 const EASE = 'cubic-bezier(.32,.72,0,1)'
@@ -38,10 +40,10 @@ export async function dive(change: () => void): Promise<void> {
   const time = duration('--t-iris')
   if (!time) return change()
   const { iris, cover } = placeIris()
-  const fall = el('.scene').animate([{ scale: 1 }, { scale: 1.5 }], { duration: time, easing: FALL })
+  void fly(0, -HOLE_Z * 0.62, time, (t) => t * t * t)
   await iris.animate([{ transform: 'scale(1)' }, { transform: `scale(${cover})` }], { duration: time, easing: FALL, fill: 'forwards' }).finished
   change()
-  fall.cancel()
+  settle()
   await iris.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished
   hideIris(iris)
 }
@@ -51,6 +53,8 @@ export async function surface(change: () => void): Promise<void> {
   const time = duration('--t-iris') * 0.8
   if (!time) return change()
   const { iris, cover } = placeIris()
+  // Космос внутри сначала гаснет, потом чернота собирается в дыру.
+  await iris.animate([{ transform: `scale(${cover})`, opacity: 0 }, { transform: `scale(${cover})`, opacity: 1 }], { duration: 140, fill: 'forwards' }).finished
   const close = iris.animate([{ transform: `scale(${cover})` }, { transform: 'scale(1)' }], { duration: time, easing: EASE, fill: 'forwards' })
   change()
   await close.finished

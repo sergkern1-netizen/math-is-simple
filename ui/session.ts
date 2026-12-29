@@ -4,6 +4,7 @@ import { findMistake } from '../engine/generate'
 import { nextTask } from '../engine/next'
 import { apply, goalMs, isOpen, needsLesson, replay } from '../engine/replay'
 import type { Rng } from '../engine/rng'
+import { nextPiece, pieceKey, storyOf, type Piece } from '../engine/story'
 import type { LogEvent, Progress, Task } from '../engine/types'
 import { interrupt, isEmpty, newAttempt, nudge, press, retypeMatches, settle, toEvent, type Attempt, type Key } from './attempt'
 
@@ -22,8 +23,10 @@ export interface SessionDeps {
 }
 
 export interface SolveView {
-  phase: 'lesson' | 'input' | 'right' | 'wrong'
+  phase: 'lesson' | 'story' | 'input' | 'right' | 'wrong'
   lesson: Lesson
+  /** Что рассказывается сейчас: история темы или факт. */
+  piece: Piece | null
   /** Знакомство открыли сами после ошибки, а не впервые. */
   again: boolean
   task: Task
@@ -52,6 +55,9 @@ export interface SolveView {
 /** За столько секунд решается обычный короткий пример. Долгие задачи считаются за несколько таких. */
 const SHORT_TASK = 8
 const LESSON_WEIGHT = 5
+const STORY_WEIGHT = 3
+/** Примерно посреди подхода решение прерывается одним рассказом. */
+const PAUSE_AT = 8
 
 /** Занятие: выдаёт примеры, принимает ответы, пишет журнал. */
 export function createSession({ topics, events, save, now, today, rng, activity = 'count', onChange }: SessionDeps) {
@@ -66,6 +72,13 @@ export function createSession({ topics, events, save, now, today, rng, activity 
   let note: string | null = null
   let done = 0
   let topic: Topic
+  let piece: Piece | null = null
+  /** В этом подходе уже что-то рассказано. */
+  let told = false
+  /** Рассказ идёт между примерами, а не в знакомстве. */
+  let resting = false
+  /** Темы, которые решались в этом подходе, последняя первой. */
+  let practised: string[] = []
 
   const start = () => {
     const task = nextTask(topics, progress, today(), rng, activity)
@@ -82,6 +95,12 @@ export function createSession({ topics, events, save, now, today, rng, activity 
 
   const changed = () => onChange?.()
 
+  /** После знакомства и истории: к примеру, время идёт только с этого места, или обратно к разбору ошибки. */
+  const toTask = () => {
+    phase = given === null ? 'input' : 'wrong'
+    if (given === null) attempt = newAttempt(attempt.task, now())
+  }
+
   const record = (event: LogEvent) => {
     const reached = apply(topics, progress, event)
     const marks = reached.map((m): LogEvent => ({ type: 'milestone', at: event.at, day: event.day, ...m }))
@@ -92,22 +111,39 @@ export function createSession({ topics, events, save, now, today, rng, activity 
 
   return {
     view: (): SolveView => ({
-      phase, lesson: topic.lesson, again: given !== null, task: attempt.task, input: attempt.input, startedAt: attempt.startedAt,
+      phase, lesson: topic.lesson, piece, again: given !== null, task: attempt.task, input: attempt.input, startedAt: attempt.startedAt,
       goalMs: goal, untimed: topic.untimed ?? false, tookMs, given, hint, missed, note, done,
       // Освоенная тема приходит на повторение, даже если её предпосылка откатилась.
       wide: topics.some((t) => t.forms.some((f) => f.over) && (isOpen(t, progress) || progress.topics[t.id] !== undefined)),
     }),
 
     /** Знакомство окончено: начинается пример, время идёт только с этого места. */
-    met() {
+    met(withStory = false) {
       if (phase !== 'lesson') return
-      if (given !== null) phase = 'wrong'
-      else {
+      if (given === null) {
         record({ type: 'lesson', at: Date.now(), day: today(), topic: topic.id })
         done += LESSON_WEIGHT
-        phase = 'input'
-        attempt = newAttempt(attempt.task, now())
       }
+      if (withStory) {
+        phase = 'story'
+        piece = storyOf(topic)
+      } else toTask()
+      changed()
+    },
+
+    /** Рассказ окончен. Прерванная история знакомства останется для паузы между примерами, а пауза второй раз не повторяется. */
+    heard(finished: boolean) {
+      if (phase !== 'story' || !piece) return
+      const between = resting
+      if (finished || between) {
+        if (!progress.told.includes(pieceKey(piece.topic, piece.id))) record({ type: 'told', at: Date.now(), day: today(), topic: piece.topic, piece: piece.id })
+        told = true
+        done += STORY_WEIGHT
+      }
+      piece = null
+      resting = false
+      if (between) start()
+      else toTask()
       changed()
     },
 
@@ -119,7 +155,7 @@ export function createSession({ topics, events, save, now, today, rng, activity 
     },
 
     key(key: Key) {
-      if (phase === 'right' || phase === 'lesson') return
+      if (phase !== 'input' && phase !== 'wrong') return
       attempt = press(attempt, key, now())
       hint = null
       if (phase === 'wrong' && retypeMatches(attempt)) {
@@ -131,6 +167,7 @@ export function createSession({ topics, events, save, now, today, rng, activity 
     },
 
     ok() {
+      if (phase !== 'input' && phase !== 'wrong') return
       hint = nudge(attempt.task, attempt.input)
       if (hint) {
         attempt = settle(attempt, now())
@@ -142,12 +179,12 @@ export function createSession({ topics, events, save, now, today, rng, activity 
         attempt = { ...attempt, input: '' }
         return changed()
       }
-      if (phase !== 'input') return
       const event = toEvent(attempt, now(), today())
       if (!event) return
       const { task } = attempt
       tookMs = event.interrupted || goal === null ? null : event.totalMs
       record(event)
+      practised = [topic.id, ...practised.filter((id) => id !== topic.id)]
       const form = topic.forms.find((f) => f.id === task.form)!
       done += Math.max(1, form.extraSeconds / SHORT_TASK)
       if (event.given === event.expected) phase = 'right'
@@ -164,7 +201,11 @@ export function createSession({ topics, events, save, now, today, rng, activity 
     /** Следующий пример. После ошибки не работает: сначала нужно набрать верный ответ. */
     next() {
       if (phase !== 'right') return
-      start()
+      piece = !told && done >= PAUSE_AT ? nextPiece(topics, progress, practised) : null
+      if (piece) {
+        phase = 'story'
+        resting = true
+      } else start()
       changed()
     },
 

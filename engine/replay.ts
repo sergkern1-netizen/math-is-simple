@@ -46,7 +46,7 @@ const MAX_LAPSES = 3
 
 const emptyProgress = (): Progress => ({
   topics: {}, baseline: { samples: {} }, count: 0, lastDay: -1, days: [], activeDays: 0,
-  newToday: 0, untimedLeft: 0, recentGuesses: [], recent: [], met: [], weak: [],
+  newToday: 0, untimedLeft: 0, recentGuesses: [], recent: [], met: [], told: [], weak: [],
 })
 
 const emptyTopic = (): TopicState => ({
@@ -93,6 +93,7 @@ export function apply(topics: Topic[], progress: Progress, event: LogEvent): Mil
   // День с тестом или со знакомством тоже день занятий.
   else if (event.type === 'probe' || event.type === 'lesson') enterDay(progress, event.day)
   if (event.type === 'lesson' && !progress.met.includes(event.topic)) progress.met.push(event.topic)
+  if (event.type === 'told') progress.told.push(`${event.topic}/${event.piece}`)
   return []
 }
 

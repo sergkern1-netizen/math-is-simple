@@ -21,9 +21,14 @@ svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .round:active{background:var(--glass-press);transition:none}
 .round svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.9}
 
-.button{display:block;width:100%;height:var(--button-h);border-radius:var(--r-pill);background:var(--crimson);color:var(--on-crimson);font-weight:600;text-align:center;transition:background var(--t-press)}
-.button:active{background:var(--crimson-press);transition:none}
-.button.quiet{background:var(--card);color:var(--text)}
+/* светлая кромка стекла по краю любой формы */
+.button::before,.key::before,.pass::before,.round::before,.seg::before,.seg i::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.button.bare::before,.grab .round::before{content:none}
+.round{position:relative}
+
+.button{position:relative;display:block;width:100%;height:var(--button-h);border-radius:var(--r-pill);background:var(--action);box-shadow:var(--drop);color:var(--on-crimson);font-weight:600;text-align:center}
+.button:active{background:var(--action-press)}
+.button.quiet{background:var(--card);box-shadow:none;color:var(--text)}
 .button.quiet:active{background:var(--card-press)}
 
 /* ---------- главный ---------- */
@@ -31,9 +36,18 @@ svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .sky{position:relative;flex:1;min-height:0;z-index:-1}
 .scene{position:absolute;left:50%;top:min(50%,calc(368px - var(--safe-top)));width:480px;height:720px;margin:-420px 0 0 -240px;transform-origin:240px 420px}
 @media (max-height:780px){.scene{transform:scale(.86)}}
-.scene img,.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sky{touch-action:none}
+.scene>*,.hole canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% calc(100% * 420 / 720)}
+.hole img{position:absolute;left:0;top:220px;width:480px;height:400px}
+/* слои расходятся под пальцем: дальний почти стоит, ближний уходит сильнее всех; сами по себе еле заметно плывут */
+.scene>*{transform:translate3d(calc(var(--dx,0px)*var(--lean)),calc(var(--dy,0px)*var(--lean)),0) scale(var(--big,1));transition:transform 700ms cubic-bezier(.2,.8,.2,1);will-change:transform}
+.scene .far{--lean:.25;--big:1.3;animation:drift 34s ease-in-out infinite alternate}
+.scene .back{--lean:.5}
+.scene .hole{--lean:.8}
+.scene .front{--lean:2;animation:drift 21s ease-in-out infinite alternate-reverse;--far:9px}
+@keyframes drift{from{translate:calc(var(--far,5px)*-1) var(--far,5px)}to{translate:var(--far,5px) calc(var(--far,5px)*-1)}}
 /* окно шире телефона: картинка растворяется по бокам, а не обрывается */
-@media (min-width:441px){.scene img{-webkit-mask-image:linear-gradient(90deg,transparent 20px,#000 130px,#000 350px,transparent 460px);mask-image:linear-gradient(90deg,transparent 20px,#000 130px,#000 350px,transparent 460px)}}
+@media (min-width:441px){.scene .far{-webkit-mask-image:linear-gradient(90deg,transparent 20px,#000 130px,#000 350px,transparent 460px);mask-image:linear-gradient(90deg,transparent 20px,#000 130px,#000 350px,transparent 460px)}}
 .newlight{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;background:radial-gradient(circle,#fff6ec 0 1.9px,rgba(255,206,172,.62) 3px,rgba(255,150,120,.20) 8px,transparent 20px);animation:kindle var(--t-light) ease-out 350ms both}
 @keyframes kindle{0%{opacity:0;transform:scale(2.6)}55%{opacity:1}100%{opacity:1;transform:none}}
 .streak{flex:1;padding-left:4px;font-size:var(--fs-note);line-height:var(--lh-note);color:var(--text-2)}
@@ -55,6 +69,11 @@ svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- решение и замер ---------- */
 #solve{background:var(--void);--fs-body:min(1rem,20px);--fs-note:min(calc(15rem / 17),18px);--fs-title3:min(calc(20rem / 17),23px)}
+.deep{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.deep>*{position:absolute;inset:0;width:100%;height:100%}
+.veil{background:50% 100%/cover;transform-origin:50% 49%;opacity:0;will-change:transform,opacity;animation:drift 46s ease-in-out infinite alternate}
+.veil + .veil{animation-duration:37s;animation-direction:alternate-reverse}
+.deep canvas{background:radial-gradient(circle at 50% 49%,rgba(5,2,3,.8),rgba(5,2,3,.45) 18%,transparent 46%);animation:drift 26s ease-in-out infinite alternate;--far:3px}
 .strip{position:absolute;left:50%;top:calc(var(--safe-top) + 24px);width:112px;height:4px;margin-left:-56px;border-radius:2px;background:var(--line);overflow:hidden}
 .strip i{display:block;height:100%;border-radius:2px;background:var(--rose);transform:translateX(-100%);transition:transform 420ms var(--ease)}
 .stage{flex:1;min-height:0;position:relative;transition:opacity calc(var(--t-fade)*.6) linear}
@@ -82,6 +101,9 @@ svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .frac>span+span{border-top:max(1.4px,.045em) solid}
 sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;vertical-align:baseline}
 .root{white-space:nowrap}
+.root.tall{display:inline-flex}
+.root.tall>svg{width:.55em;fill:none;stroke:currentColor;stroke-width:1.6px;stroke-linejoin:round;overflow:visible}
+.root.tall>span{align-self:baseline;padding:.16em .08em .06em .1em}
 .root>span{display:inline-block;line-height:1;padding:.07em .06em 0 .03em;border-top:max(1.4px,.05em) solid}
 .eq i,.tell i,.live i,.fix i,.lesson i,.headline i{font-family:var(--font-read);font-style:italic}
 .eq .frac{font-size:.54em;line-height:1.06}
@@ -141,10 +163,24 @@ sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;
 .told .seen,.told .rule{animation:rise 280ms var(--ease) both}
 .told .rule{margin-top:10px;color:var(--text);font-weight:600}
 .foot-button{flex:none;margin-top:10px}
-.button.bare{background:none;color:var(--text-2);font-weight:400}
+.button.bare{background:none;box-shadow:none;color:var(--text-body);font-weight:400}
 .button.bare:active{background:var(--card)}
 .recall{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);margin:-12px -8px;padding:0 8px;font-size:var(--fs-note);color:var(--light)}
 .recall .go{width:6px;height:11px;stroke:var(--light)}
+
+/* рассказ: книжный шрифт и свой ритм, здесь не спешат */
+.story{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 24px calc(max(var(--safe-bottom),14px) + 2px)}
+.page{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:18px;padding-bottom:12px;animation:rise 280ms var(--ease) both}
+.story h1{font-family:var(--font-read);font-weight:600;font-size:var(--fs-title1);line-height:var(--lh-title1);text-wrap:balance}
+.story .read{font-family:var(--font-read);font-size:var(--fs-read);line-height:var(--lh-read);color:var(--text-body);text-wrap:pretty}
+.story i{font-family:var(--font-read);font-style:italic}
+.story .aside{font-size:var(--fs-note);line-height:var(--lh-note);color:var(--text-2)}
+.story .aside ~ .read{font-size:var(--fs-title2);line-height:1.4;color:var(--text)}
+.story .show{padding:6px 0;font-family:var(--font-read);font-size:var(--fs-title1);line-height:1.4;color:var(--text);font-variant-numeric:lining-nums tabular-nums}
+.story .show>span{display:block;white-space:pre-wrap;text-wrap:balance}
+.story .show>span:has(.frac)+span,.story .show>span+span:has(.frac){margin-top:.35em}
+.story .model{flex:0 1 auto;min-height:120px;margin:0;touch-action:auto}
+.story .bare{margin-top:4px}
 
 /* разбор ошибки: под лучом, сам пример остаётся на месте */
 .fix{margin-top:18px;animation:rise 280ms var(--ease) both}
@@ -160,8 +196,8 @@ sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;
 .invite h1{font-size:calc(var(--fs-title2) * 1.15);line-height:1.25;font-weight:600;text-wrap:balance;margin-bottom:14px}
 .invite p{color:var(--text-body);text-wrap:balance;margin-top:10px}
 .invite .bare{margin-top:6px}
-.pass{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);height:var(--tap);padding:0 26px;border-radius:var(--r-pill);background:var(--card);font-size:var(--fs-note);color:var(--text)}
-.pass:active{background:var(--card-press)}
+.pass{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);height:var(--tap);padding:0 26px;border-radius:var(--r-pill);background:var(--key);font-size:var(--fs-note);color:var(--text)}
+.pass:active{background:var(--key-press)}
 
 /* маленький iPhone: разбор многошаговой задачи помещается целиком */
 @media (max-height:780px){
@@ -183,14 +219,14 @@ sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;
 
 .pad{flex:none;display:grid;grid-template:"k1 k2 k3 del" "k4 k5 k6 neg" "k7 k8 k9 ok" "k0 k0 k0 ok" / 1fr 1fr 1fr 1fr;grid-auto-rows:var(--key-h);gap:var(--key-gap);padding:0 var(--edge) calc(max(var(--safe-bottom),14px) + 2px)}
 .pad.wide{grid-template-areas:"k1 k2 k3 del" "k4 k5 k6 neg" "k7 k8 k9 ok" "com k0 bar ok"}
-.key{position:relative;height:var(--key-h);display:grid;place-items:center;font-size:var(--fs-key);line-height:1;border-radius:var(--r-pill);background:var(--key);touch-action:none;transition:background var(--t-press)}
+.key{position:relative;height:var(--key-h);display:grid;place-items:center;font-size:var(--fs-key);line-height:1;border-radius:var(--r-pill);background:var(--key);box-shadow:var(--drop);touch-action:none}
 .key::after{content:"";position:absolute;inset:calc(var(--key-gap) / -2)}          /* зазоры тоже нажимаются */
-.key.down,.key:active{background:var(--key-press);transition:none}
+.key.down,.key:active{background:var(--key-press)}
 .key svg{width:30px;height:30px;stroke:currentColor;stroke-width:1.9}
 .key.aux{background:var(--key-2)}
 .key.aux.down,.key.aux:active{background:var(--key-press)}
-.key.ok{height:auto;font-size:21px;font-weight:600;background:var(--crimson);color:var(--on-crimson)}
-.key.ok.down,.key.ok:active{background:var(--crimson-press)}
+.key.ok{height:auto;font-size:21px;font-weight:600;background:var(--action);color:var(--on-crimson)}
+.key.ok.down,.key.ok:active{background:var(--action-press)}
 .pad.empty .key.ok{background:var(--key);color:var(--text-2)}
 
 /* ---------- настройки: лист снизу над главным ---------- */
@@ -222,7 +258,7 @@ sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;
 
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:0s!important;transition-delay:0s!important}
-  .caret,.newlight,.fix,.told .seen,.told .rule{animation:none}
+  .caret,.newlight,.scene>*,.veil,.fix,.page,.told .seen,.told .rule{animation:none}
 }
 /* слой экранов и слой листа: пока открыт один, другой не нажимается */
 .layer{position:absolute;inset:0;z-index:0}

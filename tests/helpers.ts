@@ -1,13 +1,15 @@
-import type { Lesson, Topic } from '../content/types'
+import type { Lesson, Story, Topic } from '../content/types'
 import type { AnswerEvent, LogEvent } from '../engine/types'
 
 /** Знакомство, которое проходится одним движением. */
 const lesson: Lesson = { hook: 'Вопрос?', rule: 'Правило', scenes: [{ say: 'Подвинь', kind: 'line', drag: { x: { on: 'x', from: 0, to: 5, start: 0 } }, with: { x: 'x' }, live: '{x}', goal: 'x == 3', seen: 'Видно' }] }
 
+const story: Story = { title: 'Заголовок', pages: [{ text: 'Раз' }, { text: 'Два' }], facts: [{ id: 'one', text: 'Факт' }, { id: 'two', text: 'Ещё' }] }
+
 /** Три крошечные темы: таблица из шести фактов, приём, который на ней стоит, и ещё один дальше. */
 export const mini: Topic[] = [
   {
-    id: 'table', internalName: 'т', activity: 'count', kind: 'fact', requires: [], selfPhrase: 'Умножаешь', lesson,
+    id: 'table', internalName: 'т', activity: 'count', kind: 'fact', requires: [], selfPhrase: 'Умножаешь', lesson, story,
     forms: [{
       id: 'f', tier: 1, vars: { a: [2, 3], b: [4, 6] }, prompt: '{a} × {b}', answer: 'a * b',
       fact: '{a}×{b}', extraSeconds: 1.5, steps: ['{a} × {b} = {a * b}'],
@@ -15,14 +17,14 @@ export const mini: Topic[] = [
     }],
   },
   {
-    id: 'method', internalName: 'п', activity: 'count', kind: 'method', requires: ['table'], selfPhrase: 'Считаешь', lesson,
+    id: 'method', internalName: 'п', activity: 'count', kind: 'method', requires: ['table'], selfPhrase: 'Считаешь', lesson, story,
     forms: [
       { id: 'm1', tier: 1, vars: { a: [2, 9], b: [2, 9] }, prompt: '{a} + {b}', answer: 'a + b', extraSeconds: 2, steps: ['{a + b}'], mistakes: [{ answer: 'a * b', note: 'Это произведение.', weak: 'table' }] },
       { id: 'm2', tier: 2, vars: { a: [12, 19], b: [2, 9] }, prompt: '{a} + {b}', answer: 'a + b', extraSeconds: 3, steps: ['{a + b}'], mistakes: [] },
     ],
   },
   {
-    id: 'far', internalName: 'д', activity: 'count', kind: 'method', requires: ['method'], selfPhrase: 'Решаешь', lesson,
+    id: 'far', internalName: 'д', activity: 'count', kind: 'method', requires: ['method'], selfPhrase: 'Решаешь', lesson, story,
     forms: [{ id: 'x', tier: 1, vars: { a: [2, 9] }, prompt: '{a} + 1', answer: 'a + 1', extraSeconds: 2, steps: ['{a + 1}'], mistakes: [] }],
   },
 ]

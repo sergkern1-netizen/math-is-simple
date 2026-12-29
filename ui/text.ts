@@ -27,8 +27,8 @@ export function dateText(at: number, now: number): string {
  * Где строку нельзя переносить: после короткого слова, перед тире, между числом и его словом, внутри выражения.
  * Длинное равенство может продолжиться на новой строке, но только со знака «=».
  */
-export const glue = (text: string): string => text.replaceAll(' — ', `${NBSP}— `)
-  .replace(/ ([+−×:±]) /g, `${NBSP}$1${NBSP}`).replaceAll(' = ', ` =${NBSP}`).replace(/(\d) (?=[а-яё₽])/g, `$1${NBSP}`)
+export const glue = (text: string): string => text.replaceAll(' — ', `${NBSP}— `).replace(/([Аа]ль)-/g, '$1-\u2060')
+  .replace(/ ([+−×:±]) /g, `${NBSP}$1${NBSP}`).replaceAll(' = ', ` =${NBSP}`).replace(/(\d|[IVX]) (?=[а-яё₽])/g, `$1${NBSP}`)
   .replace(/(^|[\s\u00a0(«])([А-Яа-яЁё]{1,2}|на|это|ещё) /g, `$1$2${NBSP}`)
 
 /** Пример словами для озвучивания. */

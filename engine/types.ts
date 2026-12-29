@@ -66,6 +66,16 @@ export interface LessonEvent {
   topic: string
 }
 
+/** Рассказана история темы или один факт. */
+export interface ToldEvent {
+  type: 'told'
+  at: number
+  day: number
+  topic: string
+  /** story или имя факта. */
+  piece: string
+}
+
 /** Стартовый тест закончен или пропущен. */
 export interface PlacementEvent {
   type: 'placement'
@@ -74,7 +84,7 @@ export interface PlacementEvent {
 }
 
 export type Milestone = Pick<MilestoneEvent, 'topic' | 'reached'>
-export type LogEvent = AnswerEvent | BaselineEvent | MilestoneEvent | LessonEvent | ProbeEvent | PlacementEvent
+export type LogEvent = AnswerEvent | BaselineEvent | MilestoneEvent | LessonEvent | ToldEvent | ProbeEvent | PlacementEvent
 
 export interface Task {
   topic: string
@@ -178,6 +188,8 @@ export interface Progress {
   recent: { topic: string; fact: string; correct: boolean }[]
   /** Темы, с которыми человек уже познакомился. */
   met: string[]
+  /** Уже рассказанные истории и факты: «тема/имя». */
+  told: string[]
   /** Темы, которые стоит подкрепить после ошибки. */
   weak: string[]
 }

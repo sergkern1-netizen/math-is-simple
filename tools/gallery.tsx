@@ -11,22 +11,41 @@ import type { Vars } from '../engine/types'
 import '../design/fonts/fonts.css'
 import '../design/tokens.css'
 import '../ui/app.css'
+import { Deep } from '../ui/deep'
 import { LessonView } from '../ui/lesson'
 import { Pad } from '../ui/pad'
 import type { SolveView } from '../ui/session'
 import { Solve } from '../ui/solve'
+import { StoryView } from '../ui/story'
+import { storyOf, type Piece } from '../engine/story'
 
+/** Где стоит камера: hop() переносит её к следующей точке, как после верного ответа. */
+let point = 7
+let shots = 0
 const root = document.getElementById('root')!
 const nothing = () => {}
 const find = (id: string) => topics.find((t) => t.id === id)!
 const frame = (children: ComponentChildren) => render(
-  <div id="app"><main class="screen on" id="solve"><div class="bar" /><div class="strip"><i /></div>{children}</main></div>, root)
+  <div id="app"><main class="screen on" id="solve"><Deep point={point} scene={String(shots++)} on /><div class="bar" /><div class="strip"><i /></div>{children}</main></div>, root)
 
 /** Знакомство. key заставляет начать его сначала. */
 function lesson(id: string, scene = 0) {
   const { lesson: full } = find(id)
   render(null, root)
   frame(<LessonView lesson={{ ...full, scenes: full.scenes.slice(scene) }} again={false} onDone={nothing} />)
+}
+
+/** Страница рассказа: номер страницы истории или имя факта. */
+function story(id: string, which = '0') {
+  const topic = find(id)
+  const fact = topic.story.facts.find((f) => f.id === which)
+  const from = Number(which)
+  const whole = storyOf(topic)
+  // Страница показывается отдельно, поэтому заголовок остаётся только у первой.
+  const piece: Piece = fact ? { topic: id, id: fact.id, story: null, fact } : whole
+  render(null, root)
+  frame(<StoryView piece={piece} onDone={nothing} />)
+  if (!fact) for (let i = 0; i < from; i++) setTimeout(() => document.querySelector<HTMLElement>('.story .button')!.click(), 10 * (i + 1))
 }
 
 function task(id: string, formId: string, wrong = false, vars?: Vars, note?: string) {
@@ -38,7 +57,7 @@ function task(id: string, formId: string, wrong = false, vars?: Vars, note?: str
 function show(topic: Topic, form: Form, vars: Vars, wrong: boolean, note?: string) {
   const made = { topic: topic.id, activity: topic.activity, ...makeTaskWith(form, vars) }
   const view: SolveView = {
-    phase: wrong ? 'wrong' : 'input', lesson: topic.lesson, again: false, task: made, input: wrong ? '' : made.answer.replace('−', '-'), startedAt: 0, goalMs: null,
+    phase: wrong ? 'wrong' : 'input', lesson: topic.lesson, piece: null, again: false, task: made, input: wrong ? '' : made.answer.replace('−', '-'), startedAt: 0, goalMs: null,
     untimed: topic.untimed ?? false, tookMs: null, given: wrong ? made.answer.replace('−', '-') : null, hint: null, missed: false,
     note: note ? fill(note, vars) : null, done: 0, wide: true,
   }
@@ -131,9 +150,41 @@ async function checkLessons(least = 12) {
   return { seen, problems }
 }
 
-Object.assign(window, { lesson, task, check, checkLessons, topics })
+/** Все страницы всех рассказов: помещается ли текст над кнопкой и в ширину. */
+async function checkStories(least = 10) {
+  const problems: string[] = []
+  const rest = () => new Promise((done) => setTimeout(done, 30))
+  let seen = 0
+  const look = (what: string) => {
+    seen++
+    const parts = [...document.querySelector('.page')!.children]
+    const [first, end] = [parts[0]!.getBoundingClientRect().top, parts.at(-1)!.getBoundingClientRect().bottom]
+    const [top, foot] = [document.querySelector('.bar')!.getBoundingClientRect().bottom, document.querySelector('.foot-button')!.getBoundingClientRect().top]
+    if (first < top || foot - end < least) problems.push(`${what}: сверху ${Math.round(first - top)}, до кнопки ${Math.round(foot - end)}`)
+    for (const el of document.querySelectorAll('.page h1, .page p, .page span')) if (el.clientWidth && el.scrollWidth > el.clientWidth + 1) problems.push(`${what}: шире на ${el.scrollWidth - el.clientWidth}`)
+    for (const el of document.querySelectorAll('.page svg text')) {
+      const box = el.getBoundingClientRect()
+      if (box.left < 0 || box.right > innerWidth) problems.push(`${what}: подпись «${el.textContent}» за краем`)
+    }
+  }
+  for (const topic of topics) {
+    story(topic.id)
+    for (let n = 0; n < topic.story.pages.length; n++) {
+      if (n) document.querySelector<HTMLElement>('.story .button')!.click()
+      await rest()
+      look(`${topic.id} страница ${n + 1}`)
+    }
+    for (const fact of topic.story.facts) { story(topic.id, fact.id); await rest(); look(`${topic.id} факт ${fact.id}`) }
+  }
+  return { seen, problems }
+}
+
+const hop = (id: string, form: string, by = 1) => { point += by; task(id, form) }
+
+Object.assign(window, { hop, lesson, task, story, check, checkLessons, checkStories, topics })
 const [kind, id, extra] = location.hash.slice(1).split('/')
 if (kind === 'sheet') sheet(id!, extra!)
+else if (kind === 'story') story(id!, extra)
 else if (kind === 'task' || kind === 'wrong') task(id!, extra!, kind === 'wrong')
 else {
   lesson(id ?? 'add-sub', Number(extra ?? 0))

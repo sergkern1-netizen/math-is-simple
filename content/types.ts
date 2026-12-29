@@ -19,8 +19,30 @@ export interface Topic {
   untimed?: boolean
   /** Знакомство с темой: идёт перед первым примером. */
   lesson: Lesson
+  /** Откуда это взялось: идёт после правила и между примерами. */
+  story: Story
   forms: Form[]
 }
+
+/** Кто, зачем и как до этого додумался. Не доказательство. Источники лежат в sources.json. */
+export interface Story {
+  /** Заголовок с неожиданностью, ради которой хочется читать. */
+  title: string
+  pages: Page[]
+  facts: Fact[]
+}
+
+/** Одна страница рассказа: то, на что смотрят, и две-три фразы. */
+export interface Page {
+  text: string
+  /** Запись крупно: как это выглядело тогда или выглядит сейчас. Перенос строки разделяет строки. */
+  show?: string
+  /** Неподвижная картинка из тех же, что в знакомстве. */
+  picture?: { kind: Scene['kind']; with: Record<string, number>; names?: Record<string, string> }
+}
+
+/** Факт на одну-две фразы. */
+export interface Fact extends Page { id: string }
 
 /** Вопрос, живая картинка и правило, которое человек увидел сам. */
 export interface Lesson {
@@ -33,7 +55,7 @@ export interface Lesson {
 export interface Scene {
   /** Что сделать. */
   say: string
-  kind: 'line' | 'twin' | 'grid' | 'bar' | 'folds' | 'chain' | 'tiles' | 'balance' | 'parabola' | 'triangle' | 'pyth'
+  kind: 'line' | 'twin' | 'grid' | 'bar' | 'folds' | 'chain' | 'tiles' | 'balance' | 'parabola' | 'triangle' | 'pyth' | 'tilt'
   /** Что двигается: имя, границы, начало и ручка картинки. slider: обычный ползунок под картинкой. */
   drag: Record<string, { on: string; from: number; to: number; start: number }>
   /** Из чего собрана картинка: формулы от того, что двигается. */
