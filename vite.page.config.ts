@@ -26,6 +26,6 @@ export default defineConfig({
   base: './',
   publicDir: false,
   resolve: { alias: [{ find: /^\.\/files$/, replacement: new URL('./ui/files.page.ts', import.meta.url).pathname.replace(/^\/(\w:)/, '$1') }] },
-  build: { outDir: 'dist-page', assetsInlineLimit: 100_000_000, cssCodeSplit: false },
+  build: { outDir: 'dist-page', assetsInlineLimit: 100_000_000, cssCodeSplit: false, rolldownOptions: { output: { codeSplitting: false } } },
   plugins: [preact(), oneFile()],
 })

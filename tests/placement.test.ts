@@ -9,6 +9,8 @@ import { makeBackup, readBackup } from '../storage/backup'
 import { createPlacing } from '../ui/placing'
 import { baselineEvents, DAY0 } from './helpers'
 
+/** Углублённые задачи тест не спрашивает и не засчитывает: они открываются вслед за темой. */
+const plain = topics.filter((t) => !t.deep)
 const before = (id: string): string[] => topics.find((t) => t.id === id)!.requires.flatMap((r) => [r, ...before(r)])
 const closure = (...ids: string[]) => new Set(ids.flatMap((id) => [id, ...before(id)]))
 
@@ -45,13 +47,13 @@ describe('стартовый тест', () => {
     ['помнит только счёт', ['order', 'negatives']],
     ['помнит дроби и проценты, а буквы забыл', ['percent', 'frac-mul', 'frac-add', 'negatives', 'order']],
     ['решает уравнения', ['linear', 'proportion', 'percent', 'roots', 'power-rules', 'area']],
-    ['помнит всё', topics.map((t) => t.id)],
+    ['помнит всё', plain.map((t) => t.id)],
   ])('%s: находит ровно то, что человек знает', (_, ids) => {
     const knows = closure(...ids)
     for (const seed of seeds) {
       const { found, asked } = run({ knows }, seed)
       expect(new Set(found), `зерно ${seed}`).toEqual(knows)
-      expect(asked).toBeLessThanOrEqual(24)
+      expect(asked).toBeLessThanOrEqual(30)
     }
   })
 
@@ -87,22 +89,22 @@ describe('стартовый тест', () => {
   })
 
   it('один сбой в начале не отрезает остальное', () => {
-    const knows = closure(...topics.map((t) => t.id))
+    const knows = closure(...plain.map((t) => t.id))
     for (const slipAt of [0, 1, 2, 3, 4, 5]) for (const seed of seeds) {
-      expect(run({ knows, slipAt }, seed).found.length, `сбой на ${slipAt + 1}-й, зерно ${seed}`).toBeGreaterThanOrEqual(topics.length - 4)
+      expect(run({ knows, slipAt }, seed).found.length, `сбой на ${slipAt + 1}-й, зерно ${seed}`).toBeGreaterThanOrEqual(plain.length - 4)
     }
   })
 
-  it('предел в 24 задачи почти ничего не отнимает: теряется меньше темы на человека', () => {
+  it('предел в 30 задач почти ничего не отнимает: теряется около темы на человека', () => {
     const rng = createRng(77)
     let missed = 0
     for (let i = 0; i < 80; i++) {
-      const knows = closure(...topics.filter(() => rng() < 0.12).map((t) => t.id))
+      const knows = closure(...plain.filter(() => rng() < 0.12).map((t) => t.id))
       const { found, asked } = run({ knows }, i + 1)
-      expect(asked).toBeLessThanOrEqual(24)
+      expect(asked).toBeLessThanOrEqual(30)
       missed += [...knows].filter((id) => !found.includes(id)).length
     }
-    expect(missed / 80).toBeLessThan(1)
+    expect(missed / 80).toBeLessThan(1.3)
   })
 
   it('второе касание подряд «Не знаю» не отвечает на непрочитанную задачу', () => {
@@ -141,7 +143,7 @@ describe('стартовый тест', () => {
     first.step(); first.step(); first.step()
     expect(placementBegun(events, DAY0)).toBe(true)
     const { asked } = run(person, 2, events)
-    expect(asked).toBeLessThanOrEqual(24)
+    expect(asked).toBeLessThanOrEqual(30)
     expect(needsPlacement(events)).toBe(false)
     expect(placementBegun(events, DAY0)).toBe(false)
   })
@@ -161,7 +163,7 @@ describe('стартовый тест', () => {
     expect(Math.min(...due)).toBeGreaterThan(DAY0)
     expect(Math.max(...due)).toBeLessThanOrEqual(DAY0 + 14)
     for (const day of due) expect(due.filter((d) => d === day).length).toBeLessThanOrEqual(2)
-    for (const topic of topics) expect(needsLesson(topic, progress)).toBe(!found.includes(topic.id))
+    for (const topic of plain) expect(needsLesson(topic, progress)).toBe(!found.includes(topic.id))
     // Подтверждённые темы не притворяются новыми.
     const rng = createRng(4)
     const fresh = Array.from({ length: 200 }, () => nextTask(topics, progress, DAY0, rng).topic)

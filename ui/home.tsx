@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 import type { Activity } from '../content/types'
+import type { Piece } from '../engine/story'
 import far from '../design/nebula/far.webp'
 import hole from '../design/nebula/hole.webp'
 import { Formula } from './formula'
-import { Go, Sliders } from './icons'
+import { Book, Go, Sliders } from './icons'
 import { prepareFall } from './motion'
 import { arrive, drawLamps, lampSpots, settle } from './sky'
 import { daysText, glue } from './text'
@@ -19,6 +20,8 @@ export interface HomeView {
   notice: string | null
   /** Чем можно заняться. Выбор появляется, когда есть из чего. */
   choices: Activity[]
+  /** Истории, которые уже можно перечитать. */
+  stories: Piece[]
 }
 
 /** Насколько слои расходятся, когда небо ведут пальцем. */
@@ -29,12 +32,13 @@ const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const NAMES: Record<Activity, string> = { count: 'Счёт', figures: 'Фигуры' }
 
-export function Home({ view, on, activity, onChoose, onStart, onSettings }: {
+export function Home({ view, on, activity, onChoose, onStart, onStories, onSettings }: {
   view: HomeView
   on: boolean
   activity: Activity
   onChoose: (activity: Activity) => void
   onStart: () => void
+  onStories: () => void
   onSettings: () => void
 }) {
   const scene = useRef<HTMLDivElement>(null)
@@ -51,7 +55,7 @@ export function Home({ view, on, activity, onChoose, onStart, onSettings }: {
     drawLamps(lights.current, old)
     settle((x, y) => {
       const left = place.left + x * zoom - app.left
-      return place.top + y * zoom < bar.bottom && (left < 210 || left > app.width - 70)
+      return place.top + y * zoom < bar.bottom && (left < 210 || left > app.width - (view.stories.length ? 126 : 70))
     })
   }, [on, view])
 
@@ -89,6 +93,7 @@ export function Home({ view, on, activity, onChoose, onStart, onSettings }: {
     <main class={`screen ${on ? 'on' : ''}`} id="home">
       <div class="bar">
         <div class="streak">{view.days !== null && daysText(view.days)}</div>
+        {view.stories.length > 0 && <button class="round glass" aria-label="Истории" onClick={onStories}><Book /></button>}
         <button class="round glass" aria-label="Настройки" onClick={onSettings}><Sliders /></button>
       </div>
       <div

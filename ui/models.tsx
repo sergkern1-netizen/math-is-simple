@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact'
 import type { Scene } from '../content/types'
 import { show } from '../engine/expr'
 import { count, Grip, MID, Text, tidy, type Control, type ModelProps } from './grip'
+import { Columns, Cover, Hops, Places, Rows } from './counters'
 import { Corners, Cubes, Fan, Grow, Halves, Pairs, Plot, Slices, Stairs, Swing, Wheel } from './shapes'
 
 /** Живые картинки. Каждая рисует числа, которые ей дали, и отдаёт палец обратно в числа. Что они значат, знает только содержание. */
@@ -29,7 +30,7 @@ function Line({ v, hold, onRest }: ModelProps) {
       {v.end !== undefined && arc(x, v.end, 'jump two')}
       {v.hop !== undefined && count(Math.abs(Math.round(x / v.hop))).map((i) => arc(i * Math.abs(v.hop!) * Math.sign(x), (i + 1) * Math.abs(v.hop!) * Math.sign(x), 'jump'))}
       {!hold.x && <circle class="start" cx={at(x)} cy={y} r="8" />}
-      {v.pair !== undefined && <>{arc(x, v.pair, 'jump two')}<circle class="weight" cx={at(v.pair)} cy={y} r="8" /><Text x={at(v.pair)} y={y + 50} class="tag">{show(v.pair)}</Text></>}
+      {v.pair !== undefined && <>{arc(x, v.pair, 'jump two')}<circle class="weight" cx={at(v.pair)} cy={y} r="8" />{Math.abs(at(v.pair) - at(x)) > 20 && <Text x={at(v.pair)} y={y + 50} class="tag">{show(v.pair)}</Text>}</>}
       <Text x={at(x)} y={y + 50} class="hot">{show(x / by)}</Text>
       <Grip x={at(x)} y={y} pulls={[[hold.x, (px) => from + (px - 22) / unit]]} onRest={onRest} />
     </>
@@ -280,6 +281,7 @@ function Tilt({ v }: ModelProps) {
 export const models: Record<Scene['kind'], (props: ModelProps) => ComponentChildren> = {
   line: Line, twin: Twin, grid: Grid, bar: Bar, folds: Folds, chain: Chain, tiles: Tiles, balance: Balance, parabola: Parabola, triangle: Triangle, pyth: Pyth, tilt: Tilt,
   plot: Plot, pairs: Pairs, stairs: Stairs, halves: Halves, corners: Corners, fan: Fan, wheel: Wheel, slices: Slices, grow: Grow, cubes: Cubes, swing: Swing,
+  places: Places, rows: Rows, hops: Hops, cover: Cover, columns: Columns,
 }
 
 /** Обычный ползунок для картинок, где потянуть саму фигуру не за что. */

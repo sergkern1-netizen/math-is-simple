@@ -1,24 +1,20 @@
 import type { Drawing } from '../engine/types'
-import { close, holds, read } from './math'
+import { holds, read } from './math'
+import { checks as bukvy } from './deep/bukvy'
+import { checks as deliteli } from './deep/deliteli'
+import { checks as drobi } from './deep/drobi'
+import { checks as figury } from './deep/figury'
+import { checks as grafiki } from './deep/grafiki'
+import { checks as mery } from './deep/mery'
+import { checks as mesta } from './deep/mesta'
+import { checks as puti } from './deep/puti'
+import { checks as ryady } from './deep/ryady'
+import { checks as schet } from './deep/schet'
+import { checks as stepeni } from './deep/stepeni'
+import { checks as stolbik } from './deep/stolbik'
+import { checks as ugly } from './deep/ugly'
+import { num, range, same, solve, type Shown } from './deep/tools'
 
-/** То, что видит человек: строки примера, числа в них, чертёж и ответ приложения. */
-export interface Shown { lines: string[]; n: number[]; value: number; labels: Record<string, string>; size: Record<string, number> }
-
-const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
-const num = (text = '') => Number(text.replace('−', '-').replace('°', ''))
-const same = (a: number, b: number) => close(a, b)
-
-/** Решает систему перебором по прямой: из каждой строки «левая = правая» получается линейное уравнение. */
-function solve(rows: string[]): { x: number; y: number } {
-  const [first, second] = rows.map((row) => {
-    const [left, right] = row.split(' = ') as [string, string]
-    const at = (x: number, y: number) => read(left, { x, y }) - read(right, { x, y })
-    const c = at(0, 0)
-    return { a: at(1, 0) - c, b: at(0, 1) - c, c }
-  }) as [{ a: number; b: number; c: number }, { a: number; b: number; c: number }]
-  const d = first.a * second.b - second.a * first.b
-  return { x: (first.b * second.c - second.b * first.c) / d, y: (second.a * first.c - first.a * second.c) / d }
-}
 const system = ({ lines, value }: Shown) => same(solve(lines.slice(0, 2))[lines[2]!.at(-5) as 'x' | 'y'], value)
 
 /** Самая низкая или самая высокая точка кривой из первой строки, найденная по трём её точкам. */
@@ -35,6 +31,8 @@ const terms = (text: string) => text.split(', ').filter((t) => /\d/.test(t)).map
 
 /** Как проверить пример каждого вида, не заглядывая в его данные. */
 export const CHECKS: Record<string, (shown: Shown) => boolean> = {
+  ...schet, ...stolbik, ...deliteli, ...drobi, ...mery, ...puti, ...stepeni, ...bukvy, ...figury, ...mesta, ...grafiki, ...ryady, ...ugly,
+
   'inequality/greatest': ({ lines, value }) => value === Math.max(...range(-60, 60).filter((x) => holds(lines[0]!, { x }))),
   'inequality/smallest': ({ lines, value }) => value === Math.min(...range(-60, 60).filter((x) => holds(lines[0]!, { x }))),
   'inequality/between': ({ lines, value }) => value === range(-60, 60).filter((x) => holds(lines[0]!, { x })).length,

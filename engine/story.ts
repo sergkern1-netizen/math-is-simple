@@ -12,6 +12,7 @@ export const storyOf = ({ id: topic, story }: Topic): Piece => ({ topic, id: 'st
 
 /** Всё, что есть о теме, по порядку: история, потом приёмы вперемешку с фактами. */
 export function piecesOf(topic: Topic): Piece[] {
+  if (topic.deep) return []
   const { ways, facts } = topic.story
   const mixed = Array.from({ length: Math.max(ways.length, facts.length) }, (_, i): Piece[] => [
     ...ways.slice(i, i + 1).map(({ id, title, pages }): Piece => ({ topic: topic.id, id, kind: 'way', title, pages })),
@@ -19,6 +20,10 @@ export function piecesOf(topic: Topic): Piece[] {
   ])
   return [storyOf(topic), ...mixed.flat()]
 }
+
+/** Истории, которые человек уже слышал, последняя сверху. К ним можно вернуться. */
+export const heardStories = (topics: Topic[], progress: Progress): Piece[] =>
+  [...progress.told].reverse().flatMap((key) => topics.filter((t) => key === pieceKey(t.id, 'story')).map(storyOf))
 
 /**
  * Рассказ между примерами. Он о том, что человек только что решал, а когда там всё рассказано, о других знакомых темах.

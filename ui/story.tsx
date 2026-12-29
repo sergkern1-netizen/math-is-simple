@@ -18,8 +18,11 @@ const Drawing = ({ name }: { name: string }) => {
   return <svg class="model still-life" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} aria-hidden="true"><Shape /></svg>
 }
 
-/** Рассказ: история темы, приём не из учебника или один факт. Уйти к примерам можно с любой страницы. */
-export function StoryView({ piece, onDone }: { piece: Piece; onDone: (finished: boolean) => void }) {
+/**
+ * Рассказ: история темы, приём не из учебника или один факт. Уйти к примерам можно с любой страницы.
+ * В конце истории кнопка «Подробнее» открывает полную.
+ */
+export function StoryView({ piece, onDone, onMore }: { piece: Piece; onDone: (finished: boolean) => void; onMore: (piece: Piece) => void }) {
   const [at, setAt] = useState(0)
   const { kind, title, pages } = piece
   const page = pages[at]!
@@ -39,7 +42,12 @@ export function StoryView({ piece, onDone }: { piece: Piece; onDone: (finished: 
       <div class="foot-button">
         <button class="button" onClick={() => (last ? onDone(true) : setAt(at + 1))}>{last ? 'К примерам' : 'Дальше'}</button>
         {pages.length > 1 && (at > 0
-          ? <button class="button bare" onClick={() => setAt(at - 1)}>Назад</button>
+          ? (
+            <div class="pair">
+              <button class="button bare" onClick={() => setAt(at - 1)}>Назад</button>
+              {last && kind === 'story' && <button class="button soft" onClick={() => onMore(piece)}>Подробнее</button>}
+            </div>
+          )
           : <button class="button bare" onClick={() => onDone(false)}>Сразу к примерам</button>)}
       </div>
     </div>

@@ -50,7 +50,7 @@ const emptyProgress = (): Progress => ({
 })
 
 const emptyTopic = (): TopicState => ({
-  status: 'learning', lit: false, dim: false, stage: 0, dueDay: null, successDays: 0, fails: 0, soft: 1, answered: 0, placed: false, noveltyCounted: false,
+  status: 'learning', lit: false, dim: false, stage: 0, dueDay: null, successDays: 0, fails: 0, soft: 1, answered: 0, once: false, placed: false, noveltyCounted: false,
   facts: {}, last: [], times: [], correctTotal: 0, correctDays: 0, lastCorrectDay: -1, check: null, pulledFrom: null,
 })
 
@@ -61,12 +61,18 @@ const pushKeeping = <T>(list: T[], item: T, limit: number): void => {
 
 export const isKnown = (state: TopicState | undefined): boolean => state?.status === 'mastered' || state?.status === 'fixed'
 
-/** Тема открыта, когда все предпосылки освоены. */
-export const isOpen = (topic: Topic, progress: Progress): boolean => topic.requires.every((id) => isKnown(progress.topics[id]))
+/**
+ * Новая тема открывается, когда все предпосылки освоены. Начатая не закрывается обратно: если предпосылка подзабылась,
+ * её вспоминают рядом, а не запирают из-за неё всё, что человек уже решал.
+ */
+export function isOpen(topic: Topic, progress: Progress): boolean {
+  const begun = Object.keys(progress.topics[topic.id]?.facts ?? {}).length > 0
+  return topic.requires.every((id) => isKnown(progress.topics[id]) || (begun && progress.topics[id]?.once))
+}
 
 /** Перед первым примером новой темы идёт знакомство. Кто тему уже освоил, тому оно не навязывается. */
 export const needsLesson = (topic: Topic, progress: Progress): boolean =>
-  !progress.met.includes(topic.id) && !isKnown(progress.topics[topic.id])
+  !topic.deep && !progress.met.includes(topic.id) && !isKnown(progress.topics[topic.id])
 
 /** С прошлой встречи с фактом прошло достаточно: другие примеры или ночь. Теперь верный ответ значит память. */
 export const isSpaced = (topic: Topic, progress: Progress, fact: FactState, day: number): boolean =>
@@ -106,12 +112,12 @@ function keepMilestone(topics: Topic[], progress: Progress, { topic, reached, da
     if (dueDay !== undefined) Object.assign(state, { placed: true, dueDay })
   }
   if (reached === 'lit' && !state.lit) {
-    Object.assign(state, { status: 'fixed', lit: true, dim: false, successDays: DAYS_TO_FIX, stage: DAYS_TO_FIX - 1, dueDay: day + INTERVALS[DAYS_TO_FIX - 1]!, check: null })
+    Object.assign(state, { status: 'fixed', once: true, lit: true, dim: false, successDays: DAYS_TO_FIX, stage: DAYS_TO_FIX - 1, dueDay: day + INTERVALS[DAYS_TO_FIX - 1]!, check: null })
   }
 }
 
 function becomeMastered(state: TopicState, day: number): void {
-  Object.assign(state, { status: 'mastered', stage: 0, dueDay: day + INTERVALS[0]!, successDays: 1, fails: 0, check: null, pulledFrom: null })
+  Object.assign(state, { status: 'mastered', once: true, stage: 0, dueDay: day + INTERVALS[0]!, successDays: 1, fails: 0, check: null, pulledFrom: null })
 }
 
 /** День записи. Перелёт на день назад сглаживается, а сбившиеся вперёд часы не замораживают занятия. */
@@ -158,7 +164,8 @@ function applyAnswer(topics: Topic[], progress: Progress, event: AnswerEvent): M
   const fresh = !state.facts[factId]
   const fact = (state.facts[factId] ??= { seen: 0, correct: 0, lastCorrect: true, lastIndex: progress.count, solid: false, lapses: 0, lapseDay: -1, lastDay: day, last: [] })
   // Верный и быстрый ответ на новое значит, что человек это уже знал. Если время не считалось, верим ответу.
-  if (fresh && !(correct && (inGoal || !timed))) {
+  // Углублённые задачи нового не вводят: они о том, что уже освоено.
+  if (fresh && !topic.deep && !(correct && (inGoal || !timed))) {
     progress.newToday += topic.kind === 'method' && !state.noveltyCounted ? 3 : 1
     state.noveltyCounted = true
   }
@@ -172,7 +179,8 @@ function applyAnswer(topics: Topic[], progress: Progress, event: AnswerEvent): M
   fact.lastDay = day
   state.answered++
   countGuess(progress, !correct && event.firstMs < GUESS_MS)
-  pushKeeping(progress.recent, { topic: topic.id, fact: factId, correct }, RECENT)
+  // Ошибка в трудной задаче не повод облегчать обычные.
+  if (!topic.deep) pushKeeping(progress.recent, { topic: topic.id, fact: factId, correct }, RECENT)
   pushKeeping(state.last, correct, ACCURACY_WINDOW)
   if (correct) {
     state.correctTotal++
@@ -255,6 +263,11 @@ const allReliable = (topic: Topic, { facts }: TopicState): boolean => topic.form
 
 function learn(topic: Topic, state: TopicState, day: number): void {
   const covered = () => listFacts(topic).every((id) => state.facts[id]?.solid) && allReliable(topic, state)
+  // Над такой задачей думают, и первые ошибки в ней обычны. Довольно, что каждый вид в итоге получается уверенно.
+  if (topic.deep) {
+    if (covered()) becomeMastered(state, day)
+    return
+  }
   if (topic.untimed) {
     if (isAccurate(state, ACCURACY_MIN_UNTIMED) && covered()) becomeMastered(state, day)
     return
@@ -293,7 +306,7 @@ function review(topic: Topic, state: TopicState, day: number, factId: string, co
     state.dueDay = Math.max(state.pulledFrom!, day + 1)
   } else {
     // Удачная проверка бывает и везением, поэтому для огонька тема и в целом должна решаться верно.
-    const firm = () => share(state.last) >= ACCURACY_SHARE && allReliable(topic, state)
+    const firm = () => (topic.deep || share(state.last) >= ACCURACY_SHARE) && allReliable(topic, state)
       && Object.keys(state.facts).length >= listFacts(topic).length * LAMP_SEEN
     if (pace <= Math.min(ownGoal, LAMP_SOFT) && ++state.successDays >= DAYS_TO_FIX && firm()) Object.assign(state, { status: 'fixed', lit: true, dim: false })
     if (pace <= ownGoal) state.stage = Math.min(state.stage + 1, state.lit ? INTERVALS.length - 1 : MAX_STAGE_UNLIT)

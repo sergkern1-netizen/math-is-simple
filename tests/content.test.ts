@@ -179,7 +179,7 @@ describe('чертежи', () => {
   })
 })
 
-describe.each(topics.map((topic) => ({ name: topic.id, lesson: topic.lesson })))('знакомство: $name', ({ lesson }) => {
+describe.each(topics.filter((t) => !t.deep).map((topic) => ({ name: topic.id, lesson: topic.lesson })))('знакомство: $name', ({ lesson }) => {
   it('есть вопрос, картинка и правило, без слов о месте на пути', () => {
     expect(lesson.scenes.length).toBeGreaterThan(0)
     const texts = [lesson.hook, lesson.rule, ...lesson.scenes.flatMap((s) => [s.say, s.live, s.seen])]
@@ -224,6 +224,22 @@ describe('генератор', () => {
     const topic = topics.find((t) => t.id === 'mult-hard')!
     const rng = createRng(1)
     for (let i = 0; i < 20; i++) expect([...makeTask(topic, topic.forms[0]!, rng, '7×8').prompt].filter((c) => /\d/.test(c)).sort().join('')).toBe('78')
+  })
+})
+
+describe('углублённые задачи', () => {
+  it('у каждого вида своя проверка, решающая задачу с нуля', () => {
+    expect(forms.filter((f) => f.topic.deep && !CHECKS[f.name]).map((f) => f.name)).toEqual([])
+  })
+
+  it('две на две мысли и две на догадку, с разбором и типичными ошибками', () => {
+    for (const { id, forms } of topics.filter((t) => t.deep)) {
+      expect(forms.map((f) => f.tier).sort(), id).toEqual([3, 3, 4, 4])
+      for (const f of forms) {
+        expect(f.steps.length, `${id}/${f.id}`).toBeGreaterThanOrEqual(2)
+        expect(f.mistakes.length, `${id}/${f.id}`).toBeGreaterThanOrEqual(2)
+      }
+    }
   })
 })
 

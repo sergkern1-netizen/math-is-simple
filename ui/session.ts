@@ -36,6 +36,8 @@ export interface SolveView {
   goalMs: number | null
   /** Тема, где скорость не меряется никогда. */
   untimed: boolean
+  /** Углублённая задача: над ней думают. */
+  deep: boolean
   /** Время последнего ответа, если оно засчитано. */
   tookMs: number | null
   /** Неверный ответ на этот пример, как он был набран. Остаётся, пока пример на экране. */
@@ -54,6 +56,8 @@ export interface SolveView {
 
 /** За столько секунд решается обычный короткий пример. Долгие задачи считаются за несколько таких. */
 const SHORT_TASK = 8
+/** Но не больше стольких, чтобы рассказ не приходил после каждой. */
+const LONG_WEIGHT = 5
 const LESSON_WEIGHT = 5
 const STORY_WEIGHT = 3
 /** Приём или факт короче истории. */
@@ -114,7 +118,7 @@ export function createSession({ topics, events, save, now, today, rng, activity 
   return {
     view: (): SolveView => ({
       phase, lesson: topic.lesson, piece, again: given !== null, task: attempt.task, input: attempt.input, startedAt: attempt.startedAt,
-      goalMs: goal, untimed: topic.untimed ?? false, tookMs, given, hint, missed, note, done,
+      goalMs: goal, untimed: topic.untimed ?? false, deep: topic.deep ?? false, tookMs, given, hint, missed, note, done,
       // Освоенная тема приходит на повторение, даже если её предпосылка откатилась.
       wide: topics.some((t) => t.forms.some((f) => f.over) && (isOpen(t, progress) || progress.topics[t.id] !== undefined)),
     }),
@@ -189,7 +193,7 @@ export function createSession({ topics, events, save, now, today, rng, activity 
       record(event)
       practised = [topic.id, ...practised.filter((id) => id !== topic.id)]
       const form = topic.forms.find((f) => f.id === task.form)!
-      done += Math.max(1, form.extraSeconds / SHORT_TASK)
+      done += Math.min(LONG_WEIGHT, Math.max(1, form.extraSeconds / SHORT_TASK))
       if (event.given === event.expected) phase = 'right'
       else {
         const mistake = findMistake(form, task.vars, event.given)

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { topics } from '../content'
 import sources from '../content/sources.json'
-import type { Page } from '../content/types'
+import type { Full, Page } from '../content/types'
 import { replay } from '../engine/replay'
 import { createRng } from '../engine/rng'
-import { nextPiece, piecesOf } from '../engine/story'
+import full from '../content/full.json'
+import { heardStories, nextPiece, piecesOf } from '../engine/story'
 import type { LogEvent } from '../engine/types'
 import { makeBackup, readBackup } from '../storage/backup'
 import { drawings } from '../ui/drawings'
@@ -47,6 +48,12 @@ describe('что рассказать между примерами', () => {
 
   it('когда рассказано всё, пауз больше нет', () => {
     expect(next([met('table'), ...['story', 'other', 'one', 'two'].map((piece) => told('table', piece))], ['table'])).toBeNull()
+  })
+
+  it('к услышанным историям можно вернуться: последняя сверху, приёмов и фактов среди них нет', () => {
+    const heard = (log: LogEvent[]) => heardStories(mini, replay(mini, log)).map((s) => s.topic)
+    expect(heard([met('table')])).toEqual([])
+    expect(heard([told('table', 'story'), told('table', 'one'), told('method', 'story'), told('исчезла', 'story')])).toEqual(['method', 'table'])
   })
 
   it('рассказанное попадает в копию прогресса', () => {
@@ -118,7 +125,7 @@ it('каждый рисунок к приёмам есть и нужен', () =>
   expect([...new Set(used)].sort()).toEqual(Object.keys(drawings).sort())
 })
 
-describe.each(topics.map((topic) => ({ name: topic.id, story: topic.story })))('история: $name', ({ name, story }) => {
+describe.each(topics.filter((t) => !t.deep).map((topic) => ({ name: topic.id, story: topic.story })))('история: $name', ({ name, story }) => {
   const origin = (sources as unknown as Record<string, { story: unknown[]; ways: Record<string, unknown[]>; facts: Record<string, unknown[]> }>)[name]
 
   it('есть заголовок, несколько страниц и факты, всё короткое', () => {
@@ -153,6 +160,29 @@ describe.each(topics.map((topic) => ({ name: topic.id, story: topic.story })))('
     const lists = [origin!.story, ...Object.values(origin!.facts), ...Object.values(origin!.ways)]
     for (const list of lists) expect(list.length).toBeGreaterThan(0)
     for (const link of lists.flat()) expect(link).toMatch(/^https?:\/\/\S+$/)
+  })
+})
+
+describe.each(topics.filter((t) => !t.deep).map((topic) => ({ name: topic.id })))('полная история: $name', ({ name }) => {
+  const { parts, unknown, sources: from } = (full as Record<string, Full>)[name]!
+
+  it('длиннее короткой, разбита на части с картинками, и слова в ней те же, что везде', () => {
+    expect(parts.length).toBeGreaterThanOrEqual(5)
+    expect(new Set(parts.map((p) => p.title)).size).toBe(parts.length)
+    expect(parts.flatMap((p) => p.text).join('').length).toBeGreaterThan(3000)
+    const drawn = parts.flatMap((p) => p.scene ?? []).map((scene) => parseScene(scene).name)
+    expect(drawn.length).toBeGreaterThanOrEqual(3)
+    for (const scene of drawn) expect(Object.keys(scenes)).toContain(scene)
+    for (const text of [unknown ?? '', ...parts.flatMap((p) => [p.title, p.show ?? '', ...p.text])]) expect(text).not.toMatch(BANNED)
+  })
+
+  it('видно, откуда это известно', () => {
+    expect(from.length).toBeGreaterThanOrEqual(5)
+    expect(new Set(from.map((s) => s.url)).size).toBe(from.length)
+    for (const { title, url } of from) {
+      expect(title).not.toBe('')
+      expect(url).toMatch(/^https?:\/\/\S+$/)
+    }
   })
 })
 

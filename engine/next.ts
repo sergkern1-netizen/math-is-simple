@@ -20,6 +20,9 @@ const DUE_CROWD = 5
 const PATIENCE = 60
 /** Столько тем осваивается одновременно. Следующая ждёт, чтобы знакомства не шли одно за другим. */
 const MAX_LEARNING = 2
+/** Набор углублённых задач сверх этого один, и попадается он реже нового. */
+const MAX_DEEP = 1
+const DEEP_SHARE = 0.6
 
 export function nextTask(topics: Topic[], progress: Progress, today: number, rng: Rng, activity: Activity = 'count'): Task {
   const chosen = topics.filter((t) => t.activity === activity)
@@ -89,7 +92,7 @@ export function nextTask(topics: Topic[], progress: Progress, today: number, rng
     const states = factsIn(topic)
     const unseen = factsOf(topic).filter((f) => !states[f.id])
     const shaky = Object.values(states).filter((s) => !s.lastCorrect || (!s.solid && s.correct < 3)).length
-    if (unseen.length && mayBeNew && shaky < MAX_SHAKY && (!Object.keys(states).length || rng() < 0.7)) {
+    if (unseen.length && (topic.deep ? !struggling : mayBeNew) && shaky < MAX_SHAKY && (!Object.keys(states).length || rng() < 0.7)) {
       return task(topic, pick(rng, unseen.filter((f) => f.tier === unseen[0]!.tier)))
     }
     return familiar(topic)
@@ -99,13 +102,20 @@ export function nextTask(topics: Topic[], progress: Progress, today: number, rng
   const hasUnseen = (topic: Topic) => !stateOf(topic)?.placed && factsOf(topic).some((f) => !factsIn(topic)[f.id])
   const isBegun = (topic: Topic) => Object.keys(factsIn(topic)).length > 0
   // Тема, которая долго не даётся, места не занимает: пусть рядом будет что-то ещё.
-  const learningNow = mine.filter((t) => isBegun(t) && !isKnown(stateOf(t)) && stateOf(t)!.answered < PATIENCE).length
-  const current = mine.filter((t) => isOpen(t, progress)
+  const taking = mine.filter((t) => isBegun(t) && !isKnown(stateOf(t)) && stateOf(t)!.answered < PATIENCE)
+  const learningNow = taking.filter((t) => !t.deep).length
+  const deepBegun = taking.length - learningNow
+  const current = mine.filter((t) => !t.deep && isOpen(t, progress)
     && (isKnown(stateOf(t)) ? mayBeNew && hasUnseen(t) : isBegun(t) || learningNow < MAX_LEARNING))
+  // Углублённые задачи идут рядом с новым. Пока обычное не даётся, их нет.
+  const deep = struggling ? [] : mine.filter((t) => t.deep && isOpen(t, progress) && !isKnown(stateOf(t)))
+  current.push(...deep.filter(isBegun))
+  const waiting = deep.filter((t) => !isBegun(t))
+  if (deepBegun < MAX_DEEP && waiting.length) current.push(pick(rng, waiting))
   const somethingCurrent = (): Task | null => {
     let left = current
     while (left.length) {
-      const topic = pickWeighted(rng, left, (t) => PATIENCE / (PATIENCE + (stateOf(t)?.answered ?? 0)))
+      const topic = pickWeighted(rng, left, (t) => (t.deep ? DEEP_SHARE : 1) * PATIENCE / (PATIENCE + (stateOf(t)?.answered ?? 0)))
       const found = learning(topic)
       if (found) return found
       left = left.filter((t) => t !== topic)

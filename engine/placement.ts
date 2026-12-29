@@ -11,7 +11,7 @@ import type { LogEvent, MilestoneEvent, ProbeEvent, Progress, Task } from './typ
 const VOTES = 2
 /** После стольких верных быстрых ответов подряд удача исключена: дальше на тему хватает одного. */
 const TRUST = 8
-const MAX_PROBES = 24
+const MAX_PROBES = 30
 /** Вес среднего случая рядом с худшим. Чем пестрее знания, тем больше задач: от пятнадцати до предела. */
 const BOLDNESS = 0.3
 /** Знакомое решают хотя бы вчетверо медленнее цели. Ещё медленнее значит, что человек выводил ответ заново. */
@@ -48,7 +48,9 @@ function related(topics: Topic[]): { before: Map<string, Set<string>>; after: Ma
 
 export interface PlacementState { known: Set<string>; next: Topic | null; probes: ProbeEvent[]; share: number }
 
-export function placementState(topics: Topic[], progress: Progress, log: readonly LogEvent[], today: number): PlacementState {
+export function placementState(all: Topic[], progress: Progress, log: readonly LogEvent[], today: number): PlacementState {
+  // Углублённое тест не спрашивает: оно открывается само вслед за своей темой.
+  const topics = all.filter((t) => !t.deep)
   const { before, after } = related(topics)
   const probes = probesOf(log, today)
   const votes = new Map<string, { yes: number; slow: number; no: number; refusals: number }>()

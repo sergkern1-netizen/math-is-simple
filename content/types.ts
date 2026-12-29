@@ -17,6 +17,8 @@ export interface Topic {
   quiet?: boolean
   /** Решается в несколько шагов: скорость не меряется, важна только верность. */
   untimed?: boolean
+  /** Углублённые задачи к теме, стоящей в requires. Открываются, когда она освоена, и ничего за собой не держат. */
+  deep?: boolean
   /** Знакомство с темой: идёт перед первым примером. */
   lesson: Lesson
   /** Откуда это взялось: идёт после правила и между примерами. */
@@ -53,6 +55,15 @@ export interface Page {
   scene?: string
 }
 
+/** Полная история темы: то, что за кнопкой «Подробнее». Собирается из docs/stories/full, правила в docs/full.md. */
+export interface Full {
+  /** after: после какого абзаца стоит запись show, обычно после первого. */
+  parts: { title: string; text: string[]; show?: string; after?: number; scene?: string }[]
+  /** Чего не знают или о чём спорят. */
+  unknown?: string
+  sources: { title: string; url: string }[]
+}
+
 /** Факт на одну-две фразы. */
 export interface Fact extends Page { id: string }
 
@@ -69,6 +80,7 @@ export interface Scene {
   say: string
   kind: 'line' | 'twin' | 'grid' | 'bar' | 'folds' | 'chain' | 'tiles' | 'balance' | 'parabola' | 'triangle' | 'pyth' | 'tilt'
     | 'plot' | 'pairs' | 'stairs' | 'halves' | 'corners' | 'fan' | 'wheel' | 'slices' | 'grow' | 'cubes' | 'swing'
+    | 'places' | 'rows' | 'hops' | 'cover' | 'columns'
   /** Что двигается: имя, границы, начало и ручка картинки. slider: обычный ползунок под картинкой. */
   drag: Record<string, { on: string; from: number; to: number; start: number }>
   /** Из чего собрана картинка: формулы от того, что двигается. */
@@ -85,8 +97,8 @@ export interface Scene {
 
 export interface Form {
   id: string
-  /** 1 легче, 3 труднее. */
-  tier: 1 | 2 | 3
+  /** 1 легче, 3 труднее. В углублённых задачах 3: две мысли сразу, 4: нужна догадка. Правила в docs/deep.md. */
+  tier: 1 | 2 | 3 | 4
   /** Имя переменной и границы, включая концы. */
   vars: Record<string, [number, number]>
   /** Условия, которые должны выполняться все сразу. */
@@ -131,8 +143,11 @@ export interface Figure {
    * circle круг с радиусом r или поперечником d; slice кусок круга с углом g; ring кольцо, share: радиус дырки к радиусу круга.
    * pair две одинаковые формы: w и h у маленькой, W и H у большой; cut треугольник с линией вдоль низа: t и u части стороны, s линия, W низ.
    * plot прямая на клетках через точки (x1; y1) и (x2; y2), подписи p и q отмечают сами точки.
+   * points до трёх точек на клетках с именами p, q, r; join 1: соединить по порядку, 2: ещё и замкнуть.
+   * chart четыре столбика высотой a, b, c, d до 10 с подписями снизу; box коробка: w ширина, d глубина, h высота.
    */
   kind: 'rect' | 'triangle' | 'right' | 'corner' | 'angles' | 'outside' | 'beside' | 'parallel' | 'circle' | 'slice' | 'ring' | 'pair' | 'cut' | 'plot'
+    | 'points' | 'chart' | 'box'
   size: Record<string, string>
   labels: Record<string, string>
 }

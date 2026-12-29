@@ -19,6 +19,38 @@ function fit(line: HTMLElement): void {
   }
 }
 
+/** Строки условия из одних знаков одного размера, и строка с ответом не крупнее их. */
+function fitWidth(exam: HTMLElement): void {
+  const given = [...exam.querySelectorAll<HTMLElement>('.tell.math')]
+  const line = exam.querySelector<HTMLElement>('.eq')!
+  given.forEach(fit)
+  fit(line)
+  if (!given.length) return
+  const size = (el: HTMLElement) => parseFloat(getComputedStyle(el).fontSize)
+  const least = Math.min(...given.map(size))
+  for (const el of given) el.style.fontSize = `${least}px`
+  if (size(line) > least) line.style.fontSize = `${least}px`
+}
+
+/** Сколько оставить до клавиатуры, а в стартовом тесте до кнопки «Не знаю». */
+const GAP = 8
+const PASS_GAP = 62
+/**
+ * Длинная задача с разбором помещается над клавиатурой: сначала текст уступает по размеру в два шага,
+ * а если и этого мало, условие с разбором прокручиваются.
+ */
+function settle(exam: HTMLElement): void {
+  const stage = exam.parentElement!
+  const read = exam.scrollTop
+  const room = stage.clientHeight - (stage.querySelector('.pass') ? PASS_GAP : GAP)
+  for (const step of ['', '1', '2', 'scroll']) {
+    exam.dataset.fit = step
+    fitWidth(exam)
+    if (step === 'scroll' || exam.offsetTop + exam.offsetHeight <= room) break
+  }
+  exam.scrollTop = read
+}
+
 /** Луч сжимается к центру за время личной цели и просто гаснет. */
 function Ray({ ms }: { ms: number }) {
   const ray = useRef<HTMLElement>(null)
@@ -54,18 +86,18 @@ function linesOf(prompt: string): { given: string[]; line: string } {
 
 /** Условие, чертёж и строка с ответом. Одинаковы в занятии и в стартовом тесте. */
 export function Exam({ task, input, lit = false, children }: { task: Task; input: string; lit?: boolean; children: ComponentChildren }) {
-  const line = useRef<HTMLDivElement>(null)
+  const exam = useRef<HTMLDivElement>(null)
   const { given, line: last } = linesOf(task.prompt)
 
-  useLayoutEffect(() => { fit(line.current!) }, [task, input])
+  useLayoutEffect(() => settle(exam.current!))
   // Запасной шрифт на компьютере может загрузиться после первого примера.
-  useEffect(() => { void document.fonts?.ready.then(() => line.current && fit(line.current)) }, [])
+  useEffect(() => { void document.fonts?.ready.then(() => exam.current && settle(exam.current)) }, [])
 
   return (
-    <div class={`exam ${task.figure ? 'drawn' : ''}`}>
+    <div class={`exam ${task.figure ? 'drawn' : ''}`} ref={exam}>
       {task.figure && <Figure {...task.figure} />}
-      {given.map((text, i) => <p key={i} class={/[а-яё]/i.test(text) ? 'tell' : 'tell math'}><Formula text={glue(text)} /></p>)}
-      <div class={`eq ${given.length || task.figure ? 's' : sizeOf(last)}`} ref={line} role="math" aria-label={speak(`${given.join('. ')} ${last}`)}>
+      {given.map((text, i) => <p key={i} class={/[а-яё]/i.test(text) ? 'tell' : 'tell math'}><span><Formula text={glue(text)} /></span></p>)}
+      <div class={`eq ${given.length || task.figure ? 's' : sizeOf(last)}`} role="math" aria-label={speak(`${given.join('. ')} ${last}`)}>
         <span><Formula text={glue(last)} slot={<Typed input={input} lit={lit} />} /></span>
       </div>
       {children}
@@ -75,7 +107,7 @@ export function Exam({ task, input, lit = false, children }: { task: Task; input
 
 export function Solve({ view, saveFailed, onNext, onRecall }: { view: SolveView; saveFailed: boolean; onNext: () => void; onRecall: () => void }) {
   const stage = useRef<HTMLDivElement>(null)
-  const { task, phase, goalMs, untimed, tookMs, given, hint, missed, note, input } = view
+  const { task, phase, goalMs, untimed, deep, tookMs, given, hint, missed, note, input } = view
   const right = phase === 'right'
 
   // Верный ответ недолго светится, потом пример сам сменяется следующим.
@@ -106,7 +138,7 @@ export function Solve({ view, saveFailed, onNext, onRecall }: { view: SolveView;
             <div class="status" role="status">
               {right ? <><b>Верно{tookMs !== null && ','}</b>{tookMs !== null && ` ${seconds(tookMs)}`}</>
                 : hint ? <b>{hint}</b> : saveFailed ? 'Ответы не записываются. Сохрани копию в настройках'
-                  : untimed ? 'здесь скорость не важна' : goalMs === null ? 'сейчас время не считается' : `твоя цель ${seconds(goalMs)}`}
+                  : deep ? 'тут стоит подумать, можно с листком' : untimed ? 'здесь скорость не важна' : goalMs === null ? 'сейчас время не считается' : `твоя цель ${seconds(goalMs)}`}
             </div>
           )
           : (

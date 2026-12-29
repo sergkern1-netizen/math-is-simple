@@ -37,6 +37,58 @@
    ]
   }
  },
+ "column": {
+  "story": [
+   "https://archive.org/stream/historyofmathema031897mbp/historyofmathema031897mbp_djvu.txt",
+   "https://en.wikipedia.org/wiki/Principles_of_Hindu_Reckoning",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Al-Uqlidisi/",
+   "https://www.gutenberg.org/cache/epub/22599/pg22599.txt",
+   "https://researchonline.lse.ac.uk/id/eprint/27613",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Ries/",
+   "https://en.wikipedia.org/wiki/Adam_Ries",
+   "https://en.wikipedia.org/wiki/Subtraction",
+   "https://de.wikipedia.org/wiki/Subtraktion",
+   "https://www.fourmilab.ch/babbage/lpae.html",
+   "https://en.wikipedia.org/wiki/Carry-lookahead_adder"
+  ],
+  "ways": {
+   "sleva": [
+    "https://archive.org/stream/historyofmathema031897mbp/historyofmathema031897mbp_djvu.txt",
+    "https://en.wikipedia.org/wiki/Principles_of_Hindu_Reckoning"
+   ],
+   "perevertysh": [
+    "https://en.wikipedia.org/wiki/Lychrel_number",
+    "https://mathworld.wolfram.com/196-Algorithm.html"
+   ],
+   "kaprekar": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Kaprekar/",
+    "https://plus.maths.org/mysterious-number-6174"
+   ],
+   "dve-stroki": [
+    "https://en.wikipedia.org/wiki/Carry-save_adder",
+    "https://en.wikipedia.org/wiki/Carry-lookahead_adder",
+    "https://ar5iv.labs.arxiv.org/html/0801.4040"
+   ]
+  },
+  "facts": {
+   "gravyura": [
+    "https://robeastaway.com/blog/Boethius-blunders",
+    "https://incois.gov.in/Tutor/science+society/lectures/illustrations/lecture6/margarita.html",
+    "https://en.wikipedia.org/wiki/Algorism"
+   ],
+   "pomoshchnik": [
+    "https://www.fourmilab.ch/babbage/lpae.html"
+   ],
+   "koloda": [
+    "https://ar5iv.labs.arxiv.org/html/0806.3583"
+   ],
+   "rize": [
+    "https://en.wikipedia.org/wiki/Adam_Ries",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Ries/"
+   ]
+  }
+ },
  "mult-easy": {
   "story": [
    "https://www.math.stonybrook.edu/~tony/scgp/catalogue/bab-mult.html",
@@ -126,6 +178,60 @@
    ]
   }
  },
+ "long-mult": {
+  "story": [
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/",
+   "https://en.wikipedia.org/wiki/Brahmagupta",
+   "https://archive.org/stream/historyofmathema031897mbp/historyofmathema031897mbp_djvu.txt",
+   "https://en.wikipedia.org/wiki/Principles_of_Hindu_Reckoning",
+   "https://en.wikipedia.org/wiki/Treviso_Arithmetic",
+   "https://annals.math.princeton.edu/2021/193-2/p04",
+   "https://theconversation.com/weve-found-a-quicker-way-to-multiply-really-big-numbers-114923",
+   "https://en.wikipedia.org/wiki/Multiplication_algorithm",
+   "https://vitalik.eth.limo/general/2026/12/07/what_ai_math_is_like_a_look_into_the_sub-n-log-n_multiplication_algorithm.html",
+   "https://en.wikipedia.org/wiki/Sch%C3%B6nhage%E2%80%93Strassen_algorithm"
+  ],
+  "ways": {
+   "krest": [
+    "https://archive.org/stream/historyofmathema031897mbp/historyofmathema031897mbp_djvu.txt",
+    "https://en.wikipedia.org/wiki/Treviso_Arithmetic"
+   ],
+   "trahtenberg": [
+    "https://en.wikipedia.org/wiki/Trachtenberg_system",
+    "https://theconversation.com/la-historia-del-sistema-de-multiplicacion-que-nacio-en-un-campo-de-concentracion-nazi-297800",
+    "https://phdn.org/archives/holocaust-history.org/questions/trachtenberg-jakow.shtml"
+   ],
+   "chetverti": [
+    "https://en.wikipedia.org/wiki/Multiplication_algorithm",
+    "https://locomat.loria.fr/locomat/reconstructed.html"
+   ],
+   "svertka": [
+    "https://en.wikipedia.org/wiki/Sch%C3%B6nhage%E2%80%93Strassen_algorithm",
+    "https://en.wikipedia.org/wiki/Convolution",
+    "https://theconversation.com/weve-found-a-quicker-way-to-multiply-really-big-numbers-114923"
+   ]
+  },
+  "facts": {
+   "palochki": [
+    "https://en.wikipedia.org/wiki/Genaille%E2%80%93Lucas_rulers",
+    "https://en.wikipedia.org/wiki/Napier%27s_bones",
+    "https://library.wolfram.com/infocenter/ID/3146"
+   ],
+   "koul": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Cole/",
+    "https://thatsmaths.com/2016/06/30/lecture-sans-paroles-the-factors-of-m67/",
+    "https://blog.oup.com/2015/10/number-theory-ecommerce/"
+   ],
+   "atomy": [
+    "https://theconversation.com/weve-found-a-quicker-way-to-multiply-really-big-numbers-114923",
+    "https://en.wikipedia.org/wiki/Galactic_algorithm"
+   ],
+   "korova": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/",
+    "https://en.wikipedia.org/wiki/Brahmagupta"
+   ]
+  }
+ },
  "division": {
   "story": [
    "https://www.open.edu/openlearn/mod/oucontent/view.php?id=4124&printable=1",
@@ -169,6 +275,54 @@
    ]
   }
  },
+ "long-div": {
+  "story": [
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Sun_Zi/",
+   "https://en.wikipedia.org/wiki/Rod_calculus",
+   "https://en.wikipedia.org/wiki/Principles_of_Hindu_Reckoning",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Kushyar/",
+   "https://archive.org/stream/historyofmathema031897mbp/historyofmathema031897mbp_djvu.txt",
+   "https://en.wikipedia.org/wiki/Long_division",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/operation/",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/m/",
+   "https://en.wikipedia.org/wiki/Modular_arithmetic",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/",
+   "https://en.wikipedia.org/wiki/International_Bank_Account_Number",
+   "https://www.iban.com/calculate-iban",
+   "https://en.wikipedia.org/wiki/Check_digit"
+  ],
+  "ways": {
+   "perebor": [
+    "https://en.wikipedia.org/wiki/Division_algorithm",
+    "https://www.righto.com/2024/12/this-die-photo-of-pentium-shows.html"
+   ],
+   "nedelya": [
+    "https://www.scientificamerican.com/article/calendar-algorithm/",
+    "https://en.wikipedia.org/wiki/Doomsday_rule"
+   ],
+   "tablichka": [
+    "https://archive.org/stream/historyofmathema031897mbp/historyofmathema031897mbp_djvu.txt"
+   ],
+   "kuski": [
+    "https://en.wikipedia.org/wiki/International_Bank_Account_Number",
+    "https://en.wikipedia.org/wiki/Modular_arithmetic"
+   ]
+  },
+  "facts": {
+   "knizhka": [
+    "https://en.wikipedia.org/wiki/ISBN",
+    "https://en.wikipedia.org/wiki/Check_digit",
+    "https://mathworld.wolfram.com/ISBN.html"
+   ],
+   "kerroll": [
+    "https://www.scientificamerican.com/article/calendar-algorithm/",
+    "https://en.wikipedia.org/wiki/Doomsday_rule"
+   ],
+   "zmeya": [
+    "https://archive.org/stream/historyofmathema031897mbp/historyofmathema031897mbp_djvu.txt"
+   ]
+  }
+ },
  "order": {
   "story": [
    "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/operation/",
@@ -206,6 +360,176 @@
    ],
    "storona": [
     "https://archive.org/stream/historyofmathema031756mbp/historyofmathema031756mbp_djvu.txt"
+   ]
+  }
+ },
+ "primes": {
+  "story": [
+   "http://aleph0.clarku.edu/~djoyce/elements/bookIX/propIX20.html",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Prime_numbers/",
+   "https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/",
+   "https://archive.org/stream/historyoftheoryo01dick/historyoftheoryo01dick_djvu.txt",
+   "https://en.wikipedia.org/wiki/Divisibility_rule",
+   "https://t5k.org/howmany.html",
+   "https://en.wikipedia.org/wiki/Prime_number_theorem",
+   "https://en.wikipedia.org/wiki/Goldbach%27s_conjecture",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Goldbach/",
+   "https://mathworld.wolfram.com/GoldbachConjecture.html",
+   "https://www.quantamagazine.org/yitang-zhang-proves-landmark-theorem-in-distribution-of-prime-numbers-20130519/",
+   "https://en.wikipedia.org/wiki/Twin_prime",
+   "https://mathworld.wolfram.com/BoundedGapsBetweenPrimes.html",
+   "https://en.wikipedia.org/wiki/Primality_test"
+  ],
+  "ways": {
+   "na7": [
+    "https://www.sefaria.org/api/texts/Avodah_Zarah.9b?context=0&commentary=0",
+    "https://archive.org/stream/historyoftheoryo01dick/historyoftheoryo01dick_djvu.txt"
+   ],
+   "tysyacha-odin": [
+    "https://en.wikipedia.org/wiki/1001_(number)",
+    "https://en.wikipedia.org/wiki/Divisibility_rule",
+    "https://archive.org/stream/historyoftheoryo01dick/historyoftheoryo01dick_djvu.txt"
+   ],
+   "dvadtsat-chetyre": [
+    "https://t5k.org/curios/page.php/24.html",
+    "https://proofwiki.org/wiki/Square_Modulo_24_of_Odd_Integer_Not_Divisible_by_3"
+   ],
+   "ferma": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Prime_numbers/",
+    "https://en.wikipedia.org/wiki/Fermat_pseudoprime",
+    "https://en.wikipedia.org/wiki/Primality_test"
+   ]
+  },
+  "facts": {
+   "rekord": [
+    "https://www.mersenne.org/primes/?press=M136279841",
+    "https://t5k.org/largest.html",
+    "https://en.wikipedia.org/wiki/Largest_known_prime_number"
+   ],
+   "cikady": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC2690011/",
+    "https://cicadas.uconn.edu/",
+    "https://en.wikipedia.org/wiki/Periodical_cicadas"
+   ],
+   "spiral": [
+    "https://en.wikipedia.org/wiki/Ulam_spiral",
+    "https://mathworld.wolfram.com/PrimeSpiral.html"
+   ],
+   "grotendik": [
+    "https://en.wikipedia.org/wiki/57_(number)"
+   ]
+  }
+ },
+ "gcd": {
+  "story": [
+   "http://aleph0.clarku.edu/~djoyce/java/elements/bookVII/propVII2.html",
+   "https://en.wikipedia.org/wiki/Euclidean_algorithm",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Nine_chapters/",
+   "https://zh.wikisource.org/wiki/九章算術",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Aryabhata_I/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Mahavira/",
+   "http://aleph0.clarku.edu/~djoyce/java/elements/bookVII/propVII34.html",
+   "https://archive.org/stream/HinduMathematics/HinduMathematics_djvu.txt",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Lame/",
+   "https://www.cut-the-knot.org/blue/LamesTheorem.shtml"
+  ],
+  "ways": {
+   "kuvshiny": [
+    "https://mathworld.wolfram.com/ThreeJugProblem.html",
+    "https://en.wikipedia.org/wiki/Water_pouring_puzzle",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Bachet/",
+    "https://arxiv.org/pdf/2308.13868"
+   ],
+   "shtein": [
+    "https://xlinux.nist.gov/dads/HTML/binaryGCD.html",
+    "https://en.wikipedia.org/wiki/Binary_GCD_algorithm",
+    "https://zh.wikisource.org/wiki/九章算術"
+   ],
+   "ritm": [
+    "http://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf",
+    "https://en.wikipedia.org/wiki/Euclidean_rhythm",
+    "https://en.wikipedia.org/wiki/Polyrhythm"
+   ],
+   "zub": [
+    "https://ik.imagekit.io/agmamedia/gt/issues/0121x/Hunting-Tooth.pdf",
+    "https://en.wikipedia.org/wiki/Gear_train"
+   ]
+  },
+  "facts": {
+   "ogon": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Mayan_mathematics/",
+    "https://en.wikipedia.org/wiki/New_Fire_ceremony"
+   ],
+   "zvezda": [
+    "https://mathworld.wolfram.com/StarPolygon.html",
+    "https://en.wikipedia.org/wiki/Star_polygon"
+   ],
+   "krug60": [
+    "https://mprl-series.mpg.de/proceedings/11/5/index.html",
+    "https://en.wikipedia.org/wiki/Sexagenary_cycle"
+   ],
+   "kusochki": [
+    "https://mathworld.wolfram.com/McNuggetNumber.html",
+    "https://en.wikipedia.org/wiki/Coin_problem"
+   ]
+  }
+ },
+ "parity": {
+  "story": [
+   "https://plato.stanford.edu/entries/pythagoreanism/",
+   "http://aleph0.clarku.edu/~djoyce/java/elements/bookIX/propIX21.html",
+   "https://en.wikipedia.org/wiki/Seven_Bridges_of_Königsberg",
+   "https://plus.maths.org/content/bridges-k-nigsberg",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Topology_in_mathematics/",
+   "https://math.dartmouth.edu/~euler/correspondence/correspondents/Marinoni.html",
+   "https://mathworld.wolfram.com/15Puzzle.html",
+   "https://en.wikipedia.org/wiki/15_puzzle",
+   "https://en.wikipedia.org/wiki/Pigeonhole_principle",
+   "https://en.wikipedia.org/wiki/Jean_Leurechon",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/p/",
+   "https://www.healthline.com/health/how-many-hairs-on-a-human-head",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Hamming/",
+   "https://en.wikipedia.org/wiki/Hamming_code"
+  ],
+  "ways": {
+   "domino": [
+    "https://en.wikipedia.org/wiki/Mutilated_chessboard_problem",
+    "https://www.cut-the-knot.org/do_you_know/chessboard.shtml"
+   ],
+   "gosti": [
+    "https://en.wikipedia.org/wiki/Theorem_on_friends_and_strangers",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Ramsey/",
+    "https://en.wikipedia.org/wiki/Ramsey%27s_theorem",
+    "https://arxiv.org/abs/2409.15709"
+   ],
+   "karty": [
+    "https://www.cs.hmc.edu/~colleen/downloads/scratch_offline/CS%20Unplugged%20Resources/Error%20Detection%20Activities.pdf",
+    "https://science.anu.edu.au/files/Error%20Correction%20Lesson%20Plan%20web%5B1%5D.pdf",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Hamming/"
+   ],
+   "arhivator": [
+    "https://mattmahoney.net/dc/dce.html",
+    "https://en.wikipedia.org/wiki/Lossless_compression",
+    "https://en.wikipedia.org/wiki/Pigeonhole_principle"
+   ]
+  },
+  "facts": {
+   "mosty": [
+    "https://en.wikipedia.org/wiki/Seven_Bridges_of_Königsberg",
+    "https://kconrad.math.uconn.edu/kaliningrad/",
+    "https://mathworld.wolfram.com/KoenigsbergBridgeProblem.html"
+   ],
+   "rubik": [
+    "https://web.mit.edu/sp.268/www/rubik.pdf",
+    "https://en.wikipedia.org/wiki/Rubik%27s_Cube"
+   ],
+   "znakomye": [
+    "https://www.cut-the-knot.org/do_you_know/pigeon.shtml"
+   ],
+   "ruki": [
+    "https://en.wikipedia.org/wiki/Handshaking_lemma",
+    "https://en.wikipedia.org/wiki/Seven_Bridges_of_Königsberg"
    ]
   }
  },
@@ -249,6 +573,63 @@
    "krasnoe": [
     "https://www.dam.brown.edu/people/mumford/beyond/papers/2010b--Negatives-PrfShts.pdf",
     "https://archive.org/stream/historyofmathema031897mbp/historyofmathema031897mbp_djvu.txt"
+   ]
+  }
+ },
+ "modulus": {
+  "story": [
+   "https://archive.org/stream/historyofmathema031756mbp/historyofmathema031756mbp_djvu.txt",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/operation/",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/m/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Argand/",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/a/",
+   "https://ar5iv.labs.arxiv.org/html/2107.00207",
+   "https://en.wikipedia.org/wiki/Cours_d%27analyse",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/functions/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Weierstrass/",
+   "https://www.gtfp.cs.rhul.ac.uk/pulskamp/Boscovich/boscovich%20problem.pdf",
+   "https://en.wikipedia.org/wiki/Least_absolute_deviations",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Boscovich/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Frechet/",
+   "https://en.wikipedia.org/wiki/Go/no-go_gauge",
+   "https://www.allaboutlean.com/230-years-interchangeability/",
+   "https://en.wikipedia.org/wiki/Engineering_tolerance"
+  ],
+  "ways": {
+   "kolodec": [
+    "https://pages.stat.wisc.edu/~mchung/papers/hanley.2001.pdf",
+    "https://en.wikipedia.org/wiki/Geometric_median",
+    "https://en.wikipedia.org/wiki/Average_absolute_deviation"
+   ],
+   "kvartaly": [
+    "https://en.wikipedia.org/wiki/Taxicab_geometry",
+    "https://mathworld.wolfram.com/TaxicabMetric.html"
+   ],
+   "opechatki": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Hamming/",
+    "https://en.wikipedia.org/wiki/Hamming_distance",
+    "https://en.wikipedia.org/wiki/Levenshtein_distance"
+   ],
+   "bezesli": [
+    "https://graphics.stanford.edu/~seander/bithacks.html",
+    "https://patents.google.com/patent/US6073150A/en"
+   ]
+  },
+  "facts": {
+   "minus": [
+    "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Math.html",
+    "https://en.cppreference.com/w/c/numeric/math/abs"
+   ],
+   "patent": [
+    "https://patents.google.com/patent/US6073150A/en",
+    "https://graphics.stanford.edu/~seander/bithacks.html"
+   ],
+   "keli": [
+    "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/matrices/",
+    "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/functions/"
+   ],
+   "gimnastika": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Weierstrass/"
    ]
   }
  },
@@ -366,6 +747,60 @@
    ]
   }
  },
+ "mixed": {
+  "story": [
+   "https://zh.wikisource.org/wiki/九章算術",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Nine_chapters/",
+   "https://archive.org/stream/HinduMathematics/HinduMathematics_djvu.txt",
+   "https://en.wikipedia.org/wiki/Fraction",
+   "https://archive.org/stream/historyofmathema031756mbp/historyofmathema031756mbp_djvu.txt",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/fractions/",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/i/",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/m/",
+   "https://www.govinfo.gov/content/pkg/GAOREPORTS-GAO-05-535/html/GAOREPORTS-GAO-05-535.htm",
+   "https://www.cbsnews.com/news/wall-street-adios-fractions/"
+  ],
+  "ways": {
+   "poltora": [
+    "https://en.wiktionary.org/wiki/полтора",
+    "https://www.dwds.de/wb/anderthalb",
+    "https://snl.no/danske_tall",
+    "https://www.thelocal.dk/20200826/how-did-the-danish-language-end-up-with-its-crazy-numbers"
+   ],
+   "cepnye": [
+    "https://repository.tudelft.nl/file/File_9d19e25b-d4f5-4c19-a497-3a4a44e7e629",
+    "https://pfafner.github.io/tn2021/lectures/Waldschmidt-Sanna.pdf",
+    "https://en.wikipedia.org/wiki/Simple_continued_fraction"
+   ],
+   "avtobusy": [
+    "https://jwilson.coe.uga.edu/emat7050/SchoenfeldGoodTchngBadRslts.pdf",
+    "https://cdnsm5-ss11.sharpschool.com/UserFiles/Servers/Server_71721/File/NumberOfBusses.pdf"
+   ],
+   "vniz": [
+    "https://en.wikipedia.org/wiki/Common_logarithm",
+    "https://docs.python.org/3/faq/programming.html"
+   ]
+  },
+  "facts": {
+   "fellini": [
+    "https://www.deepfocusreview.com/definitives/8-12/",
+    "https://www.tcm.com/articles/1199/8-1-2",
+    "https://en.wikipedia.org/wiki/8%C2%BD"
+   ],
+   "doska": [
+    "https://www.harvarddesignmagazine.org/articles/nominal-versus-actual-a-history-of-the-2x4/",
+    "https://www.nist.gov/news-events/news/2017/03/making-sure-lumber-measures"
+   ],
+   "botinok": [
+    "https://en.wikipedia.org/wiki/Shoe_size",
+    "https://www.countrylife.co.uk/luxury/style/curious-questions-how-did-they-come-up-with-the-numbers-for-shoe-sizes-261259"
+   ],
+   "sestercii": [
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/secondary/SMIGRA*/Sestertius.html",
+    "https://en.wikipedia.org/wiki/Sestertius"
+   ]
+  }
+ },
  "decimals": {
   "story": [
    "https://www.scientificamerican.com/article/the-decimal-point-is-150-years-older-than-historians-thought/",
@@ -408,6 +843,55 @@
    ]
   }
  },
+ "dec-div": {
+  "story": [
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_numerals/",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_mathematics/",
+   "https://www.vliz.be/imisdocs/publications/ocrd/213986.pdf",
+   "https://bibnum.publimath.fr/IWO/IWO03061.pdf",
+   "https://archive.org/stream/elementarytreati00lacruoft/elementarytreati00lacruoft_djvu.txt",
+   "https://archive.org/stream/historyofmathema031756mbp/historyofmathema031756mbp_djvu.txt",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Napier/",
+   "https://arxiv.org/pdf/1406.1886",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Zuse/",
+   "https://en.wikipedia.org/wiki/Floating-point_arithmetic"
+  ],
+  "ways": {
+   "rashod": [
+    "https://today.duke.edu/2008/06/gpmfuqua.html",
+    "https://en.wikipedia.org/wiki/Fuel_economy_in_automobiles"
+   ],
+   "edinica": [
+    "https://en.wikipedia.org/wiki/Division_algorithm",
+    "https://arxiv.org/pdf/1909.10154"
+   ],
+   "pary": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_mathematics/",
+    "https://en.wikipedia.org/wiki/Regular_number",
+    "https://en.wikipedia.org/wiki/Division_algorithm"
+   ],
+   "nol": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Zero/",
+    "https://en.wikipedia.org/wiki/Floating-point_arithmetic"
+   ]
+  },
+  "facts": {
+   "shpinat": [
+    "https://www.mcgill.ca/oss/article/food-health-news-quirky-science/setting-facts-straight-about-iron-spinach",
+    "https://www.insidehighered.com/news/2014/08/06/how-rumors-spread-sloppy-citation-practices"
+   ],
+   "samolet": [
+    "https://www.deseret.com/1999/6/19/19451471/comma-goof-costs-lockheed-70-million/"
+   ],
+   "doza": [
+    "https://depts.washington.edu/pharm543/documents/schedule/ISMP%208%2024%20error%20prone%20abrevs.pdf"
+   ],
+   "kreiser": [
+    "https://en.wikipedia.org/wiki/USS_Yorktown_(CG-48)",
+    "https://www.wired.com/1998/07/sunk-by-windows-nt/"
+   ]
+  }
+ },
  "percent": {
   "story": [
    "https://en.wikisource.org/wiki/The_Annals_(Tacitus)/Book_1",
@@ -443,6 +927,235 @@
    "shekspir": [
     "https://dmi2-prd.bodleian.ox.ac.uk/catalog/poem_33530",
     "https://www.cambridge.org/core/product/799CB1D40CDD46F3010767BFC60F24DB/core-reader"
+   ]
+  }
+ },
+ "scale": {
+  "story": [
+   "https://www.nationalgeographic.com/history/article/nippur-oldest-known-city-map",
+   "https://www.penn.museum/sites/expedition/ancient-cartography/",
+   "https://en.wikipedia.org/wiki/Cassini_map",
+   "https://en.wikipedia.org/wiki/Cartography_of_France",
+   "https://people.cas.sc.edu/ajames/201/_1.USGS.How2Read/fs01502.html",
+   "https://archive.org/details/HinduMathematics",
+   "https://en.wikipedia.org/wiki/Trair%C4%81%C5%9Bika",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Sridhara/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Bhaskara_II",
+   "https://archive.org/stream/worksofarchimede00arch/worksofarchimede00arch_djvu.txt",
+   "https://en.wikipedia.org/wiki/On_the_Equilibrium_of_Planes",
+   "https://en.wikipedia.org/wiki/Lever",
+   "https://www.chemteam.info/GasLaw/Gas-Boyle-Data.html",
+   "https://en.wikipedia.org/wiki/Boyle%27s_law",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Boyle/",
+   "https://en.wikipedia.org/wiki/Mercator_projection",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Mercator_Gerardus/",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Cartography/",
+   "https://openstax.org/books/college-algebra-2e/pages/5-8-modeling-using-variation"
+  ],
+  "ways": {
+   "cipf": [
+    "https://en.wikipedia.org/wiki/Zipf%27s_law",
+    "https://ar5iv.labs.arxiv.org/html/1502.03296"
+   ],
+   "plitki": [
+    "https://learn.microsoft.com/en-us/bingmaps/articles/bing-maps-tile-system",
+    "https://wiki.openstreetmap.org/wiki/Zoom_levels",
+    "https://en.wikipedia.org/wiki/Tiled_web_map"
+   ],
+   "luna": [
+    "https://scientificamerican.com/article/an-ancient-greek-astronomical-calculation-machine-reveals-new-secrets",
+    "https://en.wikipedia.org/wiki/Antikythera_mechanism",
+    "https://en.wikipedia.org/wiki/Gear_train",
+    "https://leancrew.com/all-this/2024/12/the-antikythera-mechanism/"
+   ],
+   "bruks": [
+    "https://en.wikipedia.org/wiki/Brooks%27s_law",
+    "https://en.wikipedia.org/wiki/Mythical_Man-Month"
+   ]
+  },
+  "facts": {
+   "odin": [
+    "https://www.gutenberg.org/files/48795/48795-h/48795-h.htm",
+    "https://en.wikipedia.org/wiki/On_Exactitude_in_Science"
+   ],
+   "grenlandiya": [
+    "https://en.wikipedia.org/wiki/Mercator_projection",
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Cartography/"
+   ],
+   "korol": [
+    "https://libraries.wm.edu/blog/special-collections/redrawing-france-la-hire-map",
+    "https://bibnum.obspm.fr/la-hire-and-the-map-of-france",
+    "https://www.letribunaldunet.fr/histoire-sciences/meridienne-cassini-louis-xiv-carte-france.html"
+   ],
+   "shveciya": [
+    "https://en.wikipedia.org/wiki/Sweden_Solar_System",
+    "https://www.swedensolarsystem.se/en/"
+   ]
+  }
+ },
+ "units": {
+  "story": [
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Measurement/",
+   "https://en.wikipedia.org/wiki/History_of_the_metre",
+   "https://theworld.org/stories/2013/08/15/swedish-preservationists-document-likely-cause-sinking-ancient-sailing-ship",
+   "https://en.wikipedia.org/wiki/Vasa_(ship)",
+   "https://en.wikipedia.org/wiki/Seconds_pendulum",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Mechain/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Delambre/",
+   "https://en.wikipedia.org/wiki/Arc_measurement_of_Delambre_and_M%C3%A9chain",
+   "https://www.nist.gov/si-redefinition/meter",
+   "https://www.nist.gov/si-redefinition/introduction-redefining-worlds-measurement-system",
+   "https://www.bipm.org/en/measurement-units",
+   "https://en.wikipedia.org/wiki/International_Prototype_of_the_Kilogram",
+   "https://en.wikipedia.org/wiki/International_yard_and_pound",
+   "https://www.nist.gov/pml/us-surveyfoot",
+   "https://en.wikipedia.org/wiki/Mile"
+  ],
+  "ways": {
+   "edinica": [
+    "https://en.wikipedia.org/wiki/Conversion_of_units",
+    "https://www.nist.gov/pml/owm/metric-si/unit-conversion",
+    "https://www.noaa.gov/jetstream/lightning-safety"
+   ],
+   "fibonachchi": [
+    "https://www.johndcook.com/blog/2024/09/01/miles-to-kilometers/",
+    "https://en.wikipedia.org/wiki/Mile"
+   ],
+   "nanosekunda": [
+    "https://en.wikipedia.org/wiki/Grace_Hopper",
+    "https://openculture.com/2019/05/pioneering-computer-scientist-grace-hopper-shows-us-how-to-visualize-a-nanosecond-1983.html"
+   ],
+   "razmernost": [
+    "https://aip.brightspotcdn.com/PTO.v35.i1.42_1.online.pdf",
+    "https://www.optica-opn.org/home/articles/volume_20/issue_6/features/lord_rayleigh_a_scientific_life/",
+    "https://en.wikipedia.org/wiki/Dimensional_analysis"
+   ]
+  },
+  "facts": {
+   "gimli": [
+    "https://en.wikipedia.org/wiki/Gimli_Glider",
+    "https://www.athabascau.ca/math-site/mathematical-thinking/mathematics-pure/index.html"
+   ],
+   "mars": [
+    "https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf",
+    "https://en.wikipedia.org/wiki/Mars_Climate_Orbiter"
+   ],
+   "piraty": [
+    "https://www.nist.gov/blogs/taking-measure/pirates-caribbean-metric-edition",
+    "https://en.wikipedia.org/wiki/Joseph_Dombey"
+   ],
+   "smut": [
+    "https://en.wikipedia.org/wiki/Smoot",
+    "https://www.mit.edu/~stevenj/mitmap/harvard-bridge.html"
+   ]
+  }
+ },
+ "motion": {
+  "story": [
+   "https://www.puzzlemuseum.com/singma/singma6/SOURCES/singma-sources-edn8-2004-03-19.htm",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Nine_chapters/",
+   "https://zh.wikisource.org/wiki/%E4%B9%9D%E7%AB%A0%E7%AE%97%E8%A1%93",
+   "https://legacy-www.math.harvard.edu/~knill/teaching/math22a2018/exhibits/ninechapters/Guo_Shuchun_2013.pdf",
+   "https://anthologiagraeca.org/passages/urn:cts:greekLit:tlg7000.tlg001.ag:14.7/",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Alcuin_book/",
+   "https://en.wikipedia.org/wiki/Propositiones_ad_Acuendos_Juvenes"
+  ],
+  "ways": {
+   "raspisanie": [
+    "https://gwern.net/doc/www/sandrarendgen.wordpress.com/194f9945b816bf213f1d3a085b8adb161f06af75.html",
+    "https://en.wikipedia.org/wiki/Charles_Ibry",
+    "https://courses.isds.tugraz.at/ivis/surveys/ss2025/ivis-ss2025-g3-survey-string-charts.pdf",
+    "https://www.puzzlemuseum.com/singma/singma6/SOURCES/singma-sources-edn8-2004-03-19.htm"
+   ],
+   "krest": [
+    "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/B8CFCC31A82C3AE60641D391B2114D06/S0025727300008899a.pdf/div-class-title-alligation-alternate-and-the-composition-of-medicines-arithmetic-and-medicine-in-early-modern-england-div.pdf",
+    "https://words.fromoldbooks.org/Hutton-Mathematical-and-Philosophical-Dictionary/a/alligation.html",
+    "https://en.wikipedia.org/wiki/Alligation"
+   ],
+   "starushki": [
+    "https://cs-web.bu.edu/faculty/gacs/toomandre-com-backup/notices/199704/arnold.pdf",
+    "https://www.puzzlemuseum.com/singma/singma6/SOURCES/singma-sources-edn8-2004-03-19.htm"
+   ],
+   "amdal": [
+    "https://www3.cs.stonybrook.edu/~rezaul/Spring-2019/CSE613/reading/Amdahl-1967.pdf",
+    "https://en.wikipedia.org/wiki/Amdahl%27s_law",
+    "https://en.wikipedia.org/wiki/Brooks%27s_law"
+   ]
+  },
+  "facts": {
+   "ovca": [
+    "https://www.puzzlemuseum.com/singma/singma6/SOURCES/singma-sources-edn8-2004-03-19.htm"
+   ],
+   "muha": [
+    "https://gwern.net/doc/math/1973-halmos.pdf",
+    "https://www.puzzlemuseum.com/singma/singma6/SOURCES/singma-sources-edn8-2004-03-19.htm",
+    "https://mathworld.wolfram.com/TwoTrainsPuzzle.html"
+   ],
+   "likok": [
+    "https://www.gutenberg.org/cache/epub/6340/pg6340.txt"
+   ],
+   "repetitor": [
+    "https://ru.wikisource.org/wiki/%D0%A0%D0%B5%D0%BF%D0%B5%D1%82%D0%B8%D1%82%D0%BE%D1%80_(%D0%A7%D0%B5%D1%85%D0%BE%D0%B2)"
+   ],
+   "gora": [
+    "https://fs.blog/einstein-wertheimer-car-problem",
+    "https://mindyourdecisions.com/blog/2024/12/04/when-a-genius-misses-an-easy-question/"
+   ]
+  }
+ },
+ "average": {
+  "story": [
+   "https://www.gutenberg.org/cache/epub/7142/pg7142.txt",
+   "https://jse.amstat.org/v11n1/bakker.html",
+   "https://www.fisme.science.uu.nl/publicaties/literatuur/2004_bakker_design_research_statistics.pdf",
+   "https://d-nb.info/1365790401/34",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/a/",
+   "https://en.wikipedia.org/wiki/General_average",
+   "https://en.wiktionary.org/wiki/average",
+   "https://jimclifford.ca/philosophical-transactions-ocr-1665-1869/articles/jstor-104912/",
+   "https://www.york.ac.uk/depts/maths/histstat/simpson.htm",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Simpson/",
+   "https://en.wikipedia.org/wiki/Arithmetic_mean",
+   "https://en.wikipedia.org/wiki/Median",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/m/",
+   "https://en.wikipedia.org/wiki/Pie_chart",
+   "https://vis.arc.vt.edu/%7Enpolys/projects/safas/science.pdf",
+   "https://en.wikipedia.org/wiki/How_to_Lie_with_Statistics",
+   "https://en.wikipedia.org/wiki/Misleading_graph"
+  ],
+  "ways": {
+   "popravka": [
+    "https://www.johndcook.com/blog/standard_deviation/",
+    "https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance",
+    "https://en.wikipedia.org/wiki/Assumed_mean"
+   ],
+   "simpson": [
+    "https://en.wikipedia.org/wiki/Simpson%27s_paradox",
+    "https://arxiv.org/pdf/2507.03628"
+   ],
+   "rodzhers": [
+    "https://en.wikipedia.org/wiki/Will_Rogers_phenomenon",
+    "https://quoteinvestigator.com/2021/10/16/iq/"
+   ],
+   "kvartet": [
+    "https://en.wikipedia.org/wiki/Anscombe%27s_quartet",
+    "https://www.research.autodesk.com/publications/same-stats-different-graphs/"
+   ]
+  },
+  "facts": {
+   "byk": [
+    "https://arxiv.org/pdf/1410.3989",
+    "https://en.wikipedia.org/wiki/Francis_Galton"
+   ],
+   "bronya": [
+    "https://www.ams.org/publicoutreach/feature-column/fc-2016-06"
+   ],
+   "lyotchik": [
+    "https://archive.org/stream/DTIC_AD0010203/DTIC_AD0010203_djvu.txt"
+   ],
+   "druzya": [
+    "https://fermatslibrary.com/s/why-your-friends-have-more-friends-than-you-do",
+    "https://arxiv.org/abs/1004.4792"
    ]
   }
  },
@@ -938,6 +1651,126 @@
    ],
    "nadel": [
     "https://www.nri.cam.ac.uk/wp-content/uploads/2026/01/SuanshushuC.Cullen2004.pdf"
+   ]
+  }
+ },
+ "box": {
+  "story": [
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_mathematics/",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Nine_chapters/",
+   "https://zh.wikisource.org/wiki/%E4%B9%9D%E7%AB%A0%E7%AE%97%E8%A1%93",
+   "https://cdli.ox.ac.uk/wiki/old_babylonian_scribal_schools",
+   "https://legacy-www.math.harvard.edu/~knill/teaching/math22a2018/exhibits/ninechapters/Guo_Shuchun_2013.pdf",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Egyptian_papyri/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Zu_Geng/",
+   "https://www.scientificamerican.com/blog/roots-of-unity/a-few-of-my-favorite-spaces-the-bicylinder/",
+   "https://mathshistory.st-andrews.ac.uk/Strick/cavalieri.pdf",
+   "https://en.wikipedia.org/wiki/Cavalieri%27s_principle",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Kepler/",
+   "https://mathworld.wolfram.com/KeplersWineBarrelProblem.html",
+   "https://mjp.univ-perp.fr/france/1793mesures.htm",
+   "https://en.wikipedia.org/wiki/History_of_the_metric_system",
+   "https://math.nyu.edu/~crorres/Archimedes/Crown/CrownIntro.html"
+  ],
+  "ways": {
+   "apelsiny": [
+    "https://en.wikipedia.org/wiki/Kepler_conjecture",
+    "https://arxiv.org/abs/1501.02155",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Kepler/"
+   ],
+   "tesserakt": [
+    "https://en.wikipedia.org/wiki/Tesseract",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Stott/"
+   ],
+   "yashchik": [
+    "https://en.wikipedia.org/wiki/Euler_brick",
+    "https://mathworld.wolfram.com/PerfectCuboid.html"
+   ],
+   "voda": [
+    "https://math.nyu.edu/~crorres/Archimedes/Crown/CrownIntro.html",
+    "https://en.wikipedia.org/wiki/Archimedes"
+   ]
+  },
+  "facts": {
+   "sahar": [
+    "https://www.dacice.cz/introduction/world-primacy/",
+    "https://www.dpma.de/en/explore/milestones/inventions-that-made-history/cube-sugar",
+    "https://en.wikipedia.org/wiki/Sugar_cube"
+   ],
+   "rupert": [
+    "https://en.wikipedia.org/wiki/Prince_Rupert%27s_cube",
+    "https://mathworld.wolfram.com/PrinceRupertsCube.html",
+    "https://arxiv.org/abs/2508.18475"
+   ],
+   "vombat": [
+    "https://en.wikipedia.org/wiki/Wombat",
+    "https://hu.gatech.edu/wp-content/uploads/2021/01/Hu21-wombat.pdf",
+    "https://www.improbable.com/ig/winners/"
+   ],
+   "rubik": [
+    "https://en.wikipedia.org/wiki/Rubik%27s_Cube",
+    "https://www.cube20.org/",
+    "https://arxiv.org/pdf/1805.07470"
+   ]
+  }
+ },
+ "points": {
+  "story": [
+   "https://en.wikipedia.org/wiki/Geography_(Ptolemy)",
+   "https://en.wikipedia.org/wiki/Ptolemy%27s_world_map",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Cartography/",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Longitude1/",
+   "https://en.wikipedia.org/wiki/Geographic_coordinate_system",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Longitude2/",
+   "https://en.wikipedia.org/wiki/John_Harrison",
+   "https://en.wikipedia.org/wiki/Prime_meridian",
+   "https://www.rmg.co.uk/stories/time/what-prime-meridian-why-it-greenwich",
+   "https://en.wikipedia.org/wiki/Analytic_geometry",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/c/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/",
+   "https://www.dam.brown.edu/people/mumford/beyond/papers/2012d--Yujitu-journal.pdf",
+   "https://en.wikipedia.org/wiki/Cartography_of_China",
+   "https://en.wikipedia.org/wiki/Polar_coordinate_system",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/p/"
+  ],
+  "ways": {
+   "gps": [
+    "https://usq.pressbooks.pub/gpsandgnss/?p=291",
+    "https://en.wikipedia.org/wiki/Global_Positioning_System"
+   ],
+   "pchely": [
+    "https://content.ces.ncsu.edu/honey-bee-dance-language",
+    "https://en.wikipedia.org/wiki/Waggle_dance"
+   ],
+   "snou": [
+    "https://epi-snow.ph.ucla.edu/Stream2_BSPoutbreak_f.html",
+    "https://epi-snow.ph.ucla.edu/Stream2_BSPoutbreak_e.html",
+    "https://en.wikipedia.org/wiki/1854_Broad_Street_cholera_outbreak"
+   ],
+   "adres": [
+    "https://learn.microsoft.com/en-us/bingmaps/articles/bing-maps-tile-system",
+    "https://en.wikipedia.org/wiki/Z-order_curve",
+    "https://en.wikipedia.org/wiki/Geohash"
+   ]
+  },
+  "facts": {
+   "nol": [
+    "https://ar5iv.labs.arxiv.org/html/2204.08383",
+    "https://en.wikipedia.org/wiki/Null_Island"
+   ],
+   "grinvich": [
+    "https://as.virginia.edu/node/1155",
+    "https://www.timeanddate.com/geography/prime-meridian-wrong.html",
+    "https://www.rmg.co.uk/stories/time/what-prime-meridian-why-it-greenwich"
+   ],
+   "stamma": [
+    "https://en.wikipedia.org/wiki/Philipp_Stamma",
+    "https://www.chess.com/article/view/the-creator-of-algebraic-chess-notation",
+    "https://en.wikipedia.org/wiki/Algebraic_notation_(chess)"
+   ],
+   "kolumb": [
+    "https://spectrum.ieee.org/columbuss-geographical-miscalculations",
+    "https://en.wikipedia.org/wiki/Geography_(Ptolemy)"
    ]
   }
  },

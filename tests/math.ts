@@ -1,7 +1,7 @@
 import type { Vars } from '../engine/types'
 
 /**
- * Считает запись так, как её видит человек: 3/4 дробь, 2x умножение, x^2 степень, √49 корень, log_2 8 логарифм.
+ * Считает запись так, как её видит человек: 3/4 дробь, 2 1/3 целые с долями, 2x умножение, x^2 степень, √49 корень, log_2 8 логарифм, |x| расстояние до нуля.
  * Написан отдельно от приложения, чтобы проверять его, а не повторять.
  */
 export function read(text: string, known: Vars = {}): number {
@@ -36,6 +36,8 @@ export function read(text: string, known: Vars = {}): number {
   }
   const fraction = (): number => {
     const top = atom()
+    // Число, пробел, дробь: целые и доли вместе.
+    if (/^\d+$/.test(tokens[at - 1] ?? '') && /^\d+$/.test(tokens[at] ?? '') && tokens[at + 1] === '/') return top + fraction()
     if (tokens[at] !== '/') return top
     at++
     return top / atom()
@@ -47,6 +49,7 @@ export function read(text: string, known: Vars = {}): number {
     if (token === '√') return Math.sqrt(atom())
     if (token.startsWith('log_')) return Math.log(atom()) / Math.log(Number(token.slice(4)))
     if (token === '(') { const value = sum(); if (tokens[at++] !== ')') fail(); return value }
+    if (token === '|') { const value = sum(); if (tokens[at++] !== '|') fail(); return Math.abs(value) }
     const value = known[token]
     return value === undefined ? fail() : value
   }

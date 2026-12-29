@@ -21,7 +21,9 @@ import { Pad } from '../ui/pad'
 import type { SolveView } from '../ui/session'
 import { Solve } from '../ui/solve'
 import { StoryView } from '../ui/story'
-import { piecesOf } from '../engine/story'
+import { Library, Reader } from '../ui/reader'
+import { piecesOf, storyOf } from '../engine/story'
+import { loadFull } from '../content/full'
 
 /** Где стоит камера: hop() переносит её к следующей точке, как после верного ответа. */
 let point = 7
@@ -44,7 +46,7 @@ function story(id: string, which = '0') {
   const pieces = piecesOf(find(id))
   const [name, page = '0'] = /^\d+$/.test(which) ? ['story', which] : which.split('.') as [string, string?]
   render(null, root)
-  frame(<StoryView piece={pieces.find((p) => p.id === name)!} onDone={nothing} />)
+  frame(<StoryView piece={pieces.find((p) => p.id === name)!} onDone={nothing} onMore={nothing} />)
   for (let i = 0; i < Number(page); i++) setTimeout(() => document.querySelector<HTMLElement>('.story .button')!.click(), 10 * (i + 1))
 }
 
@@ -58,7 +60,7 @@ function show(topic: Topic, form: Form, vars: Vars, wrong: boolean, note?: strin
   const made = { topic: topic.id, activity: topic.activity, ...makeTaskWith(form, vars) }
   const view: SolveView = {
     phase: wrong ? 'wrong' : 'input', lesson: topic.lesson, piece: null, again: false, task: made, input: wrong ? '' : made.answer.replace('−', '-'), startedAt: 0, goalMs: null,
-    untimed: topic.untimed ?? false, tookMs: null, given: wrong ? made.answer.replace('−', '-') : null, hint: null, missed: false,
+    untimed: topic.untimed ?? false, deep: topic.deep ?? false, tookMs: null, given: wrong ? made.answer.replace('−', '-') : null, hint: null, missed: false,
     note: note ? fill(note, vars) : null, done: 0, wide: true,
   }
   frame(<><Solve view={view} saveFailed={false} onNext={nothing} onRecall={nothing} /><Pad empty={wrong} wide onKey={nothing} /></>)
@@ -68,20 +70,24 @@ function show(topic: Topic, form: Form, vars: Vars, wrong: boolean, note?: strin
 function check(least = 8) {
   const problems: string[] = []
   let seen = 0
+  /** Какие задачи ужались или прокручиваются. */
+  const fits: Record<string, Set<string>> = {}
   const inside = (box: DOMRect, what: string) => { if (box.left < 0 || box.right > innerWidth + 0.5) problems.push(`${what}: за краем экрана`) }
   for (const topic of topics) {
     for (const form of topic.forms) {
       const length = (v: Vars) => [form.prompt, ...form.steps].reduce((n, text) => n + fill(text, v).length, 0)
       const longest = [...allVars(form)].sort((a, b) => length(b) - length(a)).slice(0, 2)
       for (const vars of longest) {
-        for (const note of [undefined, ...form.mistakes.map((m) => m.note)]) {
+        for (const note of [undefined, ...form.mistakes.filter((m) => !m.when || evaluate(m.when, vars)).map((m) => m.note)]) {
           for (const wrong of note ? [true] : [false]) {
             show(topic, form, vars, wrong, note)
             seen++
-            const what = `${topic.id}/${form.id} ${wrong ? 'разбор' : 'пример'} «${fill(form.prompt, vars).replace('\n', ' ')}»`
+            const what = `${topic.id}/${form.id} ${wrong ? 'разбор' : 'пример'} «${fill(form.prompt, vars).replaceAll('\n', ' ')}»`
+            const fit = document.querySelector<HTMLElement>('.exam')!.dataset.fit || '0'
+            ;(fits[fit] ??= new Set()).add(`${topic.id}/${form.id}${wrong ? '' : ' пример'}`)
             const pad = document.querySelector('.pad')!.getBoundingClientRect().top
             const end = document.querySelector('.exam')!.getBoundingClientRect().bottom
-            if (pad - end < least) problems.push(`${what}: до клавиатуры ${Math.round(pad - end)}`)
+            if (fit !== 'scroll' && pad - end < least - 1) problems.push(`${what}: до клавиатуры ${Math.round(pad - end)}`)
             for (const el of document.querySelectorAll('.eq>span,.tell,.fix li,.fix .why,.figure text')) {
               inside(el.getBoundingClientRect(), what)
               if (!(el instanceof SVGElement) && el.clientWidth && el.scrollWidth > el.clientWidth + 3) problems.push(`${what}: строка «${el.textContent}» шире места на ${el.scrollWidth - el.clientWidth}`)
@@ -91,7 +97,7 @@ function check(least = 8) {
       }
     }
   }
-  return { seen, problems }
+  return { seen, problems, tight: [...fits['1'] ?? []], tighter: [...fits['2'] ?? []], scroll: [...fits.scroll ?? []] }
 }
 
 /** Много экранов рядом: #sheet/375x667/frac.0,frac.1,task:linear.brackets */
@@ -124,7 +130,7 @@ async function checkLessons(least = 12) {
   const problems: string[] = []
   const rest = () => new Promise((done) => setTimeout(done, 40))
   let seen = 0
-  for (const topic of topics) {
+  for (const topic of topics.filter((t) => !t.deep)) {
     for (let n = 0; n < topic.lesson.scenes.length; n++) {
       lesson(topic.id, n)
       await rest()
@@ -180,6 +186,30 @@ async function checkStories(least = 10) {
   return { seen, problems }
 }
 
+/** Полная история и список историй: #full/frac, #library */
+const full = (id: string) => render(<div id="app"><div class="layer aside"><Reader story={storyOf(find(id))} onBack={nothing} /></div></div>, root)
+const library = () => render(<div id="app"><div class="layer aside"><Library open stories={topics.filter((t) => !t.deep && t.story).map(storyOf)} onOpen={nothing} onBack={nothing} /></div></div>, root)
+
+/** Все полные истории: ничего не вылезает вбок. */
+async function checkFull() {
+  const problems: string[] = []
+  const names = Object.keys(await loadFull())
+  for (const id of names) {
+    full(id)
+    await new Promise((done) => setTimeout(done, 60))
+    const box = document.querySelector('.long')!.getBoundingClientRect()
+    for (const el of document.querySelectorAll('.long :is(h1,h2,p,p span,a)')) {
+      const { right } = el.getBoundingClientRect()
+      if (right > box.right - 23 || (el.clientWidth && el.scrollWidth > el.clientWidth + 1)) problems.push(`${id}: «${el.textContent!.slice(0, 40)}» за краем`)
+    }
+    for (const el of document.querySelectorAll('.long svg text')) {
+      const { left, right } = el.getBoundingClientRect()
+      if (left < 0 || right > innerWidth) problems.push(`${id}: подпись «${el.textContent}» за краем`)
+    }
+  }
+  return { seen: names.length, problems }
+}
+
 /** Все рисунки к приёмам сразу: #drawings */
 function board() {
   document.documentElement.style.cssText = document.body.style.cssText = 'overflow:auto;background:#1a0a0e'
@@ -191,7 +221,7 @@ function board() {
 /** Падение в дыру кадрами: #fall, а #fall/0.3/0.6 от одной доли пути до другой */
 function film(from = 0, to = 1, frames = 12) {
   document.documentElement.style.cssText = document.body.style.cssText = 'overflow:auto;background:#12060a'
-  render(<div style="display:flex;flex-wrap:wrap;gap:6px"><div style="position:relative;width:390px;height:844px;transform:translateZ(0)" class="stage"><div id="app" style="position:absolute;inset:0;width:390px;height:844px"><Home view={{ line: 'Сегодня семь точек', days: 3, lamps: topics.slice(0, 9).map((t) => ({ topic: t.id, dim: false })), fresh: 0, notice: null, choices: [] }} on activity="count" onChoose={nothing} onStart={nothing} onSettings={nothing} /><canvas id="fall" /></div></div><div id="strip" style="display:flex;flex-wrap:wrap;gap:6px;width:1160px" /></div>, root)
+  render(<div style="display:flex;flex-wrap:wrap;gap:6px"><div style="position:relative;width:390px;height:844px;transform:translateZ(0)" class="stage"><div id="app" style="position:absolute;inset:0;width:390px;height:844px"><Home view={{ line: 'Сегодня семь точек', days: 3, lamps: topics.slice(0, 9).map((t) => ({ topic: t.id, dim: false })), fresh: 0, notice: null, choices: [], stories: [] }} on activity="count" onChoose={nothing} onStart={nothing} onStories={nothing} onSettings={nothing} /><canvas id="fall" /></div></div><div id="strip" style="display:flex;flex-wrap:wrap;gap:6px;width:1160px" /></div>, root)
   setTimeout(() => {
     const canvas = document.querySelector<HTMLCanvasElement>('#fall')!
     const fall = createFall(canvas)!
@@ -210,9 +240,10 @@ function film(from = 0, to = 1, frames = 12) {
 }
 
 /** Все сцены к рассказам с их надписями: #scenes, а #scenes/ship только такие */
-function theatre(only?: string) {
+async function theatre(only?: string) {
+  const told = Object.values(await loadFull()).flatMap(({ parts }) => parts.flatMap(({ scene }) => scene ?? []))
   document.documentElement.style.cssText = document.body.style.cssText = 'overflow:auto;background:#12060a'
-  const all = new Set(topics.flatMap((topic) => piecesOf(topic).flatMap((piece) => piece.pages.flatMap((page) => page.scene ?? []))))
+  const all = new Set([...topics.flatMap((topic) => piecesOf(topic).flatMap((piece) => piece.pages.flatMap((page) => page.scene ?? []))), ...told])
   const shown = [...all].filter((scene) => !only || scene.split(':')[0] === only).sort()
   render(<div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px">{shown.map((scene) => (
     <figure key={scene} style="margin:0;width:190px"><SceneArt scene={scene} /><figcaption style="font-size:11px">{scene}</figcaption></figure>
@@ -221,13 +252,15 @@ function theatre(only?: string) {
 
 const hop = (id: string, form: string, by = 1) => { point += by; task(id, form) }
 
-Object.assign(window, { hop, lesson, task, story, check, checkLessons, checkStories, topics })
+Object.assign(window, { hop, lesson, task, story, check, checkLessons, checkStories, checkFull, full, library, topics })
 const [kind, id, extra] = location.hash.slice(1).split('/')
 if (kind === 'sheet') sheet(id!, extra!)
 else if (kind === 'drawings') board()
 else if (kind === 'scenes') theatre(id)
 else if (kind === 'fall') film(Number(id ?? 0), Number(extra ?? 1))
 else if (kind === 'story') story(id!, extra)
+else if (kind === 'full') full(id!)
+else if (kind === 'library') library()
 else if (kind === 'task' || kind === 'wrong') task(id!, extra!, kind === 'wrong')
 else {
   lesson(id ?? 'add-sub', Number(extra ?? 0))

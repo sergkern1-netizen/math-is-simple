@@ -123,6 +123,14 @@ describe('открытие тем и счёт нового', () => {
     expect(isOpen(mini[1]!, replay(mini, [...baselineEvents, ...many(20)]))).toBe(true)
   })
 
+  it('начатая тема не закрывается обратно, когда предпосылка подзабылась, а новая ждёт', () => {
+    const forgotten: LogEvent[] = [...baselineEvents, ...many(20), wrong(tableAnswer(0, { day: DAY0 + 1 })), wrong(tableAnswer(1, { day: DAY0 + 2 }))]
+    const begun = tableAnswer(0, { topic: 'method', form: 'm1', vars: { a: 2, b: 3 }, expected: 5, given: 5 })
+    expect(replay(mini, forgotten).topics.table).toMatchObject({ status: 'learning', once: true })
+    expect(isOpen(mini[1]!, replay(mini, forgotten))).toBe(false)
+    expect(isOpen(mini[1]!, replay(mini, [...forgotten, begun]))).toBe(true)
+  })
+
   it('уже известное не тратит дневную норму нового', () => {
     expect(replay(mini, [...baselineEvents, ...many(6)]).newToday).toBe(0)
     expect(replay(mini, [...baselineEvents, ...many(6, { totalMs: 5000 })]).newToday).toBe(6)

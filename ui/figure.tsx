@@ -8,6 +8,7 @@ const NAMES: Record<Drawing['kind'], string> = {
   rect: 'Прямоугольник', triangle: 'Треугольник с высотой', right: 'Треугольник с прямым углом', corner: 'Прямоугольник без угла',
   angles: 'Углы треугольника', outside: 'Угол снаружи треугольника', beside: 'Два угла вдоль линии', parallel: 'Линия поперёк двух параллельных',
   circle: 'Круг', slice: 'Кусок круга', ring: 'Кольцо', pair: 'Два треугольника одной формы', cut: 'Треугольник с линией вдоль низа', plot: 'Прямая на клетках',
+  points: 'Точки на клетках', chart: 'Столбики', box: 'Коробка',
 }
 
 type Point = [number, number]
@@ -87,6 +88,18 @@ const angled = (room: number): Shape => ({ A, B, same }, side, labels) => {
     </>
   )
 }
+
+/** Клетки с нулём посередине: по 8 вбок и по 4 вверх и вниз. */
+const CELL = 14
+const place = (x: number, y: number): Point => [MID + x * CELL, H / 2 - y * CELL]
+const Field = () => (
+  <>
+    <path class="mesh" d={count(-8, 8).map((x) => path(place(x, -4), place(x, 4))).join('') + count(-4, 4).map((y) => path(place(-8, y), place(8, y))).join('')} />
+    <path class="thin" d={path(place(-8.4, 0), place(8.4, 0)) + path(place(0, -4.4), place(0, 4.4))} />
+    {[-6, -4, -2, 2, 4, 6].map((n) => <text key={n} class="mini" x={place(n, 0)[0]} y={H / 2 + 13} text-anchor="middle">{String(n).replace('-', '−')}</text>)}
+    {[-4, -2, 2, 4].map((n) => <text key={n} class="mini" x={MID - 5} y={place(0, n)[1] + 4} text-anchor="end">{String(n).replace('-', '−')}</text>)}
+  </>
+)
 
 const SHAPES: Record<Drawing['kind'], Shape> = {
   rect: plain('rect'), triangle: plain('triangle'), right: plain('right'), corner: plain('corner'),
@@ -175,22 +188,65 @@ const SHAPES: Record<Drawing['kind'], Shape> = {
   },
 
   plot: ({ x1, y1, x2, y2 }, _, labels) => {
-    const cell = 14
-    const at = (x: number, y: number): Point => [MID + x * cell, H / 2 - y * cell]
     const [wide, tall] = [8, 4.2]
     const k = (y2! - y1!) / (x2! - x1!)
     // Прямая рисуется до края поля.
     const ends = [-wide, wide, x1! + (tall - y1!) / k, x1! + (-tall - y1!) / k].filter((x) => Math.abs(x) <= wide && Math.abs(y1! + k * (x - x1!)) <= tall + 1e-6).sort((a, b) => a - b)
-    const [from, to] = [ends[0]!, ends.at(-1)!].map((x) => at(x, y1! + k * (x - x1!))) as [Point, Point]
+    const [from, to] = [ends[0]!, ends.at(-1)!].map((x) => place(x, y1! + k * (x - x1!))) as [Point, Point]
     return (
       <>
-        <path class="mesh" d={count(-8, 8).map((x) => path(at(x, -4), at(x, 4))).join('') + count(-4, 4).map((y) => path(at(-8, y), at(8, y))).join('')} />
-        <path class="thin" d={path(at(-8.4, 0), at(8.4, 0)) + path(at(0, -4.4), at(0, 4.4))} />
-        {[-6, -4, -2, 2, 4, 6].map((n) => <text key={n} class="mini" x={at(n, 0)[0]} y={H / 2 + 13} text-anchor="middle">{String(n).replace('-', '−')}</text>)}
-        {[-4, -2, 2, 4].map((n) => <text key={n} class="mini" x={MID - 5} y={at(0, n)[1] + 4} text-anchor="end">{String(n).replace('-', '−')}</text>)}
-        {labels.p !== undefined && <path class="dash" d={path(at(x1!, y1!), at(x2!, y1!), at(x2!, y2!))} />}
+        <Field />
+        {labels.p !== undefined && <path class="dash" d={path(place(x1!, y1!), place(x2!, y1!), place(x2!, y2!))} />}
         <path class="graph" d={path(from, to)} />
-        {labels.p !== undefined && [at(x1!, y1!), at(x2!, y2!)].map(([x, y]) => <circle key={x} class="dot" cx={x} cy={y} r="4.5" />)}
+        {labels.p !== undefined && [place(x1!, y1!), place(x2!, y2!)].map(([x, y]) => <circle key={x} class="dot" cx={x} cy={y} r="4.5" />)}
+      </>
+    )
+  },
+
+  points: (size, _, labels) => {
+    const spots = (['p', 'q', 'r'] as const).map((name, i) => ({ name, x: size[`x${i + 1}`], y: size[`y${i + 1}`] })).filter((s) => s.x !== undefined)
+    const at = spots.map((s) => place(s.x!, s.y!))
+    const middle = at.reduce((sum, [x]) => sum + x, 0) / at.length
+    return (
+      <>
+        <Field />
+        {size.join !== undefined && <path class={size.join === 2 ? 'shape' : 'graph'} d={path(...at) + (size.join === 2 ? 'Z' : '')} />}
+        {spots.map(({ name, y }, i) => {
+          const [px, py] = at[i]!
+          // Подпись уходит от фигуры наружу, а у одинокой точки вправо и вверх.
+          const left = at.length > 1 && px <= middle
+          return labels[name] ? <g key={name}><circle class="dot" cx={px} cy={py} r="4.5" /><text x={px + (left ? -9 : 9)} y={py + (y! < 0 ? 15 : -5)} text-anchor={left ? 'end' : 'start'}>{labels[name]}</text></g> : null
+        })}
+      </>
+    )
+  },
+
+  chart: (size, side) => {
+    const [left, wide, step] = [46, 34, 50]
+    const up = (n: number) => H - n * H / 10
+    return (
+      <>
+        <path class="mesh" d={count(0, 10).map((n) => `M${left - 14} ${up(n)}H${left + 4 * step - 2}`).join('')} />
+        {[2, 4, 6, 8, 10].map((n) => <text key={n} class="mini" x={left - 19} y={up(n) + 4} text-anchor="end">{n}</text>)}
+        {(['a', 'b', 'c', 'd'] as const).map((name, i) => (
+          <g key={name}><path class="shape" d={`M${left + i * step} ${H}V${up(size[name]!)}h${wide}V${H}Z`} />{side(name, left + i * step + wide / 2, H + 19)}</g>
+        ))}
+        <path class="thin" d={`M${left - 14} ${H}H${left + 4 * step - 2}`} />
+      </>
+    )
+  },
+
+  box: ({ w, d, h }, side) => {
+    // Глубина уходит вправо и вверх под углом и рисуется короче, как видит глаз.
+    const [dx, dy] = [0.5, 0.34]
+    const u = Math.min(H / (h! + dy * d!), 196 / (w! + dx * d!))
+    const [x, bottom] = [MID - (w! + dx * d!) * u / 2, H]
+    const [wide, tall, sx, sy] = [w! * u, h! * u, dx * d! * u, dy * d! * u]
+    return (
+      <>
+        <path class="shape" d={`M${x} ${bottom}V${bottom - tall}l${sx} ${-sy}h${wide}v${tall}l${-sx} ${sy}Z`} />
+        <path class="thin" d={`M${x} ${bottom - tall}h${wide}v${tall}M${x + wide} ${bottom - tall}l${sx} ${-sy}`} />
+        {side('w', x + wide / 2, bottom + 20)}{side('h', x - 9, bottom - tall / 2 + 6, 'end')}{side('d', x + wide + sx / 2 + 9, bottom - sy / 2 + 12, 'start')}
       </>
     )
   },

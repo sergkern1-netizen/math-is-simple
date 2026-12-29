@@ -322,8 +322,24 @@ const Angles = () => {
   return <>{figure(34, 4)}{figure(204, 6)}</>
 }
 
+/** Доска 8 на 8 без двух противоположных углов и одна костяшка домино на ней. */
+const Board = () => {
+  const s = 25
+  const [left, top] = [(335 - 8 * s) / 2, 18]
+  const gone = (c: number, r: number) => (c === 7 && r === 0) || (c === 0 && r === 7)
+  return (
+    <>
+      {count(8).flatMap((r) => count(8).map((c) => (
+        <rect key={`${c}/${r}`} class={gone(c, r) ? 'hole' : (c + r) % 2 ? 'share a' : 'share c'} x={left + c * s} y={top + r * s} width={s - 1} height={s - 1} rx="2" style={{ opacity: gone(c, r) ? 1 : 0.85 }} />
+      )))}
+      <rect x={left + 2 * s + 2} y={top + 4 * s + 2} width={2 * s - 5} height={s - 5} rx="6" style={{ fill: '#260D15', stroke: 'var(--light)', strokeWidth: 2 }} />
+      <Dot x={left + 2.5 * s} y={top + 4.5 * s} r={2.6} />{[-4.5, 4.5].map((d) => <Dot key={d} x={left + 3.5 * s + d} y={top + 4.5 * s + d} r={2.6} />)}
+    </>
+  )
+}
+
 export const drawings: Record<string, () => VNode> = {
   ...sketches,
-  angles: Angles, bottom: Bottom, compass: Compass, corners: Corners, dice: Dice, fractions: Fractions, golden: Golden, grains: Grains, halfCircle: HalfCircle, laces: Laces,
+  angles: Angles, board: Board, bottom: Bottom, compass: Compass, corners: Corners, dice: Dice, fractions: Fractions, golden: Golden, grains: Grains, halfCircle: HalfCircle, laces: Laces,
   lattice: Lattice, neighbours: Neighbours, nodes: Nodes, paper: Paper, quarters: Quarters, reach: Reach, shadow: Shadow, slideRule: SlideRule, sticks: Sticks, towers: Towers, tree: Tree, turn: Turn,
 }

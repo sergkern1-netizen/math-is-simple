@@ -15,7 +15,7 @@ export const wedge = (at: Point, from: number, to: number, r: number) => {
 
 /**
  * Поле с осями. k и b: прямая, k2 и b2 вторая, stairs рисует ступеньки наклона, x: точка на прямой.
- * p и q: вершина параболы, half: две точки на одной высоте по сторонам от неё, aimx и aimy: куда её нужно привести.
+ * mx и my: одна точка вместо линии, её возят по клеткам. p и q: вершина параболы, half: две точки на одной высоте по сторонам от неё, aimx и aimy: куда её нужно привести.
  */
 export function Plot({ v, hold, onRest }: ModelProps) {
   const { x0 = -7, x1 = 7, y0 = -5, y1 = 5, k = 0, b = 0, p, q = 0, grip = 1 } = v
@@ -40,13 +40,17 @@ export function Plot({ v, hold, onRest }: ModelProps) {
       <g clip-path="url(#field)">
         {v.stairs !== undefined && count(v.stairs).map((i) => <path key={i} class="jump two" d={path(at(i, f(i)), at(i + 1, f(i)), at(i + 1, f(i + 1)))} />)}
         {v.k2 !== undefined && <path class="curve two" d={line((n) => v.k2! * n + (v.b2 ?? 0))} />}
-        <path class="curve" d={line(f)} />
+        {v.mx === undefined && <path class="curve" d={line(f)} />}
       </g>
       {v.aimx !== undefined && <circle class="hole" cx={at(v.aimx, 0)[0]} cy={at(0, v.aimy ?? 0)[1]} r="13" />}
       {half !== undefined && p !== undefined && (
         <><path class="cut" d={path(at(p - half, f(p - half)), at(p + half, f(p + half)))} /><circle class="start" cx={at(p - half, 0)[0]} cy={at(0, f(p - half))[1]} r="7" /></>
       )}
       {x !== undefined && <><path class="hole" d={path(at(x, 0), at(x, f(x)), at(0, f(x)))} />{!hold.x && <circle class="start" cx={at(x, 0)[0]} cy={at(0, f(x))[1]} r="7" />}</>}
+      {v.mx !== undefined && v.my !== undefined && (
+        <><path class="cut" fill="none" d={path(at(v.mx, 0), at(v.mx, v.my), at(0, v.my))} />
+          <Grip x={at(v.mx, 0)[0]} y={at(0, v.my)[1]} pulls={[[hold.mx, (px) => (px - ox) / cell], [hold.my, (_, py) => (oy - py) / cell]]} onRest={onRest} /></>
+      )}
       <Grip x={at(grip, 0)[0]} y={at(0, f(grip))[1]} pulls={[[hold.k, (_, py) => ((oy - py) / cell - b) / grip]]} onRest={onRest} />
       <Grip x={ox} y={at(0, b)[1]} pulls={[[hold.b, (_, py) => (oy - py) / cell]]} onRest={onRest} />
       <Grip x={at(x ?? 0, 0)[0]} y={at(0, f(x ?? 0))[1]} pulls={[[hold.x, (px) => (px - ox) / cell]]} onRest={onRest} />
@@ -211,21 +215,23 @@ export function Grow({ v, hold, names, onRest }: ModelProps) {
   )
 }
 
-/** Куб k × k × k из маленьких кубиков. */
-export function Cubes({ v }: ModelProps) {
-  const { k = 1 } = v
-  const u = 21
+/** Коробка w × d × h из маленьких кубиков, с одним k это куб. */
+export function Cubes({ v, hold }: ModelProps) {
+  const { k = 1, w = k, d = k, h = k } = v
+  // Под ползунком коробке остаётся меньше места, и она не меняет размер кубика, пока её тянут.
+  const u = Math.min(21, (hold.slider ? 176 : 206) / ((w + d) / 2 + (v.mh ?? h)))
   const [ex, ey] = [u * Math.cos(Math.PI / 6), u / 2]
-  const top: Point = [MID, 100 - k * u]
-  const face = (from: Point, one: Point, two: Point, name: string) => {
+  const middle = hold.slider ? 100 : 110
+  const top: Point = v.w === undefined ? [MID, 100 - k * u] : [MID + (d - w) * ex / 2, middle + ((v.mh ?? h) / 2 - h) * u - (w + d) * ey / 2]
+  const face = (from: Point, one: Point, two: Point, a: number, b: number, name: string) => {
     const p = (i: number, j: number): Point => [from[0] + i * one[0] + j * two[0], from[1] + i * one[1] + j * two[1]]
-    return <><path class={`share ${name}`} d={`${path(p(0, 0), p(k, 0), p(k, k), p(0, k))}Z`} /><path class="lines" d={count(k + 1).map((i) => path(p(i, 0), p(i, k)) + path(p(0, i), p(k, i))).join('')} /></>
+    return <><path class={`share ${name}`} d={`${path(p(0, 0), p(a, 0), p(a, b), p(0, b))}Z`} /><path class="lines" d={count(a + 1).map((i) => path(p(i, 0), p(i, b))).join('') + count(b + 1).map((i) => path(p(0, i), p(a, i))).join('')} /></>
   }
   return (
     <>
-      {face(top, [ex, ey], [-ex, ey], 'c')}
-      {face([top[0] - k * ex, top[1] + k * ey], [ex, ey], [0, u], 'a')}
-      {face([top[0], top[1] + 2 * k * ey], [ex, -ey], [0, u], 'b')}
+      {face(top, [ex, ey], [-ex, ey], w, d, 'c')}
+      {face([top[0] - d * ex, top[1] + d * ey], [ex, ey], [0, u], w, h, 'a')}
+      {face([top[0] + (w - d) * ex, top[1] + (w + d) * ey], [ex, -ey], [0, u], d, h, 'b')}
     </>
   )
 }

@@ -5,6 +5,7 @@ import { lamps, practiceDays, selfLine } from '../engine/insight'
 import { needsPlacement, openActivities, placementBegun, placementResult } from '../engine/placement'
 import { isKnown, isOpen, replay } from '../engine/replay'
 import { createRng } from '../engine/rng'
+import { heardStories, type Piece } from '../engine/story'
 import type { LogEvent } from '../engine/types'
 import { backupDue, makeBackup, readBackup } from '../storage/backup'
 import type { Log } from '../storage/log'
@@ -21,6 +22,7 @@ import { dive, surface } from './motion'
 import { Pad } from './pad'
 import { createPlacing, type Placing } from './placing'
 import { Invite, PlacingView } from './placing-view'
+import { Library, Reader } from './reader'
 import { createSession, type Session } from './session'
 import { Alert, Settings, type Question } from './settings'
 import { Deep } from './deep'
@@ -47,6 +49,9 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
   const [justSaved, setJustSaved] = useState(false)
   const [sheet, setSheet] = useState(false)
   const [question, setQuestion] = useState<Question | null>(null)
+  const [library, setLibrary] = useState(false)
+  /** Полная история, открытая поверх рассказа или списка. */
+  const [reading, setReading] = useState<Piece | null>(null)
   const moving = useRef(false)
   const [activity, setActivity] = useState<Activity>('count')
 
@@ -81,6 +86,7 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
       lamps: lit,
       fresh: before === undefined ? 0 : Math.max(0, lit.length - before),
       choices: openActivities(topics, (topic) => isOpen(topic, progress) || isKnown(progress.topics[topic.id])),
+      stories: heardStories(topics, progress),
       notice: saver.failed() ? 'Последние ответы не записались. Сохрани копию' : due ? 'Сохрани копию ответов на случай потери телефона' : null,
     }
   }
@@ -194,7 +200,7 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
   const input = solving?.input ?? measuring?.input ?? placing?.input ?? ''
   /** Новая версия открывает страницу заново, поэтому встаёт только на главном экране или до первого набранного числа. */
   const calm = useRef<() => boolean>(() => false)
-  calm.current = () => (!work || (events.length === 0 && share === 0 && isEmpty(input))) && !sheet && !question && !moving.current && saver.settled()
+  calm.current = () => (!work || (events.length === 0 && share === 0 && isEmpty(input))) && !sheet && !library && !reading && !question && !moving.current && saver.settled()
   useEffect(() => workOffline(() => calm.current()), [])
   /** Каждое сделанное дело это точка пути. После ошибки камера ждёт у прежней точки, пока не набран верный ответ. */
   const point = events.reduce((sum, e) => sum + Number(e.type === 'answer' || e.type === 'lesson' || e.type === 'told'), 0)
@@ -205,8 +211,8 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
 
   return (
     <div id="app" class={`${sheet ? 'sheeted' : ''} ${question ? 'asked' : ''}`}>
-      <div class="layer" inert={sheet || question !== null}>
-        <Home view={home} on={!work} activity={activity} onChoose={setActivity} onStart={solve} onSettings={() => setSheet(true)} />
+      <div class="layer" inert={sheet || question !== null || library || reading !== null}>
+        <Home view={home} on={!work} activity={activity} onChoose={setActivity} onStart={solve} onStories={() => setLibrary(true)} onSettings={() => setSheet(true)} />
         <main class={`screen ${work ? 'on' : ''}`} id="solve">
           <Deep point={point} scene={scene} on={work !== null} />
           <div class="bar">
@@ -217,7 +223,7 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
             <LessonView key={solving.task.topic} lesson={solving.lesson} again={solving.again} onDone={work.session.met} />
           )}
           {solving?.phase === 'story' && solving.piece && work?.kind === 'solve' && (
-            <StoryView key={`${solving.piece.topic}/${solving.piece.id}`} piece={solving.piece} onDone={work.session.heard} />
+            <StoryView key={`${solving.piece.topic}/${solving.piece.id}`} piece={solving.piece} onDone={work.session.heard} onMore={setReading} />
           )}
           {solving && solving.phase !== 'lesson' && solving.phase !== 'story' && work?.kind === 'solve' && (
             <Solve
@@ -234,6 +240,10 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
           )}
           {typing && <Pad empty={isEmpty(input)} wide={solving?.wide ?? work.kind === 'place'} onKey={press} />}
         </main>
+      </div>
+      <div class="layer aside">
+        <Library open={library} stories={home.stories} onOpen={setReading} onBack={() => setLibrary(false)} />
+        <Reader story={reading} onBack={() => setReading(null)} />
       </div>
       <div class="layer over" inert={!sheet || question !== null}>
         <Settings

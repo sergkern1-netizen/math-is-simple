@@ -50,6 +50,7 @@ svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:441px){.scene .far{-webkit-mask-image:linear-gradient(90deg,transparent 20px,#000 130px,#000 350px,transparent 460px);mask-image:linear-gradient(90deg,transparent 20px,#000 130px,#000 350px,transparent 460px)}}
 .newlight{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;background:radial-gradient(circle,#fff6ec 0 1.9px,rgba(255,206,172,.62) 3px,rgba(255,150,120,.20) 8px,transparent 20px);animation:kindle var(--t-light) ease-out 350ms both}
 @keyframes kindle{0%{opacity:0;transform:scale(2.6)}55%{opacity:1}100%{opacity:1;transform:none}}
+.bar .round + .round{margin-left:12px}
 .streak{flex:1;padding-left:4px;font-size:var(--fs-note);line-height:var(--lh-note);color:var(--text-2)}
 .desk{flex:none;padding:0 var(--edge) calc(max(var(--safe-bottom),12px) + 2px)}
 .headline{font-weight:600;font-size:var(--fs-title2);line-height:var(--lh-title2);text-align:center;text-wrap:balance;padding:0 4px;margin-bottom:12px}
@@ -199,6 +200,46 @@ sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;
 .story .model{flex:0 1 auto;min-height:120px;margin:0;touch-action:auto}
 .story .bare{margin-top:4px}
 
+/* под рассказом: назад и подробнее стоят рядом */
+.held{white-space:nowrap}
+.pair{display:flex;gap:10px;margin-top:8px}
+.button.soft{background:var(--key);box-shadow:none;color:var(--text);font-weight:500}
+.button.soft:active{background:var(--key-press)}
+
+/* ---------- полная история и список историй: выезжают справа ---------- */
+.layer.aside{z-index:4;pointer-events:none}
+.pushed{background:var(--bg);pointer-events:auto;transform:translateX(100%);transition:transform var(--t-push) var(--ease),visibility 0s var(--t-push)}
+.pushed.on{transform:none;transition:transform var(--t-push) var(--ease)}
+.pushed .bar{position:absolute;left:0;right:0;top:0;pointer-events:none}
+.pushed .bar>*{pointer-events:auto}
+.mist{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;opacity:.34;pointer-events:none}
+.edge{position:absolute;left:0;top:calc(var(--safe-top) + 56px);bottom:0;touch-action:pan-y}
+.scroll{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;-webkit-mask:linear-gradient(transparent calc(var(--safe-top) + 2px),#000 calc(var(--safe-top) + 58px));mask:linear-gradient(transparent calc(var(--safe-top) + 2px),#000 calc(var(--safe-top) + 58px))}
+.long{padding:calc(var(--safe-top) + 72px) 24px calc(max(var(--safe-bottom),14px) + 34px)}
+.long h1{font-family:var(--font-read);font-weight:600;font-size:var(--fs-title1);line-height:var(--lh-title1);text-wrap:balance;margin-bottom:26px}
+.long ul{list-style:none}
+article.long{-webkit-user-select:text;user-select:text;font-family:var(--font-read)}
+article.long section{margin-bottom:42px}
+article.long section:last-child{margin-bottom:0}
+article.long .art{min-height:0;margin-bottom:16px}
+article.long h2{font-weight:600;font-size:var(--fs-title2);line-height:var(--lh-title2);text-wrap:balance;margin-bottom:12px}
+article.long p{font-size:var(--fs-read);line-height:var(--lh-read);color:var(--text-body);text-wrap:pretty;font-variant-numeric:lining-nums}
+article.long p+p{margin-top:14px}
+article.long i{font-style:italic}
+article.long .show{padding:4px 0;font-size:var(--fs-title2);line-height:1.5;color:var(--text);font-variant-numeric:lining-nums tabular-nums}
+article.long .show>span{display:block;white-space:pre-wrap}
+article.long .unknown,article.long .sources{border-top:.5px solid var(--line)}
+article.long .unknown{padding-top:24px;margin-bottom:28px}
+.sources summary{display:flex;align-items:center;justify-content:space-between;min-height:60px;list-style:none;font-family:var(--font);color:var(--text);cursor:pointer}
+.sources summary::-webkit-details-marker{display:none}
+.sources .go{transition:transform var(--t-fade)}
+.sources[open] .go{transform:rotate(90deg)}
+.sources a{display:block;padding:9px 0;font-family:var(--font);font-size:var(--fs-note);line-height:var(--lh-note);color:var(--text-2);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.sources a:active{color:var(--text)}
+.long .group .row{min-height:64px;font-family:var(--font-read);font-size:var(--fs-read);line-height:1.35}
+.long .group li+li .row::before{content:"";position:absolute;left:16px;right:16px;top:0;height:.5px;background:rgba(255,226,218,.2)}
+.lost{padding:calc(var(--safe-top) + 120px) 32px 0;text-align:center;text-wrap:balance;color:var(--text-body)}
+
 /* сцены к рассказам: линия светлая и тонкая, заливки из того же бордо, что и космос */
 .art{display:block;width:100%;flex:0 1 auto;min-height:104px;overflow:visible;stroke-linecap:round;stroke-linejoin:round}
 @media (max-height:820px){.page:has(.art){gap:14px}.art{min-height:84px}}
@@ -268,6 +309,18 @@ sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;
   .told{margin-top:2px}
 }
 
+/* длинная задача уступает по размеру сама, см. settle в ui/solve.tsx */
+.exam:is([data-fit="1"],[data-fit="2"],[data-fit=scroll]){top:4px}
+.exam:is([data-fit="1"],[data-fit=scroll]){--tell:18px;--math:27px;--why:16px;--figure:78px}
+.exam[data-fit="2"]{--tell:16px;--math:24px;--why:15px;--figure:62px}
+.exam:is([data-fit="1"],[data-fit="2"],[data-fit=scroll]) .tell:not(.math){font-size:var(--tell);line-height:1.24}
+.exam:is([data-fit="1"],[data-fit="2"],[data-fit=scroll]) :is(.tell.math,.eq.s){font-size:var(--math);line-height:1.24}
+.exam:is([data-fit="1"],[data-fit="2"],[data-fit=scroll]) .fix{margin-top:9px;font-size:var(--why);line-height:1.26}
+.exam:is([data-fit="1"],[data-fit="2"],[data-fit=scroll]) .fix :is(ol,.cue){margin-top:6px}
+.exam:is([data-fit="1"],[data-fit="2"],[data-fit=scroll]) .fix li{margin-top:3px}
+.exam:is([data-fit="1"],[data-fit="2"],[data-fit=scroll]):has(.fix) .figure{height:var(--figure)}
+.exam:is([data-fit="1"],[data-fit="2"],[data-fit=scroll]) .beam{margin-top:8px}
+.exam[data-fit=scroll]{bottom:0;padding-bottom:20px;overflow:hidden auto;overscroll-behavior:contain;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent)}
 .exam.me{top:max(6px,calc(50% - 170px));text-align:center}
 .me p{font-weight:600;font-size:calc(var(--fs-title3) * 1.1);line-height:var(--lh-title2);text-wrap:balance}
 .me p + p{font-weight:400;font-size:var(--fs-note);line-height:var(--lh-note);color:var(--text-2);margin:8px 0 16px}

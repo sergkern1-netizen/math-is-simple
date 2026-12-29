@@ -31,7 +31,7 @@ export const glue = (text: string): string => shortWords(shortWords(
   text.replaceAll(' — ', `${NBSP}— `).replace(/([Аа]ль)-/g, '$1-\u2060')
     .replace(/ ([+−×:±]) /g, `${NBSP}$1${NBSP}`).replaceAll(' = ', ` =${NBSP}`)
     .replace(/(^| )([^ ]{1,8}) =\u00a0(?=[^ ]{1,5}( |$))/g, `$1$2${NBSP}=${NBSP}`)
-    .replace(/(\d|[IVX]) (?=[а-яё₽])/g, `$1${NBSP}`).replace(/(\d) (?=\d{3}(?!\d))/g, `$1${NBSP}`),
+    .replace(/(\d|[IVX]) (?=[а-яё₽])/g, `$1${NBSP}`).replace(/(\d) (?=\d{3}(?!\d)|\d+\/\d)/g, `$1${NBSP}`),
 ))
 
 /** За один проход из двух коротких слов подряд приклеится только первое, поэтому проходов два. */
@@ -39,7 +39,7 @@ const shortWords = (text: string): string => text.replace(/(^|[\s\u00a0(«])([А
 
 /** Пример словами для озвучивания. */
 export const speak = (prompt: string): string =>
-  prompt.replace(/log_(\d+) /g, 'логарифм по основанию $1 от ').replace(/sin /g, 'синус ').replace(/cos /g, 'косинус ').replace(/tg /g, 'тангенс ')
+  prompt.replace(/\|([^|]+)\|/g, 'модуль от $1').replace(/(\d) (\d+\/\d+)/g, '$1 целых $2').replace(/log_(\d+) /g, 'логарифм по основанию $1 от ').replace(/sin /g, 'синус ').replace(/cos /g, 'косинус ').replace(/tg /g, 'тангенс ')
     .replaceAll(' < ', ' меньше ').replaceAll(' > ', ' больше ').replaceAll(' ≥ ', ' не меньше ').replaceAll(' ≤ ', ' не больше ').replaceAll('…', 'и так далее')
     .replaceAll('^2', ' в квадрате').replaceAll('^3', ' в кубе').replaceAll('^', ' в степени ').replaceAll('√', 'корень из ').replaceAll('□', 'сколько')
     .replaceAll('×', 'умножить на').replaceAll(':', 'разделить на').replace(/−\s?/g, 'минус ').replaceAll('+', 'плюс')

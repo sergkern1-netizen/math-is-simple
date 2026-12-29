@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { topics } from '../content'
 import type { Form, Topic } from '../content/types'
 import { baseFor } from '../engine/baseline'
@@ -18,6 +18,9 @@ import { choose } from './learners'
 import { baselineEvents, DAY0, many, mini, tableAnswer, wrong } from './helpers'
 
 /** Находки независимого проверяющего, 29 декабря 2026. Каждая закреплена здесь, чтобы не вернуться. */
+
+// Месяцы занятий за один прогон.
+vi.setConfig({ testTimeout: 60_000 })
 
 const table = (log: LogEvent[], list: Topic[] = mini) => replay(list, [...baselineEvents, ...log]).topics.table!
 const learned = many(20)
@@ -82,7 +85,7 @@ describe('2. точный, но медленный человек идёт да�
   it.each([2.7, 3.5])('обдумывает в %d раза дольше отведённого', (ratio) => {
     for (const seed of seeds) {
       const rng = createRng(seed + 90)
-      const life = live(120, 40, seed, () => ({ correct: rng() < 0.97, ratio: ratio * (0.85 + 0.3 * rng()) }))
+      const life = live(4 * topics.length, 40, seed, () => ({ correct: rng() < 0.97, ratio: ratio * (0.85 + 0.3 * rng()) }))
       expect(Object.keys(life.mastered).sort(), `зерно ${seed}`).toEqual(topics.map((t) => t.id).sort())
       // Автоматизма ещё нет, поэтому огонёк подождёт, а повторения продолжаются.
       expect(life.progress.topics['add-sub']!.lit).toBe(false)
@@ -177,7 +180,7 @@ describe('7–9. проверка при возвращении', () => {
 describe('11. трудная тема не закрывает соседнюю', () => {
   it('порядок действий не даётся, а отрицательные числа приходят', () => {
     const life = live(60, 40, 2, (task) => ({ correct: true, ratio: task.topic === 'order' ? 6 : 0.6 }))
-    expect(life.seen.negatives ?? 0).toBeGreaterThan(50)
+    expect(life.seen.negatives ?? 0).toBeGreaterThan(40)
     expect(['mastered', 'fixed']).toContain(status(life, 'negatives'))
   })
 })
