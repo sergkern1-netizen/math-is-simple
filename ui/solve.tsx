@@ -19,10 +19,22 @@ function fit(line: HTMLElement): void {
   }
 }
 
+/** Меньше этого слова читать тяжело: такая строка лучше перенесётся. */
+const SMALL = 0.88
+/** Строки словами задуманы целыми. Если самой длинной чуть не хватает места, все они немного уменьшаются. */
+function fitWords(lines: HTMLElement[]): void {
+  // Абзац достаётся следующей задаче вместе с размером прошлой, поэтому сначала он сбрасывается.
+  for (const el of lines) el.style.cssText = 'white-space:nowrap'
+  const share = Math.min(1, ...lines.map((el) => el.clientWidth / (el.firstElementChild!.getBoundingClientRect().width + 1)))
+  const size = share < 1 && share >= SMALL ? `${Math.floor(parseFloat(getComputedStyle(lines[0]!).fontSize) * share * 10) / 10}px` : ''
+  for (const el of lines) { el.style.whiteSpace = ''; el.style.fontSize = size }
+}
+
 /** Строки условия из одних знаков одного размера, и строка с ответом не крупнее их. */
 function fitWidth(exam: HTMLElement): void {
   const given = [...exam.querySelectorAll<HTMLElement>('.tell.math')]
   const line = exam.querySelector<HTMLElement>('.eq')!
+  fitWords([...exam.querySelectorAll<HTMLElement>('.tell:not(.math)')])
   given.forEach(fit)
   fit(line)
   if (!given.length) return

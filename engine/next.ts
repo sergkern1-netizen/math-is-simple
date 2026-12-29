@@ -49,10 +49,15 @@ export function nextTask(topics: Topic[], progress: Progress, today: number, rng
     const seen = factsOf(topic).filter((f) => states[f.id] || stateOf(topic)?.placed)
     if (!seen.length) return null
     // Исправленная ошибка ждёт дольше: вспомнить её нужно, а не повторить только что увиденное.
-    const waiting = (s: FactState | undefined) => s !== undefined && !s.solid && s.lapses > 0 && s.lastCorrect && !isSpaced(topic, progress, s, day)
+    // Ждёт и вид, который ещё не доказан: повтор раньше срока ничего не доказывает и только отодвигает настоящую проверку.
+    // Кому пока трудно, тому виды не разводят: ему нужнее повторить, чем доказать.
+    const waiting = (f: Fact) => {
+      const s = states[f.id]
+      return s !== undefined && s.lastCorrect && ((!s.solid && s.lapses > 0) || (!struggling && !isReliable(f.forms[0]!, s))) && !isSpaced(topic, progress, s, day)
+    }
     let pool = firstFilled(
-      seen.filter((f) => age(states[f.id]) >= GAP && !waiting(states[f.id])),
-      seen.filter((f) => age(states[f.id]) >= 1 && !waiting(states[f.id])),
+      seen.filter((f) => age(states[f.id]) >= GAP && !waiting(f)),
+      seen.filter((f) => age(states[f.id]) >= 1 && !waiting(f)),
       // Ждут все: берём тот, что ждёт дольше других.
       [...seen].sort((a, b) => age(states[b.id]) - age(states[a.id])).slice(0, 1),
     )
@@ -102,7 +107,8 @@ export function nextTask(topics: Topic[], progress: Progress, today: number, rng
   const hasUnseen = (topic: Topic) => !stateOf(topic)?.placed && factsOf(topic).some((f) => !factsIn(topic)[f.id])
   const isBegun = (topic: Topic) => Object.keys(factsIn(topic)).length > 0
   // Тема, которая долго не даётся, места не занимает: пусть рядом будет что-то ещё.
-  const taking = mine.filter((t) => isBegun(t) && !isKnown(stateOf(t)) && stateOf(t)!.answered < PATIENCE)
+  // И подзабытая не занимает: её вспоминают рядом с новым, а не вместо него.
+  const taking = mine.filter((t) => isBegun(t) && !isKnown(stateOf(t)) && !stateOf(t)!.once && stateOf(t)!.answered < PATIENCE)
   const learningNow = taking.filter((t) => !t.deep).length
   const deepBegun = taking.length - learningNow
   const current = mine.filter((t) => !t.deep && isOpen(t, progress)

@@ -81,8 +81,8 @@ export function makeTaskWith(form: Form, vars: Vars): Omit<Task, 'topic' | 'acti
 const each = <T>(record: Record<string, string>, turn: (text: string) => T): Record<string, T> =>
   Object.fromEntries(Object.entries(record).map(([key, text]) => [key, turn(text)]))
 
-const drawn = ({ kind, size, labels }: Figure, vars: Vars): Drawing =>
-  ({ kind, size: each(size, (text) => evaluate(text, vars)), labels: each(labels, (text) => fill(text, vars)) })
+const drawn = ({ kind, size, labels, draw }: Figure, vars: Vars): Drawing =>
+  ({ kind, size: each(size, (text) => evaluate(text, vars)), labels: each(labels, (text) => fill(text, vars)), ...(draw && { draw }) })
 
 /** Узнаёт типичную ошибку по неверному ответу. */
 export function findMistake(form: Form, vars: Vars, given: number): Mistake | null {

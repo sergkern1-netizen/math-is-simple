@@ -105,6 +105,7 @@ export interface Drawing {
   kind: Figure['kind']
   size: Record<string, number>
   labels: Record<string, string>
+  draw?: string
 }
 
 export interface Baseline {

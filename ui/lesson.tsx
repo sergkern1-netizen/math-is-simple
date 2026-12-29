@@ -61,7 +61,7 @@ export function LessonView({ lesson, again, onDone }: { lesson: Lesson; again: b
     <div class="lesson">
       <h1><Formula text={glue(lesson.hook)} /></h1>
       <svg class="model" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} key={at}>
-        <Model v={given(vars)} hold={hold} names={Object.fromEntries(Object.entries(scene.names ?? {}).map(([name, text]) => [name, fill(text, vars)]))} onRest={check} />
+        <Model v={given(vars)} hold={hold} names={Object.fromEntries(Object.entries(scene.names ?? {}).map(([name, text]) => [name, fill(text, vars)]))} {...(scene.draw && { draw: scene.draw })} onRest={check} />
         {hold.slider && <Slider control={hold.slider} onRest={check} />}
       </svg>
       <p class="live"><Formula text={fill(scene.live, vars)} /></p>

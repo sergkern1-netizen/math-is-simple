@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { nextTask } from '../engine/next'
-import { apply, replay } from '../engine/replay'
+import { topics } from '../content'
+import { apply, isKnown, replay } from '../engine/replay'
 import { createRng } from '../engine/rng'
 import type { LogEvent, Task } from '../engine/types'
 import { baselineEvents, DAY0, many, mini, tableAnswer, wrong } from './helpers'
@@ -68,5 +69,23 @@ describe('выбор следующего примера', () => {
   it('пример есть всегда, даже если всё закрыто нормой и сроками', () => {
     const slowDay = many(6, { totalMs: 6000 })
     expect(session([...slowDay, wrong(tableAnswer(0))], DAY0, 100, () => ({ totalMs: 6000 }))).toHaveLength(100)
+  })
+})
+
+describe('первый день на настоящих темах', () => {
+  it('кто отвечает верно, не застревает: первая тема сдаётся за вечер', () => {
+    const need = Array.from({ length: 60 }, (_, i) => {
+      const progress = replay(topics, baselineEvents)
+      const rng = createRng(i + 1)
+      for (let n = 1; n <= 200; n++) {
+        const task = nextTask(topics, progress, DAY0, rng)
+        const topic = topics.find((t) => t.id === task.topic)!
+        const totalMs = 1000 + topic.forms.find((f) => f.id === task.form)!.extraSeconds * 500
+        apply(topics, progress, answer(task, DAY0, { totalMs }))
+        if (topics.some((t) => isKnown(progress.topics[t.id]))) return n
+      }
+      return Infinity
+    })
+    expect(Math.max(...need)).toBeLessThanOrEqual(60)
   })
 })

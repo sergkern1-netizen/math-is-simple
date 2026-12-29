@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks'
-import type { Page } from '../content/types'
+import type { Picture as Still } from '../content/types'
 import type { Piece } from '../engine/story'
 import { drawings } from './drawings'
 import { Formula } from './formula'
@@ -8,9 +8,9 @@ import { models } from './models'
 import { SceneArt } from './scenes'
 import { glue } from './text'
 
-const Picture = ({ kind, with: numbers, names = {} }: NonNullable<Page['picture']>) => {
+export const Picture = ({ kind, with: numbers, names = {}, draw }: Still) => {
   const Model = models[kind]
-  return <svg class="model still-life" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} aria-hidden="true"><Model v={numbers} hold={{}} names={names} onRest={() => {}} /></svg>
+  return <svg class="model still-life" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} aria-hidden="true"><Model v={numbers} hold={{}} names={names} {...(draw && { draw })} onRest={() => {}} /></svg>
 }
 
 const Drawing = ({ name }: { name: string }) => {

@@ -3,6 +3,7 @@ import type { Scene } from '../content/types'
 import { show } from '../engine/expr'
 import { count, Grip, MID, Text, tidy, type Control, type ModelProps } from './grip'
 import { Columns, Cover, Hops, Places, Rows } from './counters'
+import { CutCube, Dial, Dice, Digits, Marks, Pay, Scheme, Venn } from './live'
 import { Corners, Cubes, Fan, Grow, Halves, Pairs, Plot, Slices, Stairs, Swing, Wheel } from './shapes'
 
 /** Живые картинки. Каждая рисует числа, которые ей дали, и отдаёт палец обратно в числа. Что они значат, знает только содержание. */
@@ -197,7 +198,7 @@ function Balance({ v }: ModelProps) {
   )
 }
 
-/** Кривая x² − 4x + c и линия нуля. С x по кривой едет точка, без него поднимается вся кривая. */
+/** Кривая x² − 4x + c и линия нуля. С x по кривой едет точка, без него поднимается вся кривая. lit: −1 зажигает на линии места, где кривая ниже нуля, 1 где выше. */
 function Parabola({ v, hold, onRest }: ModelProps) {
   const { c = 0 } = v
   const [sx, sy, axis] = [44, 21, 136]
@@ -210,6 +211,8 @@ function Parabola({ v, hold, onRest }: ModelProps) {
   return (
     <>
       <path class="axis" d={`M12 ${axis}H323`} />
+      {v.lit === -1 && c < 4 && <path class="ray" d={`M${px(2 - half)} ${axis}H${px(2 + half)}`} />}
+      {v.lit === 1 && <path class="ray" d={c > 4 ? `M12 ${axis}H323` : `M12 ${axis}H${px(2 - half)}M${px(2 + half)} ${axis}H323`} />}
       <path class="curve" d={points.map((x, i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)} ${py(curve(x)).toFixed(1)}`).join('')} />
       {count(5).map((n) => <path key={n} class="tick big" d={`M${px(n)} ${axis - 6}v12`} />)}
       {count(5).map((n) => <Text key={n} x={px(n)} y={axis + 58} class={n === x ? 'hot' : ''}>{n}</Text>)}
@@ -282,6 +285,7 @@ export const models: Record<Scene['kind'], (props: ModelProps) => ComponentChild
   line: Line, twin: Twin, grid: Grid, bar: Bar, folds: Folds, chain: Chain, tiles: Tiles, balance: Balance, parabola: Parabola, triangle: Triangle, pyth: Pyth, tilt: Tilt,
   plot: Plot, pairs: Pairs, stairs: Stairs, halves: Halves, corners: Corners, fan: Fan, wheel: Wheel, slices: Slices, grow: Grow, cubes: Cubes, swing: Swing,
   places: Places, rows: Rows, hops: Hops, cover: Cover, columns: Columns,
+  scheme: Scheme, digits: Digits, cutcube: CutCube, dial: Dial, pay: Pay, venn: Venn, marks: Marks, dice: Dice,
 }
 
 /** Обычный ползунок для картинок, где потянуть саму фигуру не за что. */

@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact'
 import type { Drawing } from '../engine/types'
+import { captions, circles, commands, pointsIn, Strokes } from './scheme'
 
 const W = 260
 const H = 116
@@ -8,12 +9,12 @@ const NAMES: Record<Drawing['kind'], string> = {
   rect: 'Прямоугольник', triangle: 'Треугольник с высотой', right: 'Треугольник с прямым углом', corner: 'Прямоугольник без угла',
   angles: 'Углы треугольника', outside: 'Угол снаружи треугольника', beside: 'Два угла вдоль линии', parallel: 'Линия поперёк двух параллельных',
   circle: 'Круг', slice: 'Кусок круга', ring: 'Кольцо', pair: 'Два треугольника одной формы', cut: 'Треугольник с линией вдоль низа', plot: 'Прямая на клетках',
-  points: 'Точки на клетках', chart: 'Столбики', box: 'Коробка',
+  points: 'Точки на клетках', chart: 'Столбики', box: 'Коробка', scheme: 'Чертёж',
 }
 
 type Point = [number, number]
 type Side = (name: string, x: number, y: number, anchor?: string) => ComponentChildren
-type Shape = (size: Record<string, number>, side: Side, labels: Record<string, string>) => ComponentChildren
+type Shape = (size: Record<string, number>, side: Side, labels: Record<string, string>, draw: string) => ComponentChildren
 
 const count = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 const path = (...points: Point[]) => `M${points.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L')}`
@@ -187,8 +188,20 @@ const SHAPES: Record<Drawing['kind'], Shape> = {
     )
   },
 
-  plot: ({ x1, y1, x2, y2 }, _, labels) => {
+  plot: ({ x1, y1, x2, y2, over }, _, labels) => {
     const [wide, tall] = [8, 4.2]
+    if (over !== undefined) {
+      // Две ветви y = over/x: каждая от края поля до края.
+      const branch = (sign: number) => path(...count(0, 60).map((i): Point => { const x = sign * Math.abs(over) / tall * (wide * tall / Math.abs(over)) ** (i / 60); return place(x, over / x) }))
+      const [px, py] = place(x1!, y1!)
+      return (
+        <>
+          <Field />
+          <path class="graph" d={branch(1) + branch(-1)} />
+          {labels.p && <><circle class="dot" cx={px} cy={py} r="4.5" /><text x={px + 9} y={py - 7} text-anchor="start">{labels.p}</text></>}
+        </>
+      )
+    }
     const k = (y2! - y1!) / (x2! - x1!)
     // Прямая рисуется до края поля.
     const ends = [-wide, wide, x1! + (tall - y1!) / k, x1! + (-tall - y1!) / k].filter((x) => Math.abs(x) <= wide && Math.abs(y1! + k * (x - x1!)) <= tall + 1e-6).sort((a, b) => a - b)
@@ -236,6 +249,23 @@ const SHAPES: Record<Drawing['kind'], Shape> = {
     )
   },
 
+  scheme: (size, _, labels, draw) => {
+    const names = pointsIn(size)
+    const list = commands(draw, size)
+    const raw = (name: string): Point => [size[`${name}x`]!, -size[`${name}y`]!]
+    const rounds = circles(list, raw)
+    const edge = (i: 0 | 1, sign: 1 | -1) => sign * Math.max(...names.map((name) => sign * raw(name)[i]), ...rounds.map((c) => sign * c.at[i] + c.r))
+    const [left, right, top, bottom] = [edge(0, -1), edge(0, 1), edge(1, -1), edge(1, 1)]
+    const u = Math.min(W / Math.max(right - left, 1e-6), H / Math.max(bottom - top, 1e-6))
+    const at = (name: string): Point => [MID + (raw(name)[0] - (left + right) / 2) * u, H / 2 + (raw(name)[1] - (top + bottom) / 2) * u]
+    return (
+      <>
+        <Strokes list={list} at={at} />
+        {captions(labels, list, at, [MID, H / 2]).map((c) => <text key={c.key} x={c.x} y={c.y} text-anchor={c.anchor} class={c.text.includes('?') ? 'ask' : c.kind === 'name' ? 'spot' : ''}>{c.text}</text>)}
+      </>
+    )
+  },
+
   box: ({ w, d, h }, side) => {
     // Глубина уходит вправо и вверх под углом и рисуется короче, как видит глаз.
     const [dx, dy] = [0.5, 0.34]
@@ -252,17 +282,17 @@ const SHAPES: Record<Drawing['kind'], Shape> = {
   },
 }
 /** Подпись над фигурой требует места сверху. */
-const HEADROOM = ['angles', 'outside']
+const HEADROOM = ['angles', 'outside', 'scheme']
 
 /** Чертёж к задаче: стороны в правдоподобных пропорциях, искомое подписано «?». */
-export function Figure({ kind, size, labels }: Drawing) {
+export function Figure({ kind, size, labels, draw }: Drawing) {
   const side: Side = (name, x, y, anchor = 'middle') => labels[name] && (
     <text x={x} y={y} text-anchor={anchor} class={labels[name].includes('?') ? 'ask' : ''}>{labels[name]}</text>
   )
   const high = labels.cw || HEADROOM.includes(kind)
   return (
     <svg class="figure" viewBox={`-34 ${high ? -24 : -8} ${W + 68} ${H + (high ? 50 : 34)}`} role="img" aria-label={[NAMES[kind], Object.values(labels).filter(Boolean).join(', ')].filter(Boolean).join(': ')}>
-      {SHAPES[kind](size, side, labels)}
+      {SHAPES[kind](size, side, labels, draw ?? '')}
     </svg>
   )
 }

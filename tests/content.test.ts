@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { topics } from '../content'
+import type { Scene } from '../content/types'
 import { evaluate, fill } from '../engine/expr'
 import { allVars, answerOf, findMistake, listFacts, makeTask, makeTaskWith } from '../engine/generate'
 import { createRng } from '../engine/rng'
 import type { Vars } from '../engine/types'
 import { close, equalities, read } from './math'
+import { wrongScheme } from './deep/tools'
 import { CHECKS, shownAs } from './prompts'
+import { KNOWN } from '../ui/scheme'
 
 const forms = topics.flatMap((topic) => topic.forms.map((form) => ({ name: `${topic.id}/${form.id}`, topic, form })))
 
@@ -36,6 +39,9 @@ describe('граф тем', () => {
 
 /** Наборы чисел для проверки: все, а если их тысячи, то равномерная выборка. */
 const sample = <T>(all: T[], most = 700): T[] => (all.length <= most ? all : Array.from({ length: most }, (_, i) => all[Math.floor(i * all.length / most)]!))
+/** Всё, куда можно увести картинку знакомства. */
+const placesOf = (scene: Scene): Vars[] => Object.entries(scene.drag).reduce<Vars[]>((sets, [name, { from, to }]) =>
+  sets.flatMap((set) => Array.from({ length: to - from + 1 }, (_, i) => ({ ...set, [name]: from + i }))), [{}])
 const BANNED = /уров|класс|раздел(?!и|ё)|начальн|базов|школьн|прост(ой|ая|ые|о)(?![а-яё])|осталось пройти|из \d+ тем/i
 /** Буквы, при которых тождество обязано выполняться. */
 const TRY = [{ x: 3 }, { x: -2 }, { x: 0.7 }]
@@ -179,6 +185,29 @@ describe('чертежи', () => {
   })
 })
 
+describe('чертежи по точкам', () => {
+  it('в задачах подписанное совпадает с нарисованным', () => {
+    for (const { name, form } of forms.filter((f) => f.form.figure?.kind === 'scheme')) {
+      for (const vars of sample(allVars(form), 80)) {
+        const { figure, expected } = makeTaskWith(form, vars)
+        expect(wrongScheme(figure!.size, figure!.labels, figure!.draw ?? '', KNOWN, expected), `${name} ${JSON.stringify(vars)}`).toEqual([])
+      }
+    }
+  })
+
+  it('и в знакомствах тоже, где бы ни стоял палец', () => {
+    for (const topic of topics.filter((t) => !t.deep)) {
+      for (const scene of topic.lesson.scenes.filter((s) => s.kind === 'scheme')) {
+        for (const vars of sample(placesOf(scene), 80)) {
+          const size = Object.fromEntries(Object.entries(scene.with).map(([key, text]) => [key, evaluate(text, vars)]))
+          const names = Object.fromEntries(Object.entries(scene.names ?? {}).map(([key, text]) => [key, fill(text, vars)]))
+          expect(wrongScheme(size, names, scene.draw ?? '', KNOWN), `${topic.id} ${JSON.stringify(vars)}`).toEqual([])
+        }
+      }
+    }
+  })
+})
+
 describe.each(topics.filter((t) => !t.deep).map((topic) => ({ name: topic.id, lesson: topic.lesson })))('знакомство: $name', ({ lesson }) => {
   it('есть вопрос, картинка и правило, без слов о месте на пути', () => {
     expect(lesson.scenes.length).toBeGreaterThan(0)
@@ -189,8 +218,7 @@ describe.each(topics.filter((t) => !t.deep).map((topic) => ({ name: topic.id, le
 
   it('цель достижима, сначала не достигнута, а числа под картинкой всегда верны', () => {
     for (const scene of lesson.scenes) {
-      const places = Object.entries(scene.drag).reduce<Vars[]>((sets, [name, { from, to }]) =>
-        sets.flatMap((set) => Array.from({ length: to - from + 1 }, (_, i) => ({ ...set, [name]: from + i }))), [{}])
+      const places = placesOf(scene)
       const start = Object.fromEntries(Object.entries(scene.drag).map(([name, d]) => [name, d.start]))
       expect(evaluate(scene.goal, start), scene.say).toBeFalsy()
       const reached = places.filter((vars) => evaluate(scene.goal, vars))

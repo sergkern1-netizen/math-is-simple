@@ -16,14 +16,17 @@ export const wedge = (at: Point, from: number, to: number, r: number) => {
 /**
  * Поле с осями. k и b: прямая, k2 и b2 вторая, stairs рисует ступеньки наклона, x: точка на прямой.
  * mx и my: одна точка вместо линии, её возят по клеткам. p и q: вершина параболы, half: две точки на одной высоте по сторонам от неё, aimx и aimy: куда её нужно привести.
+ * over: кривая y = over/x, а x на ней показывает прямоугольник x на y. root: 1 кривая √x, cube: 1 кривая x³. gap: на линии при таком x нет точки.
  */
 export function Plot({ v, hold, onRest }: ModelProps) {
   const { x0 = -7, x1 = 7, y0 = -5, y1 = 5, k = 0, b = 0, p, q = 0, grip = 1 } = v
   const cell = Math.min(303 / (x1 - x0), 200 / (y1 - y0))
   const [ox, oy] = [MID - (x0 + x1) / 2 * cell, 110 + (y0 + y1) / 2 * cell]
   const at = (x: number, y: number): Point => [ox + x * cell, oy - y * cell]
-  const f = (x: number) => (p === undefined ? k * x + b : (x - p) ** 2 + q)
-  const xs = p === undefined ? [x0, x1] : count(81).map((i) => p - 4 + i / 10)
+  const { over } = v
+  const f = (x: number) => (over !== undefined ? over / x : v.root ? Math.sqrt(x) : v.cube ? x ** 3 : p === undefined ? k * x + b : (x - p) ** 2 + q)
+  const fine = (from: number, to: number) => count(81).map((i) => from + (to - from) * i / 80)
+  const xs = p !== undefined ? count(81).map((i) => p - 4 + i / 10) : v.root ? fine(0, x1).map((x) => x * x / x1) : v.cube ? fine(Math.max(x0, -3), Math.min(x1, 3)) : [x0, x1]
   const line = (g: (x: number) => number) => path(...xs.map((x) => at(x, g(x))))
   const [left, top] = at(x0, y1)
   const [right, bottom] = at(x1, y0)
@@ -40,8 +43,11 @@ export function Plot({ v, hold, onRest }: ModelProps) {
       <g clip-path="url(#field)">
         {v.stairs !== undefined && count(v.stairs).map((i) => <path key={i} class="jump two" d={path(at(i, f(i)), at(i + 1, f(i)), at(i + 1, f(i + 1)))} />)}
         {v.k2 !== undefined && <path class="curve two" d={line((n) => v.k2! * n + (v.b2 ?? 0))} />}
-        {v.mx === undefined && <path class="curve" d={line(f)} />}
+        {over !== undefined && x !== undefined && <path class="share a" d={`${path(at(0, 0), at(x, 0), at(x, f(x)), at(0, f(x)))}Z`} />}
+        {over !== undefined ? [1, -1].map((side) => <path key={side} class="curve" d={path(...fine(0.08, 1).map((share) => { const far = side * share * share * Math.max(-x0, x1); return at(far, f(far)) }))} />)
+          : v.mx === undefined && <path class="curve" d={line(f)} />}
       </g>
+      {v.gap !== undefined && <circle class="open" cx={at(v.gap, 0)[0]} cy={at(0, f(v.gap))[1]} r="7" />}
       {v.aimx !== undefined && <circle class="hole" cx={at(v.aimx, 0)[0]} cy={at(0, v.aimy ?? 0)[1]} r="13" />}
       {half !== undefined && p !== undefined && (
         <><path class="cut" d={path(at(p - half, f(p - half)), at(p + half, f(p + half)))} /><circle class="start" cx={at(p - half, 0)[0]} cy={at(0, f(p - half))[1]} r="7" /></>
@@ -56,6 +62,8 @@ export function Plot({ v, hold, onRest }: ModelProps) {
       <Grip x={at(x ?? 0, 0)[0]} y={at(0, f(x ?? 0))[1]} pulls={[[hold.x, (px) => (px - ox) / cell]]} onRest={onRest} />
       <Grip x={at(p ?? 0, 0)[0]} y={at(0, q)[1]} pulls={[[hold.p, (px) => (px - ox) / cell], [hold.q, (_, py) => (oy - py) / cell]]} onRest={onRest} />
       <Grip x={at((p ?? 0) + (half ?? 0), 0)[0]} y={at(0, f((p ?? 0) + (half ?? 0)))[1]} pulls={[[hold.half, (px) => (px - ox) / cell - (p ?? 0)]]} onRest={onRest} />
+      {/* Дырка видна и тогда, когда на ней стоит палец. */}
+      {v.gap !== undefined && x === v.gap && <circle class="open" cx={at(v.gap, 0)[0]} cy={at(0, f(v.gap))[1]} r="6" pointer-events="none" />}
     </>
   )
 }

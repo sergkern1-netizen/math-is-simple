@@ -10,8 +10,10 @@ export const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.a
 
 const FUNCTIONS: Record<string, (...args: number[]) => number> = {
   min: Math.min, max: Math.max, abs: Math.abs, floor: Math.floor, round: Math.round, pow: Math.pow, gcd: (a, b) => gcd(a!, b!),
-  /** Угол в градусах. */
-  sin: (a) => Math.sin(a! * Math.PI / 180),
+  sqrt: Math.sqrt,
+  /** Углы в градусах. */
+  sin: (a) => Math.sin(a! * Math.PI / 180), cos: (a) => Math.cos(a! * Math.PI / 180), tan: (a) => Math.tan(a! * Math.PI / 180),
+  acos: (a) => Math.acos(a!) * 180 / Math.PI, atan: (a) => Math.atan(a!) * 180 / Math.PI,
 }
 
 const LEVELS: Record<string, (a: number, b: number) => number>[] = [

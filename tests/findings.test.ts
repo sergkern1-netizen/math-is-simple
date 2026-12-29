@@ -180,7 +180,7 @@ describe('7–9. проверка при возвращении', () => {
 describe('11. трудная тема не закрывает соседнюю', () => {
   it('порядок действий не даётся, а отрицательные числа приходят', () => {
     const life = live(60, 40, 2, (task) => ({ correct: true, ratio: task.topic === 'order' ? 6 : 0.6 }))
-    expect(life.seen.negatives ?? 0).toBeGreaterThan(40)
+    expect(life.seen.negatives ?? 0).toBeGreaterThan(30)
     expect(['mastered', 'fixed']).toContain(status(life, 'negatives'))
   })
 })

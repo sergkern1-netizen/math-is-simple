@@ -6,7 +6,7 @@ export const MID = VIEW.w / 2
 
 /** Ручка: то, что двигается, и как потянуть его к нужному значению. */
 export interface Control { label: string; now: number; from: number; to: number; pull: (target: number) => void; step: (by: number) => void }
-export interface ModelProps { v: Record<string, number>; hold: Partial<Record<string, Control>>; names: Record<string, string>; onRest: () => void }
+export interface ModelProps { v: Record<string, number>; hold: Partial<Record<string, Control>>; names: Record<string, string>; /** Что провести между точками, только для scheme. */ draw?: string; onRest: () => void }
 
 /** Место, за которое берутся пальцем. to переводит точку картинки в значение. */
 export function Grip({ x, y, pulls, onRest }: { x: number; y: number; pulls: [Control | undefined, (x: number, y: number) => number][]; onRest: () => void }) {

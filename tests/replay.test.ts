@@ -105,6 +105,13 @@ describe('повторения', () => {
     expect(table([...log, ...[2, 3, 4, 5, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 2, 3, 4, 5, 0, 1].map((i) => tableAnswer(i, { day: DAY0 + 2 }))]).status).toBe('mastered')
   })
 
+  it('подзабытое вспоминается за десять ответов, а не за двадцать, как в первый раз', () => {
+    const forgotten = [...learned, wrong(tableAnswer(0, { day: DAY0 + 1 })), wrong(tableAnswer(1, { day: DAY0 + 2 }))]
+    const again = [2, 3, 4, 5, 2, 3, 4, 5, 0, 1].map((i) => tableAnswer(i, { day: DAY0 + 2 }))
+    expect(table([...forgotten, ...again.slice(0, 9)]).status).toBe('learning')
+    expect(table([...forgotten, ...again]).status).toBe('mastered')
+  })
+
   it('по одному примеру в день проверка всё равно завершается', () => {
     const one = (offset: number) => tableAnswer(offset, { day: DAY0 + offset })
     expect(table([...learned, one(1), one(2), one(3)])).toMatchObject({ dueDay: DAY0 + 6 })

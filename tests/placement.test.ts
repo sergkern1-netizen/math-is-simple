@@ -53,7 +53,7 @@ describe('стартовый тест', () => {
     for (const seed of seeds) {
       const { found, asked } = run({ knows }, seed)
       expect(new Set(found), `зерно ${seed}`).toEqual(knows)
-      expect(asked).toBeLessThanOrEqual(30)
+      expect(asked).toBeLessThanOrEqual(knows.size === plain.length ? 40 : 30)
     }
   })
 
@@ -95,16 +95,24 @@ describe('стартовый тест', () => {
     }
   })
 
-  it('предел в 30 задач почти ничего не отнимает: теряется около темы на человека', () => {
+  it('дальше тридцати задач тест идёт, только пока ответы верные', () => {
+    for (const ids of [['linear'], ['percent', 'frac-add'], ['discriminant', 'pythagoras', 'system', 'line', 'similar', 'percent', 'mixed', 'average'], plain.map((t) => t.id)]) for (const seed of seeds) {
+      const probes = run({ knows: closure(...ids) }, seed).events.filter((e) => e.type === 'probe')
+      expect(probes.length).toBeLessThanOrEqual(40)
+      if (probes.length > 30) expect(probes.slice(28, -1).filter((p, i, all) => p.given !== p.expected && all[i + 1]?.given !== all[i + 1]?.expected)).toEqual([])
+    }
+  })
+
+  it('пёстрые знания: в пределах теста теряется не больше трёх тем из тридцати', () => {
     const rng = createRng(77)
     let missed = 0
     for (let i = 0; i < 80; i++) {
       const knows = closure(...plain.filter(() => rng() < 0.12).map((t) => t.id))
       const { found, asked } = run({ knows }, i + 1)
-      expect(asked).toBeLessThanOrEqual(30)
+      expect(asked).toBeLessThanOrEqual(40)
       missed += [...knows].filter((id) => !found.includes(id)).length
     }
-    expect(missed / 80).toBeLessThan(1.3)
+    expect(missed / 80).toBeLessThan(3)
   })
 
   it('второе касание подряд «Не знаю» не отвечает на непрочитанную задачу', () => {

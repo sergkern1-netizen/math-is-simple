@@ -9,11 +9,15 @@ import type { LogEvent, MilestoneEvent, ProbeEvent, Progress, Task } from './typ
  * и достаточно спрашивать посередине неизвестного. Вся память теста лежит в журнале, прерванный тест продолжается с того же места.
  */
 const VOTES = 2
-/** После стольких верных быстрых ответов подряд удача исключена: дальше на тему хватает одного. */
-const TRUST = 8
+/** После стольких верных быстрых ответов без единой ошибки удача исключена: дальше на тему хватает одного. */
+const TRUST = 5
+/** Обычный предел. Кто и к этому месту отвечает верно, продолжает: каждый такой ответ избавляет от целого знакомства. */
 const MAX_PROBES = 30
+const MAX_WHILE_RIGHT = 40
+/** Столько последних ответов должны быть верными, чтобы тест пошёл дальше обычного предела. */
+const LAST_RIGHT = 2
 /** Вес среднего случая рядом с худшим. Чем пестрее знания, тем больше задач: от пятнадцати до предела. */
-const BOLDNESS = 0.3
+const BOLDNESS = 0.6
 /** Знакомое решают хотя бы вчетверо медленнее цели. Ещё медленнее значит, что человек выводил ответ заново. */
 export const PROBE_PACE = 4
 /** Подтверждённые темы проверяются на деле не все сразу, а в течение двух недель. */
@@ -57,7 +61,8 @@ export function placementState(all: Topic[], progress: Progress, log: readonly L
   let row = 0
   for (const { topic, given, expected, quick } of probes) {
     const sure = row >= TRUST
-    row = given === expected && quick ? row + 1 : 0
+    // Честное «Не знаю» доверия не сбивает: так не угадывают.
+    if (given !== null) row = given === expected && quick ? row + 1 : 0
     if (!before.has(topic)) continue
     const vote = votes.get(topic) ?? { yes: 0, slow: 0, no: 0, refusals: 0 }
     votes.set(topic, vote)
@@ -92,8 +97,9 @@ export function placementState(all: Topic[], progress: Progress, log: readonly L
   /** После отказа сначала проще: то, на чём эта тема стоит. */
   const easier = open.filter((t) => failed.some((id) => !isSure(id) && before.get(id)!.has(t.id)))
   const near = probes.length ? [] : open.filter((t) => before.get(t.id)!.size <= FIRST_DEPTH)
-  const next = probes.length >= MAX_PROBES ? null : begun ?? mostUseful([easier, near, open].find((list) => list.length) ?? [])
-  return { known, next, probes, share: next ? Math.max(1 - open.length / topics.length, probes.length / MAX_PROBES) : 1 }
+  const goesOn = probes.slice(-LAST_RIGHT).every((p) => p.given === p.expected)
+  const next = probes.length >= (goesOn ? MAX_WHILE_RIGHT : MAX_PROBES) ? null : begun ?? mostUseful([easier, near, open].find((list) => list.length) ?? [])
+  return { known, next, probes, share: next ? Math.max(1 - open.length / topics.length, probes.length / MAX_WHILE_RIGHT) : 1 }
 }
 
 /** Задача теста: каждый раз другой вид, сначала те, что показывают больше. */

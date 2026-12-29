@@ -9,6 +9,8 @@ const SPEED_WINDOW = 10
 const ACCURACY_IN_TEN = 9
 const ACCURACY_WINDOW = 30
 const ACCURACY_MIN_ANSWERS = 20
+/** Подзабытое вспоминается быстрее, чем учится: второй раз доказывать всё с нуля не нужно. */
+const ACCURACY_MIN_AGAIN = 10
 /** Многошаговых задач нужно меньше: одна такая стоит нескольких коротких. */
 const ACCURACY_MIN_UNTIMED = 10
 const ACCURACY_SHARE = 0.85
@@ -272,7 +274,7 @@ function learn(topic: Topic, state: TopicState, day: number): void {
     if (isAccurate(state, ACCURACY_MIN_UNTIMED) && covered()) becomeMastered(state, day)
     return
   }
-  if (!isAccurate(state, ACCURACY_MIN_ANSWERS) || state.times.length < SPEED_WINDOW * 2) return
+  if (!isAccurate(state, state.once ? ACCURACY_MIN_AGAIN : ACCURACY_MIN_ANSWERS) || state.times.length < SPEED_WINDOW * 2) return
   const recent = state.times.slice(-SPEED_WINDOW)
   const before = tempo(state.times.slice(0, SPEED_WINDOW))
   const stillSpeedingUp = (before - tempo(recent)) / before >= PACE_TOLERANCE

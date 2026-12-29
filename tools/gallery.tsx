@@ -4,7 +4,7 @@
  */
 import { render, type ComponentChildren } from 'preact'
 import { topics } from '../content'
-import type { Form, Topic } from '../content/types'
+import type { Form, Scene, Topic } from '../content/types'
 import { evaluate, fill } from '../engine/expr'
 import { allVars, makeTaskWith } from '../engine/generate'
 import type { Vars } from '../engine/types'
@@ -14,9 +14,11 @@ import '../ui/app.css'
 import { Deep } from '../ui/deep'
 import { drawings } from '../ui/drawings'
 import { createFall } from '../ui/fall'
+import { Figure } from '../ui/figure'
 import { Home } from '../ui/home'
 import { SceneArt } from '../ui/scenes'
 import { LessonView } from '../ui/lesson'
+import { models, Slider } from '../ui/models'
 import { Pad } from '../ui/pad'
 import type { SolveView } from '../ui/session'
 import { Solve } from '../ui/solve'
@@ -146,6 +148,7 @@ async function checkLessons(least = 12) {
         const top = Math.min(...buttons.map((b) => b.getBoundingClientRect().top))
         if (top - bottom < least) problems.push(`${what}: до кнопки ${Math.round(top - bottom)}`)
         for (const el of texts) if (el.scrollWidth > el.clientWidth + 1) problems.push(`${what}: шире на ${el.scrollWidth - el.clientWidth}`)
+        for (const svg of document.querySelectorAll<SVGSVGElement>('.lesson svg')) for (const found of tangled(svg)) problems.push(`${what}: ${found}`)
         for (const el of document.querySelectorAll('.lesson svg text')) {
           const box = el.getBoundingClientRect()
           if (box.left < 0 || box.right > innerWidth) problems.push(`${what}: подпись «${el.textContent}» за краем`)
@@ -154,6 +157,71 @@ async function checkLessons(least = 12) {
     }
   }
   return { seen, problems }
+}
+
+/** Подписи на рисунке: не налезают ли друг на друга и на линии, не уходят ли за край. Линия под подписью задевает её, если проходит через середину. */
+function tangled(svg: SVGSVGElement): string[] {
+  const found: string[] = []
+  const edge = svg.getBoundingClientRect()
+  const texts = [...svg.querySelectorAll<SVGTextElement>('text')].filter((el) => el.textContent).map((el) => {
+    const { left, right, top, bottom } = el.getBoundingClientRect()
+    const slack = (bottom - top) * 0.24
+    return { name: el.textContent!, tag: el.classList.contains('tag'), left: left + 1, right: right - 1, top: top + slack, bottom: bottom - slack }
+  })
+  texts.forEach((a, i) => {
+    if (a.left < edge.left - 1 || a.right > edge.right + 1 || a.top < edge.top - 1 || a.bottom > edge.bottom + 1) found.push(`«${a.name}» за краем`)
+    for (const b of texts.slice(i + 1)) if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) found.push(`«${a.name}» на «${b.name}»`)
+  })
+  for (const line of svg.querySelectorAll<SVGGeometryElement>('.g-line, .g-bold, .g-shape, .g-dash, .g-thin, .grip .knob')) {
+    const [long, to] = [line.getTotalLength(), line.getScreenCTM()!]
+    for (const { name, left, right, top, bottom } of texts) {
+      let deep = 0
+      for (let d = 0; d <= long; d += 1.5) {
+        const { x, y } = line.getPointAtLength(d).matrixTransform(to)
+        if (x > left && x < right && y > top && y < bottom) deep++
+      }
+      if (deep > 3) found.push(`линия по «${name}»`)
+    }
+  }
+  return [...new Set(found)]
+}
+
+/** Строки условия, которые не поместились в одну строку экрана. only это имена тем через запятую. */
+async function checkLines(only = '', each = 6) {
+  const problems: string[] = []
+  const wanted = only.split(',')
+  let seen = 0
+  for (const topic of topics.filter((t) => !only || wanted.includes(t.id.replace('+', '')))) for (const form of topic.forms.filter((f) => f.prompt.includes('\n'))) {
+    const all = allVars(form)
+    const broken = new Map<string, number>()
+    for (const vars of all.filter((_, i) => i % Math.max(1, Math.floor(all.length / each)) === 0)) {
+      task(topic.id, form.id, false, vars)
+      await new Promise((done) => setTimeout(done, 12))
+      seen++
+      document.querySelectorAll('.tell').forEach((line, i) => {
+        const high = parseFloat(getComputedStyle(line).lineHeight)
+        if (line.getBoundingClientRect().height > high * 1.7) broken.set(`${i + 1}-я «${line.textContent}»`, 1)
+      })
+    }
+    if (broken.size) problems.push(`${topic.id}/${form.id}: ${[...broken.keys()][0]} ×${broken.size}`)
+  }
+  return { seen, problems }
+}
+
+/** Чертежи всех задач на разных числах. only это начало имени темы. */
+function checkFigures(only = '', each = 14) {
+  const problems: Record<string, string[]> = {}
+  let seen = 0
+  for (const topic of topics.filter((t) => t.id.startsWith(only))) for (const form of topic.forms.filter((f) => f.figure?.kind === 'scheme')) {
+    const all = allVars(form)
+    for (const vars of all.filter((_, i) => i % Math.max(1, Math.floor(all.length / each)) === 0)) {
+      const { figure } = makeTaskWith(form, vars)
+      render(<div style="width:335px"><Figure {...figure!} /></div>, root)
+      seen++
+      for (const what of tangled(root.querySelector('svg')!)) (problems[`${topic.id}/${form.id}: ${what.replace(/[\d,]+/g, '#')}`] ??= []).push(JSON.stringify(vars))
+    }
+  }
+  return { seen, problems: Object.entries(problems).map(([what, where]) => `${what} ×${where.length} ${where.slice(0, 12).join(" ")}`) }
 }
 
 /** Все страницы всех рассказов: помещается ли текст над кнопкой и в ширину. */
@@ -218,6 +286,35 @@ function board() {
   ))}</div>, root)
 }
 
+/** Пробник картинок: #models, набор стоит в MODELS. Каждая рисуется в нескольких положениях. */
+const MODELS: { kind: Scene['kind']; with: Record<string, number>[]; names?: Record<string, string>; draw?: string; on?: string }[] = [
+  { kind: 'digits', on: 'n', with: [{ d: 3, n: 0 }, { d: 3, n: 4 }, { d: 3, n: -3 }, { d: 384, n: 5, from: -2, to: 8 }] },
+  { kind: 'cutcube', on: 'slider', with: [{ a: 3, b: 2, gap: 0 }, { a: 3, b: 2, gap: 5 }, { a: 3, b: 2, gap: 10 }, { a: 4, b: 1, gap: 10 }] },
+  { kind: 'dial', on: 'n', names: { top: '17', bottom: 'делений' }, with: [{ m: 12, n: 0 }, { m: 12, n: 5 }, { m: 12, n: 17 }, { m: 7, n: 12, step: 3 }] },
+  { kind: 'pay', on: 'p', with: [{ total: 41, a: 5, b: 3, p: 0 }, { total: 41, a: 5, b: 3, p: 4 }, { total: 41, a: 7, b: 4, p: 3 }] },
+  { kind: 'venn', on: 'slider', names: { a: 'чай 14', b: 'кофе 11' }, with: [{ left: 5, both: 3, right: 4, out: 3 }, { left: 14, both: 0, right: 11 }, { left: 7, both: 8, right: 3 }] },
+  { kind: 'marks', on: 'p5', with: [{ p1: 4, p2: 5, p3: 5, p4: 7, p5: 9, half: 1, mean: 1 }, { p1: 4, p2: 5, p3: 5, p4: 7, p5: 19, half: 1, mean: 1 }, { p1: 4, p2: 5, p3: 5, p4: 7, p5: 14, mean: 1, band: 3 }] },
+  { kind: 'dice', on: 'slider', with: [{ s: 7 }, { s: 3 }, { any: 6 }] },
+  { kind: 'plot', on: 'x', with: [{ over: 6, x: 2, x0: -7, x1: 7, y0: -5, y1: 5 }, { over: 6, x: 3, k2: -1, b2: 5 }, { root: 1, x0: -1, x1: 10, y0: -1, y1: 5, x: 4 }, { cube: 1, x: 1 }, { k: 1, b: 3, gap: 1, x: 0 }] },
+  { kind: 'parabola', on: 'x', with: [{ c: 3, x: 2, lit: -1 }, { c: 3, x: 0, lit: 1 }, { c: 5, lit: 1 }] },
+  {
+    kind: 'scheme', on: 'Cx', draw: 'shape ABC; part AMC c; line CM; tick AM MB; right CHB; dash CH; angle CAB', names: { A: 'A', B: 'B', C: 'C', M: 'M', AB: '8', CAB: '60°', 'in MBC': '12', BC: 'a' },
+    with: [{ x0: 0, x1: 8, y0: -1, y1: 6, Ax: 0, Ay: 0, Bx: 8, By: 0, Cx: 3, Cy: 5.196, Mx: 4, My: 0, Hx: 3, Hy: 0 }],
+  },
+  {
+    kind: 'scheme', on: 't', draw: 'circle O A; line OA OB; bold ACB; arc O A B; dot O; angle AOB ACB; turn C O; name O 270', names: { A: 'A', B: 'B', O: 'O', C: 'C', AOB: '100°', ACB: '50°' },
+    with: [200, 260, 330].map((t) => ({ x0: -5.4, x1: 5.4, y0: -4.6, y1: 4.6, Ox: 0, Oy: 0, Ax: 4 * Math.cos(0.7), Ay: 4 * Math.sin(0.7), Bx: 4 * Math.cos(0.7 + Math.PI * 100 / 180), By: 4 * Math.sin(0.7 + Math.PI * 100 / 180), Cx: 4 * Math.cos(t * Math.PI / 180), Cy: 4 * Math.sin(t * Math.PI / 180), t })),
+  },
+]
+function zoo() {
+  document.documentElement.style.cssText = document.body.style.cssText = 'overflow:auto;background:#1a0a0e'
+  const hold = (on = '') => ({ [on]: { label: '', now: 0, from: 0, to: 1, pull: nothing, step: nothing } })
+  render(<div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px">{MODELS.flatMap(({ kind, with: sets, names = {}, draw, on }, i) => sets.map((v, j) => {
+    const Model = models[kind]
+    return <figure key={`${i}.${j}`} style="margin:0;width:300px;border:1px solid #402"><svg class="model" viewBox="0 0 335 236" style="margin:0"><Model v={v} names={names} hold={hold(on)} {...(draw && { draw })} onRest={nothing} />{on === 'slider' && <Slider control={hold(on).slider!} onRest={nothing} />}</svg></figure>
+  }))}</div>, root)
+}
+
 /** Падение в дыру кадрами: #fall, а #fall/0.3/0.6 от одной доли пути до другой */
 function film(from = 0, to = 1, frames = 12) {
   document.documentElement.style.cssText = document.body.style.cssText = 'overflow:auto;background:#12060a'
@@ -252,11 +349,12 @@ async function theatre(only?: string) {
 
 const hop = (id: string, form: string, by = 1) => { point += by; task(id, form) }
 
-Object.assign(window, { hop, lesson, task, story, check, checkLessons, checkStories, checkFull, full, library, topics })
+Object.assign(window, { hop, lesson, task, story, check, checkLessons, checkStories, checkFull, checkFigures, checkLines, tangled, full, library, topics })
 const [kind, id, extra] = location.hash.slice(1).split('/')
 if (kind === 'sheet') sheet(id!, extra!)
 else if (kind === 'drawings') board()
 else if (kind === 'scenes') theatre(id)
+else if (kind === 'models') zoo()
 else if (kind === 'fall') film(Number(id ?? 0), Number(extra ?? 1))
 else if (kind === 'story') story(id!, extra)
 else if (kind === 'full') full(id!)

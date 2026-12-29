@@ -7,6 +7,7 @@ import far from '../design/nebula/far.webp'
 import { Formula } from './formula'
 import { Back, Go } from './icons'
 import { SceneArt } from './scenes'
+import { Picture } from './story'
 import { glue } from './text'
 
 /** Полоса у левого края, с которой начинается жест «назад». */
@@ -56,6 +57,7 @@ export const Article = ({ title, full: { parts, unknown, sources } }: { title: s
     {parts.map((part) => (
       <section key={part.title}>
         {part.scene && <SceneArt scene={part.scene} />}
+        {part.picture && <Picture {...part.picture} />}
         <h2><Formula text={glue(part.title)} /></h2>
         {part.text.map((text, i) => [
           <p key={i}><Formula text={glue(text)} /></p>,

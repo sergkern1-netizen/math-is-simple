@@ -9,8 +9,10 @@ import { heardStories, nextPiece, piecesOf } from '../engine/story'
 import type { LogEvent } from '../engine/types'
 import { makeBackup, readBackup } from '../storage/backup'
 import { drawings } from '../ui/drawings'
+import { KNOWN } from '../ui/scheme'
 import { parseScene, scenes } from '../ui/scenes'
 import { createSession } from '../ui/session'
+import { wrongScheme } from './deep/tools'
 import { baselineEvents, DAY0, mini } from './helpers'
 
 const met = (topic: string): LogEvent => ({ type: 'lesson', at: 0, day: DAY0, topic })
@@ -164,14 +166,14 @@ describe.each(topics.filter((t) => !t.deep).map((topic) => ({ name: topic.id, st
 })
 
 describe.each(topics.filter((t) => !t.deep).map((topic) => ({ name: topic.id })))('полная история: $name', ({ name }) => {
-  const { parts, unknown, sources: from } = (full as Record<string, Full>)[name]!
+  const { parts, unknown, sources: from } = (full as unknown as Record<string, Full>)[name]!
 
   it('длиннее короткой, разбита на части с картинками, и слова в ней те же, что везде', () => {
     expect(parts.length).toBeGreaterThanOrEqual(5)
     expect(new Set(parts.map((p) => p.title)).size).toBe(parts.length)
     expect(parts.flatMap((p) => p.text).join('').length).toBeGreaterThan(3000)
     const drawn = parts.flatMap((p) => p.scene ?? []).map((scene) => parseScene(scene).name)
-    expect(drawn.length).toBeGreaterThanOrEqual(3)
+    expect(parts.filter((p) => p.scene || p.picture).length).toBeGreaterThanOrEqual(3)
     for (const scene of drawn) expect(Object.keys(scenes)).toContain(scene)
     for (const text of [unknown ?? '', ...parts.flatMap((p) => [p.title, p.show ?? '', ...p.text])]) expect(text).not.toMatch(BANNED)
   })
@@ -184,6 +186,12 @@ describe.each(topics.filter((t) => !t.deep).map((topic) => ({ name: topic.id }))
       expect(url).toMatch(/^https?:\/\/\S+$/)
     }
   })
+})
+
+it('чертежи в рассказах верны: длины в одном масштабе, углы те, что подписаны', () => {
+  const short = topics.flatMap((t) => piecesOf(t).flatMap((piece) => piece.pages.map((page) => ({ at: `${t.id}/${piece.id}`, picture: page.picture }))))
+  const long = Object.entries(full as unknown as Record<string, Full>).flatMap(([id, { parts }]) => parts.map((part) => ({ at: `${id}: ${part.title}`, picture: part.picture })))
+  for (const { at, picture } of [...short, ...long]) if (picture?.kind === 'scheme') expect(wrongScheme(picture.with, picture.names ?? {}, picture.draw ?? '', KNOWN), at).toEqual([])
 })
 
 it('на каждой странице есть картинка, а каждая сцена где-то стоит', () => {

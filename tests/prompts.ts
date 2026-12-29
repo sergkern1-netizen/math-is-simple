@@ -13,6 +13,13 @@ import { checks as schet } from './deep/schet'
 import { checks as stepeni } from './deep/stepeni'
 import { checks as stolbik } from './deep/stolbik'
 import { checks as ugly } from './deep/ugly'
+import { checks as chisla } from './deep/chisla'
+import { checks as vyrazheniya } from './deep/vyrazheniya'
+import { checks as uravneniya } from './deep/uravneniya'
+import { checks as krivye } from './deep/krivye'
+import { checks as treugolniki } from './deep/treugolniki'
+import { checks as okruzhnosti } from './deep/okruzhnosti'
+import { checks as sluchay } from './deep/sluchay'
 import { num, range, same, solve, type Shown } from './deep/tools'
 
 const system = ({ lines, value }: Shown) => same(solve(lines.slice(0, 2))[lines[2]!.at(-5) as 'x' | 'y'], value)
@@ -32,6 +39,7 @@ const terms = (text: string) => text.split(', ').filter((t) => /\d/.test(t)).map
 /** Как проверить пример каждого вида, не заглядывая в его данные. */
 export const CHECKS: Record<string, (shown: Shown) => boolean> = {
   ...schet, ...stolbik, ...deliteli, ...drobi, ...mery, ...puti, ...stepeni, ...bukvy, ...figury, ...mesta, ...grafiki, ...ryady, ...ugly,
+  ...chisla, ...vyrazheniya, ...uravneniya, ...krivye, ...treugolniki, ...okruzhnosti, ...sluchay,
 
   'inequality/greatest': ({ lines, value }) => value === Math.max(...range(-60, 60).filter((x) => holds(lines[0]!, { x }))),
   'inequality/smallest': ({ lines, value }) => value === Math.min(...range(-60, 60).filter((x) => holds(lines[0]!, { x }))),
