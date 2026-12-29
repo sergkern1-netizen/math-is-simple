@@ -30,6 +30,8 @@ export function createSaver(add: (event: LogEvent) => Promise<void>, onChange?: 
     /** Журнал заменён целиком: ждать больше нечего. */
     clear() { queue = []; failed = false },
     failed: () => failed,
+    /** Всё уже записано. */
+    settled: () => queue.length === 0,
   }
 }
 

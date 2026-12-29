@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [
     preact(),
     VitePWA({
-      // Новая версия ждёт следующего запуска и не вмешивается посреди примера.
+      // Новая версия ждёт, пока её позовёт ui/update.ts: она не вмешивается посреди примера.
       registerType: 'prompt',
       injectRegister: false,
       includeAssets: ['icons/*.png'],

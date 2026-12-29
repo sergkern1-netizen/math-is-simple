@@ -82,11 +82,13 @@ describe('запись на диск', () => {
     const { session, saver, saved, type } = setup([...met], async () => { if (broken) throw new Error('нет места') })
     type(session.view().task.expected); session.ok()
     await vi.waitFor(() => expect(saver.failed()).toBe(true))
+    expect(saver.settled()).toBe(false)
     broken = false
     session.next()
     type(session.view().task.expected); session.ok()
     await vi.waitFor(() => expect(saved).toHaveLength(2))
     expect(saver.failed()).toBe(false)
+    expect(saver.settled()).toBe(true)
   })
 
   it('из занятия вышли, а запись не удалась: она уходит при следующем открытии', async () => {

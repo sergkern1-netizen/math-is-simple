@@ -4,7 +4,7 @@ import '../design/tokens.css'
 import './app.css'
 import { openLog, type Log } from '../storage/log'
 import { App } from './app'
-import { keepStorage, workOffline } from './device'
+import { keepStorage } from './device'
 
 /** Хранилище недоступно: заниматься можно, а о том, что ответы не сохраняются, скажет экран. */
 const noLog = (): Log => {
@@ -17,7 +17,6 @@ async function boot() {
   const [events, lastBackup] = await Promise.all([log.all(), log.lastBackup()])
   render(<App start={{ log, events, lastBackup }} />, document.getElementById('root')!)
   void keepStorage()
-  workOffline()
 }
 
 void boot()

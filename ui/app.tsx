@@ -10,7 +10,7 @@ import { backupDue, makeBackup, readBackup } from '../storage/backup'
 import type { Log } from '../storage/log'
 import { createSaver } from '../storage/saver'
 import { isEmpty, type Key } from './attempt'
-import { now, randomSeed, today } from './device'
+import { now, randomSeed, today, workOffline } from './device'
 import { askFile, giveFile } from './files'
 import { Home, type HomeView } from './home'
 import { Cross } from './icons'
@@ -192,6 +192,10 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
   const placing = work?.kind === 'place' ? work.placing?.view() ?? null : null
   const share = solving ? solving.done / SET_LENGTH : measuring?.share ?? placing?.share ?? 0
   const input = solving?.input ?? measuring?.input ?? placing?.input ?? ''
+  /** Новая версия открывает страницу заново, поэтому встаёт только на главном экране или до первого набранного числа. */
+  const calm = useRef<() => boolean>(() => false)
+  calm.current = () => (!work || (events.length === 0 && share === 0 && isEmpty(input))) && !sheet && !question && !moving.current && saver.settled()
+  useEffect(() => workOffline(() => calm.current()), [])
   /** Каждое сделанное дело это точка пути. После ошибки камера ждёт у прежней точки, пока не набран верный ответ. */
   const point = events.reduce((sum, e) => sum + Number(e.type === 'answer' || e.type === 'lesson' || e.type === 'told'), 0)
     - Number(solving?.phase === 'wrong' || (solving?.phase === 'lesson' && solving.again)) + 12 * (measuring?.share ?? placing?.share ?? 0)
