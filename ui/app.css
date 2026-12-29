@@ -64,8 +64,8 @@ svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .fact svg{width:6px;height:11px;margin-left:7px}
 .go{flex:none;width:8px;height:14px;stroke:var(--text-2);stroke-width:2}
 
-/* вход в дыру и выход из неё */
-#iris{position:absolute;z-index:5;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:var(--void);visibility:hidden;pointer-events:none;will-change:transform}
+/* падение в дыру и возвращение из неё */
+#fall{position:absolute;inset:0;z-index:5;width:100%;height:100%;visibility:hidden;pointer-events:none}
 
 /* ---------- решение и замер ---------- */
 #solve{background:var(--void);--fs-body:min(1rem,20px);--fs-note:min(calc(15rem / 17),18px);--fs-title3:min(calc(20rem / 17),23px)}
@@ -98,6 +98,8 @@ svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 /* запись: дробь этажами, степень, корень, буква книжным курсивом */
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;position:relative;top:-.1em;margin:0 .14em;font-size:.76em;line-height:1.14;text-align:center;white-space:nowrap}
 .frac>span{padding:0 .16em}
+.log{font-family:var(--font);font-style:normal}
+.log sub{font-size:.62em;line-height:0;vertical-align:-.28em;margin-left:.04em}
 .frac>span+span{border-top:max(1.4px,.045em) solid}
 sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;vertical-align:baseline}
 .root{white-space:nowrap}
@@ -120,6 +122,14 @@ sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;
 .figure .dash{stroke-dasharray:4 5}
 .figure text{fill:var(--text);stroke:none;font-variant-numeric:lining-nums}
 .figure .ask{fill:var(--light);font-weight:600}
+.figure .line{fill:none}
+.figure .thin,.figure .mesh,.figure .graph,.figure .cut{fill:none}
+.figure .mesh{stroke:var(--text-2);stroke-width:.7;opacity:.32}
+.figure .graph{stroke:var(--rose);stroke-width:2.6}
+.figure .cut{stroke:var(--light);stroke-width:2}
+.figure .dot{fill:var(--light)}
+.figure .mini{font-size:11px;fill:var(--text-2)}
+.drawn:has(.fix) .mini{display:none}
 
 /* знакомство с темой: вопрос, живая картинка, увиденное, правило */
 .lesson{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px var(--side) calc(max(var(--safe-bottom),14px) + 2px)}
@@ -146,6 +156,13 @@ sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;
 .model .jump.two{stroke:var(--light)}
 .model .start{fill:var(--light)}
 .model .weight{fill:#D98C7E}
+.model .outline{fill:none;stroke:var(--text);stroke-width:2;stroke-linejoin:round}
+.model .mesh{fill:none;stroke:var(--text-2);stroke-width:.8;opacity:.28}
+.model .mini{font-size:13px}
+.model .ray{stroke:var(--light);stroke-width:5;opacity:.75}
+.model .open{fill:var(--void);stroke:var(--light);stroke-width:2.4}
+.model .curve.two{stroke:#D9A08E}
+.model .gone{opacity:.14}
 .model .curve{stroke:var(--rose);stroke-width:3}
 .model .tri{fill:var(--void);stroke:var(--text);stroke-width:2}
 .model pattern circle{fill:var(--light)}
@@ -182,6 +199,32 @@ sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;
 .story .model{flex:0 1 auto;min-height:120px;margin:0;touch-action:auto}
 .story .bare{margin-top:4px}
 
+/* сцены к рассказам: линия светлая и тонкая, заливки из того же бордо, что и космос */
+.art{display:block;width:100%;flex:0 1 auto;min-height:104px;overflow:visible;stroke-linecap:round;stroke-linejoin:round}
+@media (max-height:820px){.page:has(.art){gap:14px}.art{min-height:84px}}
+@media (max-height:720px){.page:has(.art){gap:12px;padding-bottom:12px}.page:has(.art) .show{padding:0;font-size:calc(24rem / 17)}.art{min-height:62px}}
+.art .ln{fill:none;stroke:var(--text);stroke-width:1.5}
+.art .th{fill:none;stroke:var(--text-2);stroke-width:1.1}
+.art .cut{fill:none;stroke:var(--light);stroke-width:2.2}
+.art .hot-line{fill:none;stroke:#DE5468;stroke-width:2.4}
+.art .pl-line{fill:none;stroke:#E9BFA6;stroke-width:1.8}
+.art .thick{fill:none;stroke:#D98C7E;stroke-width:5}
+.art .dash{fill:none;stroke:var(--text-2);stroke-width:1.4;stroke-dasharray:4 5}
+.art .ink{fill:none;stroke:rgba(26,8,13,.62);stroke-width:1.5}
+.art .dk,.art .md,.art .bd,.art .wm,.art .pl,.art .hot{stroke:rgba(255,226,214,.5);stroke-width:1}
+.art .dk{fill:#260D15}
+.art .md{fill:#4C1C2A}
+.art .bd{fill:#7E2539}
+.art .wm{fill:#CB7D6E}
+.art .pl{fill:#F2D2BC;stroke:none}
+.art .hot{fill:#C93A52}
+.art .star{fill:#FFE9DA}
+.art .nt{fill:#FFEDE0;font-family:var(--font-read);font-weight:600;font-variant-numeric:lining-nums}
+.art .nt.hand{font-style:italic;font-weight:400}
+.art .nt.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:500}
+.art .nt.dark{fill:#260D15}
+.art .nt.big{fill:#FFEDE0}
+
 /* разбор ошибки: под лучом, сам пример остаётся на месте */
 .fix{margin-top:18px;animation:rise 280ms var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
@@ -208,6 +251,21 @@ sup{position:relative;top:-.52em;margin-left:.04em;font-size:.6em;line-height:0;
   .fix ol{margin-top:6px}
   .fix li{margin-top:4px}
   .fix .cue{margin-top:9px}
+}
+/* условие в несколько строк на таком экране стоит выше, а после ошибки становится мельче, уступая место разбору */
+@media (max-height:780px){
+  .exam:has(.tell){top:max(6px,calc(50% - 184px))}
+  .exam:has(.fix) .tell.math,.exam:has(.fix) .eq.s{font-size:28px;line-height:1.24}
+  .drawn:has(.fix) .figure{height:71px;margin-bottom:1px}
+}
+@media (max-height:700px){
+  .exam:has(.fix) .tell.math,.exam:has(.fix) .eq.s{font-size:26px}
+  .drawn:has(.fix) .figure{height:64px;margin-bottom:1px}
+  .fix{font-size:16px;line-height:1.26}
+  .fix .cue{margin-top:7px}
+  .model{min-height:152px}
+  .live{min-height:28px;line-height:28px}
+  .told{margin-top:2px}
 }
 
 .exam.me{top:max(6px,calc(50% - 170px));text-align:center}

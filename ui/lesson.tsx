@@ -3,7 +3,8 @@ import type { Lesson, Scene } from '../content/types'
 import { evaluate, fill } from '../engine/expr'
 import type { Vars } from '../engine/types'
 import { Formula } from './formula'
-import { models, Slider, VIEW, type Control } from './models'
+import { VIEW, type Control } from './grip'
+import { models, Slider } from './models'
 import { glue } from './text'
 
 /** Столько палец стоит на месте, чтобы считать, что человек остановился именно здесь. */

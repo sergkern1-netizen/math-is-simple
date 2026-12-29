@@ -244,7 +244,7 @@ export function App({ start: { log, events, lastBackup: savedBefore } }: { start
         />
       </div>
       <Alert question={question} onClose={() => setQuestion(null)} />
-      <div id="iris" />
+      <canvas id="fall" aria-hidden="true" />
     </div>
   )
 }

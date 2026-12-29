@@ -3,7 +3,9 @@ import type { Page } from '../content/types'
 import type { Piece } from '../engine/story'
 import { drawings } from './drawings'
 import { Formula } from './formula'
-import { models, VIEW } from './models'
+import { VIEW } from './grip'
+import { models } from './models'
+import { SceneArt } from './scenes'
 import { glue } from './text'
 
 const Picture = ({ kind, with: numbers, names = {} }: NonNullable<Page['picture']>) => {
@@ -26,6 +28,7 @@ export function StoryView({ piece, onDone }: { piece: Piece; onDone: (finished: 
   return (
     <div class={`story ${kind}`}>
       <div class="page" key={at} aria-live="polite">
+        {page.scene && <SceneArt scene={page.scene} />}
         {at === 0 && kind !== 'story' && <p class="aside">{kind === 'way' ? 'Не из учебника' : 'Кстати'}</p>}
         {at === 0 && title && <h1><Formula text={glue(title)} /></h1>}
         {page.show && <p class="show">{page.show.split('\n').map((line, i) => <span key={i}><Formula text={glue(line)} /></span>)}</p>}

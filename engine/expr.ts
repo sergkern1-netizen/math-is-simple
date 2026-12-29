@@ -8,7 +8,11 @@ type Node = (vars: Vars) => number
 
 export const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a))
 
-const FUNCTIONS: Record<string, (...args: number[]) => number> = { min: Math.min, max: Math.max, abs: Math.abs, floor: Math.floor, pow: Math.pow, gcd: (a, b) => gcd(a!, b!) }
+const FUNCTIONS: Record<string, (...args: number[]) => number> = {
+  min: Math.min, max: Math.max, abs: Math.abs, floor: Math.floor, round: Math.round, pow: Math.pow, gcd: (a, b) => gcd(a!, b!),
+  /** Угол в градусах. */
+  sin: (a) => Math.sin(a! * Math.PI / 180),
+}
 
 const LEVELS: Record<string, (a: number, b: number) => number>[] = [
   { '||': (a, b) => (a || b ? 1 : 0) },
@@ -112,7 +116,7 @@ function isWrapped(text: string): boolean {
  *   {a // b}      сокращённая дробь
  *   {a => b}      дробь и, если она сокращается, равенство: «6/8 = 3/4»
  *   {a ~ раз|раза|раз}  слово в нужной форме: «1 раз», «2 раза», «5 раз»
- * Остальная запись достаётся экрану как есть: 3/4 дробь, x^2 степень, √49 корень, □ место ответа.
+ * Остальная запись достаётся экрану как есть: 3/4 дробь, x^2 степень, √49 корень, log_2 8 логарифм, □ место ответа.
  */
 export function fill(template: string, vars: Vars): string {
   return template.replace(/\{([^}]+)\}/g, (_, raw: string) => {

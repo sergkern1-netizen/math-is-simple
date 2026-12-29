@@ -49,6 +49,8 @@ export interface Page {
   picture?: { kind: Scene['kind']; with: Record<string, number>; names?: Record<string, string> }
   /** Неподвижный рисунок к приёму, имя из ui/drawings.tsx. */
   drawing?: string
+  /** Сцена к рассказу: имя из ui/scenes и, после двоеточия, надпись на ней. */
+  scene?: string
 }
 
 /** Факт на одну-две фразы. */
@@ -66,6 +68,7 @@ export interface Scene {
   /** Что сделать. */
   say: string
   kind: 'line' | 'twin' | 'grid' | 'bar' | 'folds' | 'chain' | 'tiles' | 'balance' | 'parabola' | 'triangle' | 'pyth' | 'tilt'
+    | 'plot' | 'pairs' | 'stairs' | 'halves' | 'corners' | 'fan' | 'wheel' | 'slices' | 'grow' | 'cubes' | 'swing'
   /** Что двигается: имя, границы, начало и ручка картинки. slider: обычный ползунок под картинкой. */
   drag: Record<string, { on: string; from: number; to: number; start: number }>
   /** Из чего собрана картинка: формулы от того, что двигается. */
@@ -117,12 +120,19 @@ export interface Mistake {
   weak?: string
 }
 
-/** Чертёж к задаче. Рисуется по размерам, поэтому похож на правду. */
+/** Чертёж к задаче. Рисуется по размерам, поэтому похож на правду. Искомое подписано «?». */
 export interface Figure {
-  /** rect прямоугольник, triangle треугольник с высотой, right треугольник с прямым углом, corner прямоугольник без угла. */
-  kind: 'rect' | 'triangle' | 'right' | 'corner'
-  /** Размеры: w ширина, h высота; cw и ch вырезанный угол; at где стоит высота, доля ширины. */
+  /**
+   * rect прямоугольник, triangle треугольник с высотой, right треугольник с прямым углом, corner прямоугольник без угла:
+   *   размеры w ширина, h высота, cw и ch вырезанный угол, at где стоит высота (доля ширины);
+   *   подписи w, h, cw, ch, d (наклонная сторона или диагональ), s (внутри фигуры), a (острый угол внизу).
+   * angles треугольник по нижним углам A и B, same: боковые стороны равны; outside он же с продолженным низом и углом D снаружи;
+   * beside два угла вдоль линии; parallel линия поперёк двух параллельных: A наверху, D внизу.
+   * circle круг с радиусом r или поперечником d; slice кусок круга с углом g; ring кольцо, share: радиус дырки к радиусу круга.
+   * pair две одинаковые формы: w и h у маленькой, W и H у большой; cut треугольник с линией вдоль низа: t и u части стороны, s линия, W низ.
+   * plot прямая на клетках через точки (x1; y1) и (x2; y2), подписи p и q отмечают сами точки.
+   */
+  kind: 'rect' | 'triangle' | 'right' | 'corner' | 'angles' | 'outside' | 'beside' | 'parallel' | 'circle' | 'slice' | 'ring' | 'pair' | 'cut' | 'plot'
   size: Record<string, string>
-  /** Подписи сторон: w, h, cw, ch, d (наклонная сторона или диагональ), s (внутри фигуры). Искомое подписано «?». */
   labels: Record<string, string>
 }

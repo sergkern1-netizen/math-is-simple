@@ -1,4 +1,5 @@
 import type { ComponentChildren, VNode } from 'preact'
+import { sketches } from './sketches'
 
 /** Неподвижные рисунки к приёмам «Не из учебника», поле то же, что у живых картинок: 335 на 236. Числа нарисованы ровно те, что названы в тексте рядом. */
 
@@ -322,6 +323,7 @@ const Angles = () => {
 }
 
 export const drawings: Record<string, () => VNode> = {
+  ...sketches,
   angles: Angles, bottom: Bottom, compass: Compass, corners: Corners, dice: Dice, fractions: Fractions, golden: Golden, grains: Grains, halfCircle: HalfCircle, laces: Laces,
   lattice: Lattice, neighbours: Neighbours, nodes: Nodes, paper: Paper, quarters: Quarters, reach: Reach, shadow: Shadow, slideRule: SlideRule, sticks: Sticks, towers: Towers, tree: Tree, turn: Turn,
 }

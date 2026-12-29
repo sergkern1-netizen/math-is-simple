@@ -4,10 +4,11 @@ import sources from '../content/sources.json'
 import type { Page } from '../content/types'
 import { replay } from '../engine/replay'
 import { createRng } from '../engine/rng'
-import { nextPiece } from '../engine/story'
+import { nextPiece, piecesOf } from '../engine/story'
 import type { LogEvent } from '../engine/types'
 import { makeBackup, readBackup } from '../storage/backup'
 import { drawings } from '../ui/drawings'
+import { parseScene, scenes } from '../ui/scenes'
 import { createSession } from '../ui/session'
 import { baselineEvents, DAY0, mini } from './helpers'
 
@@ -153,4 +154,11 @@ describe.each(topics.map((topic) => ({ name: topic.id, story: topic.story })))('
     for (const list of lists) expect(list.length).toBeGreaterThan(0)
     for (const link of lists.flat()) expect(link).toMatch(/^https?:\/\/\S+$/)
   })
+})
+
+it('на каждой странице есть картинка, а каждая сцена где-то стоит', () => {
+  const pages = topics.flatMap((t) => piecesOf(t).flatMap((piece) => piece.pages.map((page, i) => ({ at: `${t.id}/${piece.id}.${i}`, page }))))
+  expect(pages.filter(({ page }) => !page.scene && !page.drawing && !page.picture).map(({ at }) => at)).toEqual([])
+  const used = pages.flatMap(({ page }) => page.scene ?? []).map((scene) => parseScene(scene).name)
+  expect([...new Set(used)].sort()).toEqual(Object.keys(scenes).sort())
 })

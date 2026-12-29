@@ -93,6 +93,18 @@ describe('стартовый тест', () => {
     }
   })
 
+  it('предел в 24 задачи почти ничего не отнимает: теряется меньше темы на человека', () => {
+    const rng = createRng(77)
+    let missed = 0
+    for (let i = 0; i < 80; i++) {
+      const knows = closure(...topics.filter(() => rng() < 0.12).map((t) => t.id))
+      const { found, asked } = run({ knows }, i + 1)
+      expect(asked).toBeLessThanOrEqual(24)
+      missed += [...knows].filter((id) => !found.includes(id)).length
+    }
+    expect(missed / 80).toBeLessThan(1)
+  })
+
   it('второе касание подряд «Не знаю» не отвечает на непрочитанную задачу', () => {
     let now = 5000
     const events: LogEvent[] = [...baselineEvents]

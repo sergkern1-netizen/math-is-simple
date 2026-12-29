@@ -83,7 +83,7 @@
   --t-press: 220ms;           /* клавиша загорается сразу, гаснет за это время */
   --t-fade: 180ms;            /* смена примера */
   --t-push: 380ms;            /* статья выезжает справа, лист снизу */
-  --t-iris: 460ms;            /* вход в чёрную дыру, выход короче */
+  --t-fall: 1650ms;           /* падение в чёрную дыру, возвращение короче */
   --t-light: 900ms;           /* загорается огонёк */
   --t-hold-right: 500ms;      /* сколько виден верный ответ до следующего примера */
   --ease: cubic-bezier(.32, .72, 0, 1);
@@ -105,7 +105,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --t-press: 0ms; --t-fade: 0ms; --t-push: 0ms; --t-iris: 0ms; --t-light: 0ms; }
+  :root { --t-press: 0ms; --t-fade: 0ms; --t-push: 0ms; --t-fall: 0ms; --t-light: 0ms; }
 }
 
 @media (prefers-reduced-transparency: reduce) {

@@ -9,8 +9,10 @@ import type { LogEvent, MilestoneEvent, ProbeEvent, Progress, Task } from './typ
  * и достаточно спрашивать посередине неизвестного. Вся память теста лежит в журнале, прерванный тест продолжается с того же места.
  */
 const VOTES = 2
+/** После стольких верных быстрых ответов подряд удача исключена: дальше на тему хватает одного. */
+const TRUST = 8
 const MAX_PROBES = 24
-/** Вес среднего случая рядом с худшим. На четырёхстах случайных людях даёт около одиннадцати задач на тест. */
+/** Вес среднего случая рядом с худшим. Чем пестрее знания, тем больше задач: от пятнадцати до предела. */
 const BOLDNESS = 0.3
 /** Знакомое решают хотя бы вчетверо медленнее цели. Ещё медленнее значит, что человек выводил ответ заново. */
 export const PROBE_PACE = 4
@@ -50,11 +52,14 @@ export function placementState(topics: Topic[], progress: Progress, log: readonl
   const { before, after } = related(topics)
   const probes = probesOf(log, today)
   const votes = new Map<string, { yes: number; slow: number; no: number; refusals: number }>()
+  let row = 0
   for (const { topic, given, expected, quick } of probes) {
+    const sure = row >= TRUST
+    row = given === expected && quick ? row + 1 : 0
     if (!before.has(topic)) continue
     const vote = votes.get(topic) ?? { yes: 0, slow: 0, no: 0, refusals: 0 }
     votes.set(topic, vote)
-    if (given === expected) vote[quick ? 'yes' : 'slow']++
+    if (given === expected) vote[quick ? 'yes' : 'slow'] += quick && sure ? VOTES : 1
     else vote[given === null ? 'refusals' : 'no']++
   }
 

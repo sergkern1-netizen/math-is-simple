@@ -4,6 +4,7 @@ import far from '../design/nebula/far.webp'
 import hole from '../design/nebula/hole.webp'
 import { Formula } from './formula'
 import { Go, Sliders } from './icons'
+import { prepareFall } from './motion'
 import { arrive, drawLamps, lampSpots, settle } from './sky'
 import { daysText, glue } from './text'
 
@@ -53,6 +54,12 @@ export function Home({ view, on, activity, onChoose, onStart, onSettings }: {
       return place.top + y * zoom < bar.bottom && (left < 210 || left > app.width - 70)
     })
   }, [on, view])
+
+  useEffect(() => {
+    if (!on || still()) return
+    const soon = setTimeout(prepareFall, 900)
+    return () => clearTimeout(soon)
+  }, [on])
 
   // Прилёт: при открытии приложения и после долгого перерыва.
   const landed = useRef(false)

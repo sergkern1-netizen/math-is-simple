@@ -13,6 +13,9 @@ import '../design/tokens.css'
 import '../ui/app.css'
 import { Deep } from '../ui/deep'
 import { drawings } from '../ui/drawings'
+import { createFall } from '../ui/fall'
+import { Home } from '../ui/home'
+import { SceneArt } from '../ui/scenes'
 import { LessonView } from '../ui/lesson'
 import { Pad } from '../ui/pad'
 import type { SolveView } from '../ui/session'
@@ -81,7 +84,7 @@ function check(least = 8) {
             if (pad - end < least) problems.push(`${what}: до клавиатуры ${Math.round(pad - end)}`)
             for (const el of document.querySelectorAll('.eq>span,.tell,.fix li,.fix .why,.figure text')) {
               inside(el.getBoundingClientRect(), what)
-              if (el.clientWidth && el.scrollWidth > el.clientWidth + 3) problems.push(`${what}: строка шире места на ${el.scrollWidth - el.clientWidth}`)
+              if (!(el instanceof SVGElement) && el.clientWidth && el.scrollWidth > el.clientWidth + 3) problems.push(`${what}: строка «${el.textContent}» шире места на ${el.scrollWidth - el.clientWidth}`)
             }
           }
         }
@@ -158,7 +161,7 @@ async function checkStories(least = 10) {
     const [first, end] = [parts[0]!.getBoundingClientRect().top, parts.at(-1)!.getBoundingClientRect().bottom]
     const [top, foot] = [document.querySelector('.bar')!.getBoundingClientRect().bottom, document.querySelector('.foot-button')!.getBoundingClientRect().top]
     if (first < top || foot - end < least) problems.push(`${what}: сверху ${Math.round(first - top)}, до кнопки ${Math.round(foot - end)}`)
-    for (const el of document.querySelectorAll('.page h1, .page p, .page span')) if (el.clientWidth && el.scrollWidth > el.clientWidth + 1) problems.push(`${what}: шире на ${el.scrollWidth - el.clientWidth}`)
+    for (const el of document.querySelectorAll('.page h1, .page p, .page span')) if (!(el instanceof SVGElement) && el.clientWidth && el.scrollWidth > el.clientWidth + 1) problems.push(`${what}: шире на ${el.scrollWidth - el.clientWidth}`)
     for (const el of document.querySelectorAll('.page svg text')) {
       const box = el.getBoundingClientRect()
       if (box.left < 0 || box.right > innerWidth) problems.push(`${what}: подпись «${el.textContent}» за краем`)
@@ -185,12 +188,45 @@ function board() {
   ))}</div>, root)
 }
 
+/** Падение в дыру кадрами: #fall, а #fall/0.3/0.6 от одной доли пути до другой */
+function film(from = 0, to = 1, frames = 12) {
+  document.documentElement.style.cssText = document.body.style.cssText = 'overflow:auto;background:#12060a'
+  render(<div style="display:flex;flex-wrap:wrap;gap:6px"><div style="position:relative;width:390px;height:844px;transform:translateZ(0)" class="stage"><div id="app" style="position:absolute;inset:0;width:390px;height:844px"><Home view={{ line: 'Сегодня семь точек', days: 3, lamps: topics.slice(0, 9).map((t) => ({ topic: t.id, dim: false })), fresh: 0, notice: null, choices: [] }} on activity="count" onChoose={nothing} onStart={nothing} onSettings={nothing} /><canvas id="fall" /></div></div><div id="strip" style="display:flex;flex-wrap:wrap;gap:6px;width:1160px" /></div>, root)
+  setTimeout(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('#fall')!
+    const fall = createFall(canvas)!
+    fall.shoot()
+    for (let i = 0; i < frames; i++) {
+      const x = from + (to - from) * i / (frames - 1)
+      fall.frame(x)
+      const shot = new Image()
+      shot.src = canvas.toDataURL()
+      shot.title = x.toFixed(2)
+      shot.style.cssText = 'width:'+(frames>8?185:285)+'px;background:#2a3a5a'
+      document.querySelector('#strip')!.append(shot)
+    }
+    fall.hide()
+  }, 3500)
+}
+
+/** Все сцены к рассказам с их надписями: #scenes, а #scenes/ship только такие */
+function theatre(only?: string) {
+  document.documentElement.style.cssText = document.body.style.cssText = 'overflow:auto;background:#12060a'
+  const all = new Set(topics.flatMap((topic) => piecesOf(topic).flatMap((piece) => piece.pages.flatMap((page) => page.scene ?? []))))
+  const shown = [...all].filter((scene) => !only || scene.split(':')[0] === only).sort()
+  render(<div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px">{shown.map((scene) => (
+    <figure key={scene} style="margin:0;width:190px"><SceneArt scene={scene} /><figcaption style="font-size:11px">{scene}</figcaption></figure>
+  ))}</div>, root)
+}
+
 const hop = (id: string, form: string, by = 1) => { point += by; task(id, form) }
 
 Object.assign(window, { hop, lesson, task, story, check, checkLessons, checkStories, topics })
 const [kind, id, extra] = location.hash.slice(1).split('/')
 if (kind === 'sheet') sheet(id!, extra!)
 else if (kind === 'drawings') board()
+else if (kind === 'scenes') theatre(id)
+else if (kind === 'fall') film(Number(id ?? 0), Number(extra ?? 1))
 else if (kind === 'story') story(id!, extra)
 else if (kind === 'task' || kind === 'wrong') task(id!, extra!, kind === 'wrong')
 else {

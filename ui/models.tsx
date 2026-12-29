@@ -1,53 +1,15 @@
 import type { ComponentChildren } from 'preact'
 import type { Scene } from '../content/types'
 import { show } from '../engine/expr'
+import { count, Grip, MID, Text, tidy, type Control, type ModelProps } from './grip'
+import { Corners, Cubes, Fan, Grow, Halves, Pairs, Plot, Slices, Stairs, Swing, Wheel } from './shapes'
 
 /** Живые картинки. Каждая рисует числа, которые ей дали, и отдаёт палец обратно в числа. Что они значат, знает только содержание. */
-export const VIEW = { w: 335, h: 236 }
-const MID = VIEW.w / 2
 
-/** Ручка: то, что двигается, и как потянуть его к нужному значению. */
-export interface Control { label: string; now: number; from: number; to: number; pull: (target: number) => void; step: (by: number) => void }
-export interface ModelProps { v: Record<string, number>; hold: Partial<Record<string, Control>>; names: Record<string, string>; onRest: () => void }
-
-/** Место, за которое берутся пальцем. to переводит точку картинки в значение. */
-function Grip({ x, y, pulls, onRest }: { x: number; y: number; pulls: [Control | undefined, (x: number, y: number) => number][]; onRest: () => void }) {
-  const held = pulls.filter((p): p is [Control, (x: number, y: number) => number] => p[0] !== undefined)
-  const main = held[0]?.[0]
-  if (!main) return null
-  const move = (e: PointerEvent) => {
-    const grip = e.currentTarget as SVGGElement
-    if (!grip.hasPointerCapture(e.pointerId)) return
-    const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(grip.ownerSVGElement!.getScreenCTM()!.inverse())
-    for (const [control, to] of held) control.pull(to(at.x, at.y))
-  }
-  const typed = (e: KeyboardEvent) => {
-    const by = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowUp: [1, -1], ArrowDown: [1, 1] }[e.key]
-    if (!by) return
-    e.preventDefault()
-    const one = held.length === 1
-    held[one ? 0 : by[0]!]![0].step(one && by[0] ? -by[1]! : by[1]!)
-    onRest()
-  }
-  return (
-    <g
-      class="grip" transform={`translate(${x} ${y})`} tabIndex={0} role="slider"
-      aria-label={main.label} aria-valuemin={main.from} aria-valuemax={main.to} aria-valuenow={main.now}
-      onPointerDown={(e) => { (e.currentTarget as SVGGElement).setPointerCapture(e.pointerId) }}
-      onPointerMove={move} onPointerUp={onRest} onPointerCancel={onRest} onKeyDown={typed}
-    >
-      <circle r="28" class="reach" /><circle r="17" class="halo" /><circle r="11" class="knob" />
-    </g>
-  )
-}
-
-const Text = ({ x, y, class: name = '', anchor = 'middle', children }: { x: number; y: number; class?: string; anchor?: string; children: ComponentChildren }) =>
-  <text x={x} y={y} text-anchor={anchor} class={name}>{children}</text>
-/** Без хвоста вроде 0,30000000000000004. */
-const tidy = (n: number) => Math.round(n * 1e6) / 1e6
-const count = (n: number) => Array.from({ length: Math.max(0, n) }, (_, i) => i)
-
-/** Числовая прямая: точка x, прыжки от a через x к end или одинаковые прыжки hop от нуля. */
+/**
+ * Числовая прямая: точка x, прыжки от a через x к end или одинаковые прыжки hop от нуля.
+ * ray: откуда начинается луч ответов, lit зажигает его; pair: вторая точка, которая едет вместе с первой.
+ */
 function Line({ v, hold, onRest }: ModelProps) {
   const { from = 0, to = 10, x = 0, by = 1 } = v
   const unit = 291 / (to - from)
@@ -60,28 +22,31 @@ function Line({ v, hold, onRest }: ModelProps) {
   return (
     <>
       <path class="axis" d={`M8 ${y}H327`} />
+      {v.ray !== undefined && v.lit !== 0 && <><path class="ray" d={`M${at(v.ray)} ${y}H327`} /><circle class="open" cx={at(v.ray)} cy={y} r="7" /></>}
       {marks.map((n) => <path key={n} class={n === 0 || named(n) ? 'tick big' : 'tick'} d={`M${at(n)} ${y - 7}v14`} />)}
-      {marks.filter((n) => named(n) && Math.abs(at(n) - at(x)) > 20).map((n) => <Text key={n} x={at(n)} y={y + 50}>{show(n / by)}</Text>)}
+      {marks.filter((n) => named(n) && Math.abs(at(n) - at(x)) > 20 && (v.pair === undefined || Math.abs(at(n) - at(v.pair)) > 20)).map((n) => <Text key={n} x={at(n)} y={y + 50}>{show(n / by)}</Text>)}
       {v.a !== undefined && <>{arc(v.a, x, 'jump')}<circle class="start" cx={at(v.a)} cy={y} r="5" /></>}
       {v.end !== undefined && arc(x, v.end, 'jump two')}
       {v.hop !== undefined && count(Math.abs(Math.round(x / v.hop))).map((i) => arc(i * Math.abs(v.hop!) * Math.sign(x), (i + 1) * Math.abs(v.hop!) * Math.sign(x), 'jump'))}
       {!hold.x && <circle class="start" cx={at(x)} cy={y} r="8" />}
+      {v.pair !== undefined && <>{arc(x, v.pair, 'jump two')}<circle class="weight" cx={at(v.pair)} cy={y} r="8" /><Text x={at(v.pair)} y={y + 50} class="tag">{show(v.pair)}</Text></>}
       <Text x={at(x)} y={y + 50} class="hot">{show(x / by)}</Text>
       <Grip x={at(x)} y={y} pulls={[[hold.x, (px) => from + (px - 22) / unit]]} onRest={onRest} />
     </>
   )
 }
 
-/** Две линейки, которые растут вместе. */
+/** Две линейки, которые растут вместе. С base внизу степени этого числа, а a отмечает, откуда шагают. */
 function Twin({ v, hold, names, onRest }: ModelProps) {
   const { from = 0, to = 10, step = 1, k = 1, x = 0 } = v
+  const low = (n: number) => (v.base === undefined ? n * k : v.base ** n)
   const at = (n: number) => 34 + (n - from) / (to - from) * 267
   const marks = count(Math.round((to - from) / step) + 1).map((i) => from + i * step)
   const row = (y: number, name: string, value: (n: number) => number, over: boolean) => (
     <>
       <path class="axis" d={`M${at(from)} ${y}H${at(to)}`} />
       {marks.map((n) => <path key={n} class="tick" d={`M${at(n)} ${y - 6}v12`} />)}
-      {[from, to].filter((n) => Math.abs(at(n) - at(x)) > 62).map((n) => <Text key={n} x={at(n)} y={over ? y - 34 : y + 40}>{show(tidy(value(n)))}</Text>)}
+      {[from, to].filter((n) => Math.abs(at(n) - at(x)) > 62 && (v.a === undefined || Math.abs(at(n) - at(v.a)) > 40)).map((n) => <Text key={n} x={at(n)} y={over ? y - 34 : y + 40}>{show(tidy(value(n)))}</Text>)}
       <Text x={at(x)} y={over ? y - 34 : y + 40} class="hot">{show(tidy(value(x)))}{name}</Text>
     </>
   )
@@ -89,7 +54,8 @@ function Twin({ v, hold, names, onRest }: ModelProps) {
     <>
       <path class="share a" d={`M${at(from)} 88H${at(x)}V156H${at(from)}Z`} />
       {row(88, names.top ?? '', (n) => n, true)}
-      {row(156, names.bottom ?? '', (n) => n * k, false)}
+      {row(156, names.bottom ?? '', low, false)}
+      {v.a !== undefined && <><path class="axis" d={`M${at(v.a)} 88V156`} /><circle class="start" cx={at(v.a)} cy="88" r="5" />{Math.abs(at(v.a) - at(x)) > 30 && <><Text x={at(v.a)} y={54}>{v.a}</Text><Text x={at(v.a)} y={196}>{show(low(v.a))}</Text></>}</>}
       <path class="cut" d={`M${at(x)} 88V156`} />
       <Grip x={at(x)} y={88} pulls={[[hold.x, (px) => from + (px - 34) / 267 * (to - from)]]} onRest={onRest} />
     </>
@@ -313,6 +279,7 @@ function Tilt({ v }: ModelProps) {
 
 export const models: Record<Scene['kind'], (props: ModelProps) => ComponentChildren> = {
   line: Line, twin: Twin, grid: Grid, bar: Bar, folds: Folds, chain: Chain, tiles: Tiles, balance: Balance, parabola: Parabola, triangle: Triangle, pyth: Pyth, tilt: Tilt,
+  plot: Plot, pairs: Pairs, stairs: Stairs, halves: Halves, corners: Corners, fan: Fan, wheel: Wheel, slices: Slices, grow: Grow, cubes: Cubes, swing: Swing,
 }
 
 /** Обычный ползунок для картинок, где потянуть саму фигуру не за что. */

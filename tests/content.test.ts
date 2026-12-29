@@ -5,6 +5,7 @@ import { allVars, answerOf, findMistake, listFacts, makeTask, makeTaskWith } fro
 import { createRng } from '../engine/rng'
 import type { Vars } from '../engine/types'
 import { close, equalities, read } from './math'
+import { CHECKS, shownAs } from './prompts'
 
 const forms = topics.flatMap((topic) => topic.forms.map((form) => ({ name: `${topic.id}/${form.id}`, topic, form })))
 
@@ -57,6 +58,11 @@ describe.each(forms)('$name', ({ topic, form }) => {
     for (const vars of all) {
       const { value, text } = answerOf(form, vars)
       const prompt = fill(form.prompt, vars)
+      const own = CHECKS[`${topic.id}/${form.id}`]
+      if (own) {
+        expect(own(shownAs(prompt, value, makeTaskWith(form, vars).figure)), prompt).toBe(true)
+        continue
+      }
       const lines = (prompt.includes('□') ? prompt : `${prompt} = □`).split('\n')
       const filled = (line: string) => line.replace('□', text.startsWith('−') ? `(${text})` : text)
       const last = lines.at(-1)!
@@ -98,16 +104,20 @@ describe.each(forms)('$name', ({ topic, form }) => {
   })
 
   it('каждое равенство в решении и в разборе ошибок верно', () => {
+    // Искомая буква равна ответу, остальные буквы из примера неизвестны.
+    const asked = form.prompt.match(/([a-z]) = □/)?.[1] ?? 'x'
+    const strange = new RegExp(`[${'abcdefghijklmnopqrstuvwyzx'.replace(asked, '')}A-Zαπ±]`)
     for (const vars of all) {
       const { value } = answerOf(form, vars)
       const notes = form.mistakes.filter((m) => !m.when || evaluate(m.when, vars)).map((m) => fill(m.note, vars))
       for (const phrase of [...form.steps.map((s) => fill(s, vars)), ...notes]) {
         // «x = 1 или x = 2»: оба ответа сразу не проверить, их проверяет сам пример.
         if (/ или x|, когда x/.test(phrase)) continue
-        for (const sides of equalities(phrase)) {
+        // «При x = 0» называет другое место, а не ответ.
+        for (const sides of equalities(phrase.replace(/[Пп]ри [xt] = −?\d+/g, ''))) {
           // Буквы D, a, b, c и знак ± проверяются в примере, здесь сравнивается то, что считается числом.
-          const countable = sides.filter((side) => !/[a-wyzA-Z±]/.test(side))
-          const values = countable.map((side) => read(side, { x: value }))
+          const countable = sides.filter((side) => !strange.test(side.replace(/log_\d+|°/g, '')))
+          const values = countable.map((side) => read(side.replaceAll('°', ''), { [asked]: value }))
           for (const v of values) expect(close(v, values[0]!), phrase).toBe(true)
         }
       }
@@ -151,7 +161,8 @@ describe.each(forms)('$name', ({ topic, form }) => {
 
 describe('чертежи', () => {
   it('подписи сторон совпадают с размерами, а искомое одно', () => {
-    for (const { name, form } of forms.filter((f) => f.form.figure)) {
+    // Чертежи новых видов проверяет CHECKS, каждый по своим подписям.
+    for (const { name, form } of forms.filter((f) => f.form.figure && !CHECKS[f.name])) {
       for (const vars of sample(allVars(form), 60)) {
         const { figure, prompt } = makeTaskWith(form, vars)
         const { size, labels, kind } = figure!
@@ -159,7 +170,7 @@ describe('чертежи', () => {
         const asked = Object.values(labels).filter((l) => l.includes('?')).length
         expect(asked, name).toBe(/Сторона|Высота|Диагональ/.test(prompt) ? 1 : 0)
         const { value } = answerOf(form, vars)
-        const area = { rect: 1, triangle: 0.5, right: 0.5, corner: 1 }[kind] * size.w! * size.h! - (size.cw ?? 0) * (size.ch ?? 0)
+        const area = (kind === 'triangle' || kind === 'right' ? 0.5 : 1) * size.w! * size.h! - (size.cw ?? 0) * (size.ch ?? 0)
         const long = Math.hypot(size.w!, size.h!)
         const expected = prompt.startsWith('Площадь') ? area : prompt.startsWith('c^2') ? long ** 2 : labels.h === '?' ? size.h! : long
         expect(value, name).toBeCloseTo(expected)
@@ -185,12 +196,12 @@ describe.each(topics.map((topic) => ({ name: topic.id, lesson: topic.lesson })))
       const reached = places.filter((vars) => evaluate(scene.goal, vars))
       expect(reached.length, scene.say).toBeGreaterThan(0)
       for (const vars of places) {
-        for (const text of Object.values(scene.with)) expect(Number.isFinite(evaluate(text, vars))).toBe(true)
+        for (const text of Object.values(scene.with)) expect(Number.isFinite(evaluate(text, vars)), text).toBe(true)
         const live = fill(scene.live, vars)
         expect(live).not.toMatch(/\d,\d{4}/)
         for (const sides of [...equalities(live), ...(evaluate(scene.goal, vars) ? equalities(fill(scene.seen, vars)) : [])]) {
           const countable = sides.filter((side) => side && !/[a-zA-Z±]/.test(side))
-          const values = countable.map((side) => read(side))
+          const values = countable.map((side) => read(side.replaceAll('°', '')))
           for (const v of values) expect(close(v, values[0]!), sides.join(' = ')).toBe(true)
         }
       }
@@ -213,5 +224,13 @@ describe('генератор', () => {
     const topic = topics.find((t) => t.id === 'mult-hard')!
     const rng = createRng(1)
     for (let i = 0; i < 20; i++) expect([...makeTask(topic, topic.forms[0]!, rng, '7×8').prompt].filter((c) => /\d/.test(c)).sort().join('')).toBe('78')
+  })
+})
+
+describe('независимая проверка примеров', () => {
+  it('есть у каждого вида с чертежом, и лишних проверок нет', () => {
+    const names = new Set(forms.map((f) => f.name))
+    expect(Object.keys(CHECKS).filter((name) => !names.has(name))).toEqual([])
+    expect(forms.filter((f) => f.form.figure && !CHECKS[f.name] && !['area', 'pythagoras'].includes(f.topic.id)).map((f) => f.name)).toEqual([])
   })
 })

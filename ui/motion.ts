@@ -1,11 +1,7 @@
-import { fly, HOLE_Z, settle } from './sky'
+import { createFall, INSIDE, type Fall } from './fall'
+import { settle } from './sky'
 
-/** Движения, которые идут поверх обычной перерисовки: вход в дыру, выход из неё, растворение. */
-const FALL = 'cubic-bezier(.6,0,.85,.35)'
-const EASE = 'cubic-bezier(.32,.72,0,1)'
-/** Радиус круга #iris и место дыры на картинке. */
-const IRIS = 61
-const HOLE_AT = 420 / 720
+/** Движения, которые идут поверх обычной перерисовки: падение в дыру и возвращение из неё. */
 
 export const wait = (ms: number): Promise<void> => new Promise((resolve) => { setTimeout(resolve, ms) })
 
@@ -15,48 +11,81 @@ export function duration(name: string): number {
   return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000)
 }
 
-const el = (selector: string) => document.querySelector<HTMLElement>(selector)!
+const drawn = (): Promise<number> => new Promise((resolve) => { requestAnimationFrame(resolve) })
 
-/** Ставит чёрный круг на дыру и говорит, во сколько раз его раздуть, чтобы закрыть экран. */
-function placeIris(): { iris: HTMLElement; cover: number } {
-  const app = el('#app').getBoundingClientRect()
-  const scene = el('.scene').getBoundingClientRect()
-  const x = app.width / 2
-  const y = scene.top - app.top + scene.height * HOLE_AT
-  const iris = el('#iris')
-  iris.style.left = `${x}px`
-  iris.style.top = `${y}px`
-  iris.style.visibility = 'visible'
-  return { iris, cover: Math.hypot(Math.max(x, app.width - x), Math.max(y, app.height - y)) / IRIS }
+let ready: { canvas: HTMLCanvasElement; fall: Fall | null } | null = null
+/** Видеокарту лучше разбудить заранее, иначе первый вход запнётся. */
+export function prepareFall(): Fall | null {
+  const canvas = document.querySelector<HTMLCanvasElement>('#fall')
+  if (!canvas) return null
+  if (ready?.canvas !== canvas) {
+    ready = { canvas, fall: createFall(canvas) }
+    // Телефон может отобрать видеокарту у свёрнутого приложения: тогда всё собирается заново на свежем холсте.
+    canvas.addEventListener('webglcontextlost', () => {
+      canvas.replaceWith(canvas.cloneNode())
+      ready = null
+    }, { once: true })
+  }
+  return ready.fall
 }
 
-function hideIris(iris: HTMLElement): void {
-  iris.getAnimations().forEach((a) => a.cancel())
-  iris.style.visibility = 'hidden'
+/** Ведёт падение от одной доли пути до другой. */
+async function travel(fall: Fall, from: number, to: number, ms: number, ease: (t: number) => number): Promise<void> {
+  const began = await drawn()
+  for (let now = began; ;) {
+    const t = Math.min(1, Math.max(0, (now - began) / ms))
+    fall.frame(from + (to - from) * ease(t))
+    if (t === 1) return
+    now = await drawn()
+  }
 }
 
-/** Экран проваливается в дыру. change меняет экран, пока всё чёрное. */
+/** Надписи и кнопки главного экрана: дыра их не втягивает, они гаснут. */
+const words = () => [...document.querySelectorAll<HTMLElement>('#home .bar, #home .desk')]
+const dissolve = (parts: HTMLElement[], from: number, to: number, ms: number) =>
+  parts.map((part) => part.animate([{ opacity: from }, { opacity: to }], { duration: ms, fill: 'both', easing: 'ease-out' }))
+
+/** Без видеокарты: экран гаснет и загорается уже другим. */
+async function blink(change: () => void): Promise<void> {
+  const app = document.querySelector<HTMLElement>('#app')!
+  const out = dissolve([app], 1, 0, 180)
+  await out[0]!.finished
+  change()
+  await drawn()
+  out[0]!.cancel()
+  await dissolve([app], 0, 1, 220)[0]!.finished.then((done) => done.cancel())
+}
+
+/** Падение в дыру. change меняет экран, когда главного уже не видно. */
 export async function dive(change: () => void): Promise<void> {
-  const time = duration('--t-iris')
+  const time = duration('--t-fall')
   if (!time) return change()
-  const { iris, cover } = placeIris()
-  void fly(0, -HOLE_Z * 0.62, time, (t) => t * t * t)
-  await iris.animate([{ transform: 'scale(1)' }, { transform: `scale(${cover})` }], { duration: time, easing: FALL, fill: 'forwards' }).finished
+  const fall = prepareFall()
+  if (!fall) return blink(change)
+  fall.shoot()
+  const gone = dissolve(words(), 1, 0, 160)
+  await travel(fall, 0, INSIDE, time * INSIDE, (t) => t)
   change()
   settle()
-  await iris.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished
-  hideIris(iris)
+  await travel(fall, INSIDE, 1, time * (1 - INSIDE), (t) => t)
+  fall.hide()
+  gone.forEach((one) => one.cancel())
 }
 
-/** Дыра снова собирается на своём месте. */
+/** Возвращение: глубина отпускает, край смыкается, и дыра снова стоит на своём месте. */
 export async function surface(change: () => void): Promise<void> {
-  const time = duration('--t-iris') * 0.8
+  const time = duration('--t-fall')
   if (!time) return change()
-  const { iris, cover } = placeIris()
-  // Космос внутри сначала гаснет, потом чернота собирается в дыру.
-  await iris.animate([{ transform: `scale(${cover})`, opacity: 0 }, { transform: `scale(${cover})`, opacity: 1 }], { duration: 140, fill: 'forwards' }).finished
-  const close = iris.animate([{ transform: `scale(${cover})` }, { transform: 'scale(1)' }], { duration: time, easing: EASE, fill: 'forwards' })
+  const fall = prepareFall()
+  if (!fall) return blink(change)
+  fall.shoot()
+  await travel(fall, 1, INSIDE, time * 0.2, (t) => t)
   change()
-  await close.finished
-  hideIris(iris)
+  // Главный экран уже новый: следующий огонёк попадает в снимок.
+  await drawn()
+  fall.shoot()
+  const back = dissolve(words(), 0, 1, time * 0.6)
+  await travel(fall, INSIDE, 0, time * 0.6, (t) => 1 - (1 - t) ** 2.2)
+  fall.hide()
+  back.forEach((one) => one.cancel())
 }

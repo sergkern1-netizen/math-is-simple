@@ -39,7 +39,9 @@ const shortWords = (text: string): string => text.replace(/(^|[\s\u00a0(«])([А
 
 /** Пример словами для озвучивания. */
 export const speak = (prompt: string): string =>
-  prompt.replaceAll('^2', ' в квадрате').replaceAll('^3', ' в кубе').replaceAll('^', ' в степени ').replaceAll('√', 'корень из ').replaceAll('□', 'сколько')
+  prompt.replace(/log_(\d+) /g, 'логарифм по основанию $1 от ').replace(/sin /g, 'синус ').replace(/cos /g, 'косинус ').replace(/tg /g, 'тангенс ')
+    .replaceAll(' < ', ' меньше ').replaceAll(' > ', ' больше ').replaceAll(' ≥ ', ' не меньше ').replaceAll(' ≤ ', ' не больше ').replaceAll('…', 'и так далее')
+    .replaceAll('^2', ' в квадрате').replaceAll('^3', ' в кубе').replaceAll('^', ' в степени ').replaceAll('√', 'корень из ').replaceAll('□', 'сколько')
     .replaceAll('×', 'умножить на').replaceAll(':', 'разделить на').replace(/−\s?/g, 'минус ').replaceAll('+', 'плюс')
 
 export const backupName = (at: number): string => {

@@ -254,7 +254,7 @@ describe('вторая проверка', () => {
     let lights = 0
     for (const seed of seeds) {
       const rng = createRng(seed + 300)
-      const life = live(45, perDay, seed, () => ({ correct: rng() < 0.9, ratio: 0.6 }))
+      const life = live(2 * topics.length, perDay, seed, () => ({ correct: rng() < 0.9, ratio: 0.6 }))
       lights += Object.values(life.progress.topics).filter((t) => t.lit).length
     }
     expect(lights).toBeGreaterThanOrEqual(0.7 * seeds.length * topics.length)

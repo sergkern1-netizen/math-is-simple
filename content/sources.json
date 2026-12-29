@@ -986,5 +986,513 @@
     "https://archive.org/details/ERIC_ED037335"
    ]
   }
+ },
+ "inequality": {
+  "story": [
+   "https://archive.org/stream/historyofgreekma029268mbp/historyofgreekma029268mbp_djvu.txt",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/relation/",
+   "https://www.17centurymaths.com/contents/contentspraxis.htm",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Harriot/",
+   "https://archive.org/stream/historyofmathema031897mbp/historyofmathema031897mbp_djvu.txt",
+   "https://archive.org/stream/historyofmathema031756mbp/historyofmathema031756mbp_djvu.txt"
+  ],
+  "ways": {
+   "sredneye": [
+    "https://mathcs.clarku.edu/~djoyce/java/elements/bookVI/propVI27.html",
+    "https://arxiv.org/pdf/2301.02917",
+    "https://archive.org/stream/historyofgreekma029268mbp/historyofgreekma029268mbp_djvu.txt"
+   ],
+   "kantorovich": [
+    "https://deltadbu.github.io/UCAS_algorithm_course/Lectures/Kantorovich1939.pdf",
+    "https://optimization-online.org/wp-content/uploads/2024/01/L_2024_1-7.pdf",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Kantorovich/",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Dantzig_George/",
+    "https://en.wikipedia.org/wiki/Linear_programming",
+    "https://en.wikipedia.org/wiki/George_Dantzig"
+   ],
+   "sravni": [
+    "https://physics.nist.gov/cuu/Units/binary.html"
+   ],
+   "pryamaya": [
+    "https://www.sciamvs.org/files/SCIAMVS_02_145-186_Jones.pdf",
+    "https://mathshistory.st-andrews.ac.uk/Extras/MinimalPaths2"
+   ]
+  },
+  "facts": {
+   "luna": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Harriot/",
+    "https://www.sciencedaily.com/releases/2009/01/090114110948.htm"
+   ],
+   "ugol": [
+    "https://archive.org/stream/historyofmathema031756mbp/historyofmathema031756mbp_djvu.txt"
+   ],
+   "siciliya": [
+    "https://archive.org/stream/historyofgreekma029268mbp/historyofgreekma029268mbp_djvu.txt"
+   ],
+   "tatu": [
+    "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/relation/",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Harriot/"
+   ]
+  }
+ },
+ "system": {
+  "story": [
+   "https://arxiv.org/pdf/0907.2397",
+   "https://archive.org/stream/diophantusofalex00heatiala/diophantusofalex00heatiala_djvu.txt",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Diophantus/",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/",
+   "https://en.wikipedia.org/wiki/Cramer%27s_rule"
+  ],
+  "ways": {
+   "kury": [
+    "https://yawnoc.github.io/sun-tzu/iii/31",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Sun_Zi/",
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Chinese_problems/"
+   ],
+   "kramer": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/",
+    "https://sites.math.rutgers.edu/~zeilberg/akherim/Kosinski2001.pdf",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Seki/"
+   ],
+   "tomograf": [
+    "https://en.wikipedia.org/wiki/History_of_computed_tomography",
+    "https://physicstoday.aip.org/features/computed-tomography-turns-50",
+    "https://arxiv.org/pdf/1406.6143",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Kaczmarz/",
+    "https://en.wikipedia.org/wiki/Allan_MacLeod_Cormack"
+   ],
+   "google": [
+    "https://www.ics.uci.edu/~djp3/classes/2008_01_01_INF141/Materials/brin1998.pdf",
+    "https://arxiv.org/pdf/1002.2858"
+   ]
+  },
+  "facts": {
+   "gauss": [
+    "https://arxiv.org/abs/0907.2397v3"
+   ],
+   "istrebit": [
+    "https://arxiv.org/pdf/0907.2397"
+   ],
+   "kniga": [
+    "https://arxiv.org/pdf/0907.2397"
+   ]
+  }
+ },
+ "line": {
+  "story": [
+   "https://mathcs.clarku.edu/~ma120/calcorigins.html",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Oresme/",
+   "https://en.wikipedia.org/wiki/Cartesian_coordinate_system",
+   "https://encyclopediaofmath.org/wiki/Cartesian_coordinates",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/geometry/",
+   "https://en.wikipedia.org/wiki/William_Playfair",
+   "https://historyofinformation.com/detail.php?entryid=2929"
+  ],
+  "ways": {
+   "tochki": [
+    "https://encyclopediaofmath.org/wiki/Legendre,_Adrien-Marie",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/",
+    "https://arxiv.org/pdf/0907.2397"
+   ],
+   "pikseli": [
+    "https://en.wikipedia.org/wiki/Bresenham%27s_line_algorithm",
+    "https://ibm1401.computerhistory.org/BresenhamLineDraw.html",
+    "https://ibm1401.computerhistory.org/Pics3/bresenham1965.pdf"
+   ],
+   "rozy": [
+    "https://www.york.ac.uk/depts/maths/histstat/small.htm",
+    "https://www.nielsen.sites.oasis.unc.edu/soci708/cdocs/cohen.html",
+    "https://www.scientificamerican.com/article/how-florence-nightingale-changed-data-visualization-forever/",
+    "https://www.eyemagazine.com/feature/article/lady-with-the-diagram"
+   ],
+   "lestnica": [
+    "https://www.guinnessworldrecords.com/news/2020/4/baldwin-street-in-new-zealand-reinstated-as-the-worlds-steepest-street-614287",
+    "https://en.wikipedia.org/wiki/Baldwin_Street",
+    "https://en.wikipedia.org/wiki/Grade_(slope)"
+   ]
+  },
+  "facts": {
+   "stolbiki": [
+    "https://en.wikipedia.org/wiki/William_Playfair",
+    "https://friendly.github.io/HistDataVis/ch05-playfair.html"
+   ],
+   "tyurma": [
+    "https://en.wikipedia.org/wiki/William_Playfair"
+   ],
+   "zemlya": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Oresme/"
+   ],
+   "solnce": [
+    "https://commons.wikimedia.org/wiki/File:Clm_14436_ecliptic_diagram.png"
+   ]
+  }
+ },
+ "vertex": {
+  "story": [
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Doubling_the_cube/",
+   "https://mathshistory.st-andrews.ac.uk/Curves/Parabola/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Menaechmus/",
+   "https://archive.org/stream/historyofgreekma029268mbp/historyofgreekma029268mbp_djvu.txt",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/p/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Apollonius/",
+   "https://arxiv.org/pdf/1210.7750",
+   "https://en.wikipedia.org/wiki/Adequality",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/c/"
+  ],
+  "ways": {
+   "zerkalo": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Diocles/",
+    "https://math.nyu.edu/Archimedes/Mirrors/legend/legend.html",
+    "https://history.aip.org/exhibits/cosmology/tools/tools-early-reflectors.htm",
+    "https://www.nist.gov/blogs/taking-measure/grote-reber-radio-astronomer"
+   ],
+   "skladka": [
+    "https://www.cut-the-knot.org/Curriculum/Geometry/ParabolaEnvelope.shtml"
+   ],
+   "cep": [
+    "https://arxiv.org/pdf/2102.06595",
+    "https://arxiv.org/pdf/2512.23259",
+    "https://en.wikipedia.org/wiki/Catenary",
+    "https://galileoandeinstein.phys.virginia.edu/7010/CM_01_Intro_Statics_Catenary_Arch.html",
+    "https://en.wikipedia.org/wiki/Church_of_Col%C3%B2nia_G%C3%BCell"
+   ],
+   "spusk": [
+    "https://ems.press/content/book-chapter-files/27368?nt=1",
+    "https://en.wikipedia.org/wiki/Gradient_descent"
+   ]
+  },
+  "facts": {
+   "treugolnik": [
+    "https://archive.org/stream/historyofgreekma029268mbp/historyofgreekma029268mbp_djvu.txt",
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/The_rise_of_calculus/"
+   ],
+   "ochag": [
+    "https://mathshistory.st-andrews.ac.uk/Miller/mathword/f/",
+    "https://www.daviddarling.info/encyclopedia/F/focus.html"
+   ],
+   "doroga": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Menaechmus/"
+   ],
+   "imya": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Diocles/",
+    "https://mathshistory.st-andrews.ac.uk/Miller/mathword/p/"
+   ]
+  }
+ },
+ "sequence": {
+  "story": [
+   "https://www.schoyencollection.com/mathematics-collection/practical-mathematics/geometric-progression-ms-1844",
+   "https://en.wikipedia.org/wiki/Rhind_Mathematical_Papyrus",
+   "https://faculty.etsu.edu/gardnerr/3040/Notes-Eves6/Eves6-2-10.pdf",
+   "https://mathcs.clarku.edu/~djoyce/java/elements/bookIX/propIX35.html",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Alcuin_book/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Aryabhata_I/",
+   "https://www.gutenberg.org/files/4239/4239-h/4239-h.htm",
+   "https://en.wikipedia.org/wiki/An_Essay_on_the_Principle_of_Population"
+  ],
+  "ways": {
+   "kroliki": [
+    "https://courses.cs.cornell.edu/cs2110/2017fa/L25-Fibonacci/Singh-so-called-Fibs.pdf",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Fibonacci/",
+    "https://en.wikipedia.org/wiki/Fibonacci_sequence"
+   ],
+   "zerna": [
+    "https://en.wikipedia.org/wiki/Wheat_and_chessboard_problem",
+    "https://en.wikipedia.org/wiki/Sissa_(mythical_brahmin)"
+   ],
+   "ahill": [
+    "https://plato.stanford.edu/entries/paradox-zeno/",
+    "https://en.wikipedia.org/wiki/Zeno%27s_paradoxes"
+   ],
+   "raznosti": [
+    "https://www.computerhistory.org/babbage/howitworks/",
+    "https://www.computerhistory.org/babbage/modernsequel/",
+    "https://www.computerhistory.org/babbage/history",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Babbage/",
+    "https://museum.cs.auckland.ac.nz/rutherfordjournal/article030106.html"
+   ]
+  },
+  "facts": {
+   "sentives": [
+    "https://faculty.etsu.edu/gardnerr/3040/Notes-Eves6/Eves6-2-10.pdf"
+   ],
+   "darvin": [
+    "https://en.wikipedia.org/wiki/An_Essay_on_the_Principle_of_Population"
+   ],
+   "arhimed": [
+    "https://en.wikipedia.org/wiki/Quadrature_of_the_Parabola"
+   ],
+   "svini": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Alcuin_book/"
+   ]
+  }
+ },
+ "logarithm": {
+  "story": [
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Napier/",
+   "https://locomat.loria.fr/napier/napier1619construction.pdf",
+   "https://fr.wikisource.org/wiki/Exposition_du_syst%C3%A8me_du_monde_(1798)/Livre_cinqui%C3%A8me",
+   "https://en.wikipedia.org/wiki/Edward_Wright_(mathematician)",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Briggs/",
+   "https://www.17centurymaths.com/contents/euler/introductiontoanalysisvolone/ch6vol1.pdf",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/e/",
+   "https://hp.com/hpinfo/abouthp/histnfacts/museum/personalsystems/0023/0023history.html",
+   "https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity"
+  ],
+  "ways": {
+   "cos": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Wittich/",
+    "https://mathshistory.st-andrews.ac.uk/DSB/Werner.pdf",
+    "https://en.wikipedia.org/wiki/Prosthaphaeresis"
+   ],
+   "benford": [
+    "https://math.stonybrook.edu/~tony/whatsnew/mar09/newcomb.html",
+    "https://www.journalofaccountancy.com/issues/1999/may/nigrini.html",
+    "https://en.wikipedia.org/wiki/Benford%27s_law"
+   ],
+   "polovinki": [
+    "https://en.wikipedia.org/wiki/Binary_search",
+    "https://git-scm.com/docs/git-bisect"
+   ],
+   "uho": [
+    "https://hyperphysics.gsu.edu/hbase/Sound/loud.html",
+    "https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity",
+    "https://arxiv.org/abs/astro-ph/0309322",
+    "https://en.wikipedia.org/wiki/Apparent_magnitude",
+    "https://en.wikipedia.org/wiki/Weber%E2%80%93Fechner_law"
+   ]
+  },
+  "facts": {
+   "byurgi": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Burgi/",
+    "https://locomat.loria.fr/napier/napier1619construction.pdf"
+   ],
+   "molchanie": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Briggs/"
+   ],
+   "otkrovenie": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Napier/"
+   ],
+   "slovo": [
+    "https://mathshistory.st-andrews.ac.uk/Miller/mathword/l/",
+    "https://locomat.loria.fr/napier/napier1619construction.pdf"
+   ],
+   "dyra": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Briggs/"
+   ]
+  }
+ },
+ "angles": {
+  "story": [
+   "https://time.com/5813871/history-360-degrees-circle/",
+   "https://en.wikipedia.org/wiki/Degree_(angle)",
+   "https://archive.org/stream/historyofgreekma01heat/historyofgreekma01heat_djvu.txt",
+   "https://mathcs.clarku.edu/~djoyce/elements/bookI/propI32.html",
+   "https://archive.org/details/euclid-the-thirteen-books-of-the-elements-vol.-1",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Non-Euclidean_geometry/",
+   "https://arxiv.org/pdf/1205.4909",
+   "https://en.wikipedia.org/wiki/Gradian"
+  ],
+  "ways": {
+   "shar": [
+    "https://mathshistory.st-andrews.ac.uk/DSB/Harriot.pdf",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Girard_Albert/",
+    "https://arxiv.org/pdf/1205.4909"
+   ],
+   "eratosfen": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/",
+    "https://en.wikipedia.org/wiki/Eratosthenes",
+    "https://kiwihellenist.blogspot.com/2015/11/?m=1"
+   ],
+   "trisekciya": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Trisecting_an_angle/",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Wantzel/",
+    "https://www.cut-the-knot.org/pythagoras/PaperFolding/AngleTrisection.shtml",
+    "https://en.wikipedia.org/wiki/Mathematics_of_paper_folding"
+   ],
+   "parket": [
+    "https://arxiv.org/pdf/math/9906042",
+    "https://www.quantamagazine.org/marjorie-rices-secret-pentagons-20170711/",
+    "https://arxiv.org/abs/2303.10798",
+    "https://en.wikipedia.org/wiki/David_Smith_(amateur_mathematician)",
+    "https://uwaterloo.ca/news/mathematics/vampire-einstein"
+   ]
+  },
+  "facts": {
+   "paskal": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Pascal/",
+    "https://mathshistory.st-andrews.ac.uk/Extras/Pascal_life/"
+   ],
+   "gory": [
+    "https://arxiv.org/pdf/1205.4909",
+    "https://link.springer.com/article/10.1007/BF00327704"
+   ],
+   "sirius": [
+    "https://arxiv.org/pdf/1205.4909"
+   ],
+   "evklid": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Hypsicles/",
+    "https://time.com/5813871/history-360-degrees-circle/",
+    "https://mathcs.clarku.edu/~djoyce/elements/bookI/propI32.html"
+   ]
+  }
+ },
+ "circle": {
+  "story": [
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Egyptian_papyri/",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Squaring_the_circle/",
+   "https://archive.org/stream/historyofgreekma01heat/historyofgreekma01heat_djvu.txt",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Archimedes/",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Liu_Hui/",
+   "https://en.wikipedia.org/wiki/Area_of_a_circle",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Zu_Chongzhi/",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/constants/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Jones/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Lindemann/"
+  ],
+  "ways": {
+   "verevka": [
+    "https://archive.org/details/bim_eighteenth-century_elements-english-sele_euclid_1747",
+    "https://en.wikipedia.org/wiki/String_girdling_Earth",
+    "https://www.daviddarling.info/encyclopedia/R/rope-around-the-Earth_puzzle.html"
+   ],
+   "igla": [
+    "https://en.wikipedia.org/wiki/Buffon%27s_needle_problem",
+    "https://www.usu.edu/math/schneit/StatsHistory/ProbabilityPrompts/BuffonCoinNeedle",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Buffon/",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Wolf/"
+   ],
+   "relo": [
+    "https://en.wikipedia.org/wiki/Reuleaux_triangle",
+    "https://en.wikipedia.org/wiki/Curve_of_constant_width",
+    "https://mathworld.wolfram.com/ReuleauxTriangle.html",
+    "https://www.royalmint.com/stories/collect/the-story-of-the-50p-coin/",
+    "https://en.wikipedia.org/wiki/Twenty_pence_(British_coin)"
+   ],
+   "luny": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Hippocrates/",
+    "https://en.wikipedia.org/wiki/Lune_of_Hippocrates",
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Lindemann/"
+   ]
+  },
+  "facts": {
+   "ceylen": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Van_Ceulen/"
+   ],
+   "shenks": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+   ],
+   "indiana": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/"
+   ],
+   "kakoe": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Zu_Chongzhi/"
+   ]
+  }
+ },
+ "similar": {
+  "story": [
+   "https://en.wikipedia.org/wiki/Statues_of_Gudea",
+   "https://www.uvm.edu/~jbailly/courses/Plato/menoPassage80-86withNotes.html",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Doubling_the_cube/",
+   "https://mathcs.clarku.edu/~djoyce/elements/bookVI/defVI1.html",
+   "https://mathcs.clarku.edu/~djoyce/elements/bookVI/propVI19.html",
+   "https://mathcs.clarku.edu/~djoyce/elements/bookXII/propXII18.html",
+   "https://en.wikipedia.org/wiki/Haidao_Suanjing",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Liu_Hui/",
+   "https://en.wikipedia.org/wiki/Pei_Xiu"
+  ],
+  "ways": {
+   "velikan": [
+    "https://archive.org/stream/dialoguesconcern00galiuoft/dialoguesconcern00galiuoft_djvu.txt",
+    "https://www.cs.utexas.edu/~witchel/380L/papers/right-size.html",
+    "https://galileoandeinstein.phys.virginia.edu/lectures/scaling.html"
+   ],
+   "bereg": [
+    "https://en.wikipedia.org/wiki/Coastline_paradox",
+    "https://en.wikipedia.org/wiki/How_Long_Is_the_Coast_of_Britain%3F_Statistical_Self-Similarity_and_Fractional_Dimension",
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/fractals/",
+    "https://en.wikipedia.org/wiki/Koch_snowflake"
+   ],
+   "perspektiva": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Art/",
+    "https://www.webexhibits.org/arrowintheeye/brunelleschi1.html",
+    "https://warwick.ac.uk/fac/arts/ren/currentstudentsug/2019-20/term1/alberti_excerpts_book_ii.pdf",
+    "https://en.wikipedia.org/wiki/Perspective_machine"
+   ],
+   "list": [
+    "https://mathshistory.st-andrews.ac.uk/DSB/Scheiner.pdf",
+    "https://historyofinformation.com/detail.php?id=1259",
+    "https://en.wikipedia.org/wiki/Pantograph"
+   ]
+  },
+  "facts": {
+   "gulliver": [
+    "https://www.gutenberg.org/cache/epub/829/pg829.txt"
+   ],
+   "tonnel": [
+    "https://calteches.library.caltech.edu/689/2/Samos.pdf",
+    "https://en.wikipedia.org/wiki/Tunnel_of_Eupalinos"
+   ],
+   "mysh": [
+    "https://www.cs.utexas.edu/~witchel/380L/papers/right-size.html"
+   ]
+  }
+ },
+ "trig": {
+  "story": [
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Hipparchus/",
+   "https://mathshistory.st-andrews.ac.uk/HistTopics/Trigonometric_functions/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Ptolemy/",
+   "https://mathshistory.st-andrews.ac.uk/Biographies/Aryabhata_I/",
+   "https://en.wikipedia.org/wiki/Jy%C4%81,_koti-jy%C4%81_and_utkrama-jy%C4%81",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/s/",
+   "https://encyclopedia.com/science/dictionaries-thesauruses-pictures-and-press-releases/habash-al",
+   "https://mathshistory.st-andrews.ac.uk/Miller/mathword/t/",
+   "https://mathshistory.st-andrews.ac.uk/DSB/Rheticus.pdf"
+  ],
+  "ways": {
+   "kordik": [
+    "https://archive.computerhistory.org/resources/access/text/2011/12/102746048-05-01-acc.pdf",
+    "https://en.wikipedia.org/wiki/CORDIC",
+    "https://en.wikipedia.org/wiki/Jack_E._Volder"
+   ],
+   "volny": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Fourier/",
+    "https://www.mathworks.com/help/images/discrete-cosine-transform.html",
+    "https://www.math.utah.edu/~gustafso/s2012/2270/web-projects/Guckert-audio-compression-svd-mdct-MP3.pdf"
+   ],
+   "everest": [
+    "https://en.wikipedia.org/wiki/Mount_Everest",
+    "https://science.thewire.in/society/history/radhanath-sikdar-measure-height-mount-everest-first/",
+    "https://bhavana.org.in/scaling-the-everest/",
+    "https://blogs.loc.gov/maps/2018/03/extremities-of-the-earth-the-highest-point-from-sea-level/",
+    "https://en.wikipedia.org/wiki/Great_Trigonometrical_Survey"
+   ],
+   "radiany": [
+    "https://mathshistory.st-andrews.ac.uk/Biographies/Cotes/",
+    "https://mathshistory.st-andrews.ac.uk/Miller/mathword/r/",
+    "https://en.wikipedia.org/wiki/Radian"
+   ]
+  },
+  "facts": {
+   "luk": [
+    "https://en.wikipedia.org/wiki/Jy%C4%81,_koti-jy%C4%81_and_utkrama-jy%C4%81"
+   ],
+   "varvarstvo": [
+    "https://mathshistory.st-andrews.ac.uk/DSB/Rheticus.pdf",
+    "https://mathshistory.st-andrews.ac.uk/Miller/mathword/s/"
+   ],
+   "ko": [
+    "https://mathshistory.st-andrews.ac.uk/HistTopics/Trigonometric_functions/",
+    "https://en.wikipedia.org/wiki/Jy%C4%81,_koti-jy%C4%81_and_utkrama-jy%C4%81"
+   ],
+   "seked": [
+    "https://en.wikipedia.org/wiki/Rhind_Mathematical_Papyrus",
+    "https://sites.math.washington.edu//~greenber/Rhind.html"
+   ]
+  }
  }
 }
